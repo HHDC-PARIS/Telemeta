@@ -1,75 +1,96 @@
 {% extends "telemeta/base.html" %}
-{% load telemeta_tags %}
-{% load i18n %}
+{% load i18n telemeta_tags %}
+
+{% block head_title %}{% trans "Home" %}{% endblock %}
 
 {% block content %}
-<div class="home-content">
-<div id="module-set">
+<section class="tm-hero">
+  <h1>{% trans "Open Web Audio Archive" %}</h1>
+  <p>{% trans "Explore field recordings, ethnomusicology collections, semantic annotations, and geographic soundscapes with an interactive HTML5 waveform player." %}</p>
+  <form class="tm-hero-search" action="{% url 'haystack_search' %}" method="get">
+    <input type="search" name="q" placeholder="{% trans 'Search by title, collector, location, or code...' %}">
+    <button type="submit" class="tm-btn tm-btn-primary">{% trans "Search Archive" %}</button>
+    <a href="{% url 'telemeta-items' %}" class="tm-btn">{% trans "Browse Items" %}</a>
+  </form>
+</section>
 
-{% block modules %}
+<section class="tm-stats">
+  <div class="tm-stat-card">
+    <div class="tm-stat-value">{{ collections_count|default:0 }}</div>
+    <div class="tm-stat-label">{% trans "Collections" %}</div>
+  </div>
+  <div class="tm-stat-card">
+    <div class="tm-stat-value">{{ items_count|default:0 }}</div>
+    <div class="tm-stat-label">{% trans "Audio Items" %}</div>
+  </div>
+  <div class="tm-stat-card">
+    <div class="tm-stat-value">{{ sound_items_count|default:0 }}</div>
+    <div class="tm-stat-label">{% trans "Playable Recordings" %}</div>
+  </div>
+  <div class="tm-stat-card">
+    <div class="tm-stat-value">{{ locations_count|default:0 }}</div>
+    <div class="tm-stat-label">{% trans "Locations" %}</div>
+  </div>
+</section>
 
-<div class="btn-module">
- <center>
-  <button type="button" id="btn-black" class="btn btn-default" onclick="location.href='{%url "telemeta-fullaccess-items"%}'"> <span class="glyphicon glyphicon-play" aria-hidden="true"></span> {% trans "Access to free public sound items" %}</a></button>
- </center>
-</div>
-
-<div class="module">
-    <h3><img src="{{ STATIC_URL }}telemeta/images/module_world.png" alt="world" style="vertical-align:middle" />
-    {% trans "Geo Navigator" %}</h3>
-    <div style="background-color: white;" align="center">
-    <a class="image-link" href="{% url "telemeta-geo-continents" %}">
-    <img class="map-thumbnail" src="{{ STATIC_URL }}telemeta/images/world2.png" alt="{% trans "Open the geographic navigator" %}"/></a>
-    </div>
-</div>
-
-<!--
-{% with "Last changes" as title %}
-{% include "telemeta/inc/module_revisions.html" %}
-{% endwith %}
--->
-
-{{ block.super }}
-<div id="module" class="module">
-    <h3><img src="{{ STATIC_URL }}telemeta/images/module_playlist.png" style="vertical-align:middle" />
-    {% trans "Partners" %}</h3><br />
-    <div style="background-color: white; padding: 1ex;" align="center">
-    <a href="http://www.cnrs.fr" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo-CNRS.png" alt="CNRS"></a>&nbsp;&nbsp;&nbsp;
-    <a href="http://www.culturecommunication.gouv.fr" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo_mcc_2.png" alt="MCC"></a>&nbsp;&nbsp;
-    <a href="http://www.mnhn.fr" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo-MNHN.png" alt="MNHN"></a>
-    <a href="https://www.u-paris10.fr" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo-UPN.png" width=160px alt="Université Paris Nanterre"></a>
-    <br /><br />
-    <a href="http://www.parisson.com" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/parisson_logo_125_72.png" alt="Parisson"></a>
-    <a href="http://www.huma-num.fr" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logohumanum.png" alt="Huma-Num"></a>
-    <a href="http://www.europeanasounds.eu/" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/Europeana_sounds_landscape_2.jpg" alt="Europeana sounds"></a>
-    <br><br>
-    <a href="http://www.univ-poitiers.fr/" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo-universite-poitiers.svg" alt="Université de Poitiers"></a>
-    <a href="http://passes-present.eu/" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo_pp-1.jpg" alt="LABEX Les Passés dans le Présent"></a>
-    <a href="http://www.iut.univ-paris8.fr/" target="_blank"><img class="logo" src="{{ STATIC_URL }}telemeta/images/logo-iut-montreuil-moyen.jpg" alt="IUT de Montreuil"></a>
-    </div>
-</div>
-
-{% endblock %}
-
-</div>
-<div class="home-description">
-<img class="align-left" src="{{ STATIC_URL }}telemeta/images/vox.png" alt="vox" style="vertical-align:middle;" />
-
-{{ page_content|render_flatpage }}
-</div>
-
-{% if sound_pub_items %}
-<div style="margin-top: 1ex;font-size: 90%; width: 66%;">
-<div>
-<h1><img src="{{ STATIC_URL }}telemeta/images/playlist_title.png" alt="playlists" style="vertical-align:middle" />
-    {% trans "Musical selection" %}</h1>
-</div>
-{% for item in sound_pub_items %}
-<div style="float: left; margin: 3px; width: 48%" align="center"><a href="{% url "telemeta-item-detail" item.public_id %}">{{ item }}</a>{% if item.alt_title %} ({{ item.alt_title }}){% endif %}<br /><span style="font-size: 80%">{{ item.location.fullnames|to_string }}</span><br />
-<iframe width='376' height='220' frameborder='0' scrolling='no' marginheight='0' marginwidth='0' src='/archives/items/{{ item.public_id }}/player/362x130/'></iframe></div>
-{% endfor %}
-</div>
+{% if featured_items %}
+<section style="margin-bottom: 2.25rem;">
+  <div class="tm-section-header">
+    <h2 class="tm-section-title">{% trans "Featured Sound Recordings" %}</h2>
+    <a href="{% url 'telemeta-items' %}">{% trans "View all items" %} &rarr;</a>
+  </div>
+  <div class="tm-grid">
+    {% for item in featured_items %}
+    <article class="tm-card">
+      <div class="tm-meta">
+        <span class="tm-badge tm-badge-accent">♪ {% trans "Audio" %}</span>
+        <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
+      </div>
+      <h3 class="tm-card-title">
+        <a href="{% url 'telemeta-item-detail' item.public_id %}">{{ item.title|default:item.public_id }}</a>
+      </h3>
+      <div class="tm-meta">
+        {% if item.location %}<span>📍 {{ item.location }}</span>{% endif %}
+        {% if item.collector %}<span>· {{ item.collector }}</span>{% endif %}
+        {% if item.recorded_from_date %}<span>· {{ item.recorded_from_date|date:"Y" }}</span>{% endif %}
+      </div>
+      {% if item.comment %}
+      <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted);">{{ item.comment|truncatewords:22 }}</p>
+      {% endif %}
+      <div style="margin-top:auto; padding-top:0.5rem;">
+        <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-item-detail' item.public_id %}">▶ {% trans "Listen & Inspect" %}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
 {% endif %}
 
-</div>
+{% if recent_collections %}
+<section>
+  <div class="tm-section-header">
+    <h2 class="tm-section-title">{% trans "Collections" %}</h2>
+    <a href="{% url 'telemeta-collections' %}">{% trans "View all collections" %} &rarr;</a>
+  </div>
+  <div class="tm-grid">
+    {% for col in recent_collections %}
+    <article class="tm-card">
+      <div class="tm-meta">
+        <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
+        <span class="tm-badge">{{ col.items.count }} {% trans "items" %}</span>
+      </div>
+      <h3 class="tm-card-title">
+        <a href="{% url 'telemeta-collection-detail' col.public_id %}">{{ col.title|default:col.public_id }}</a>
+      </h3>
+      {% if col.collector or col.creator %}
+      <div class="tm-meta">{{ col.collector|default:col.creator }}</div>
+      {% endif %}
+      {% if col.description %}
+      <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted);">{{ col.description|truncatewords:24 }}</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

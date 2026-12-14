@@ -9,8 +9,11 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(PROJECT_ROOT, 'robots.txt'), 'r') as _robots_file:
     robots_rules = _robots_file.read()
 
+from telemeta.api import api_urlpatterns
+
 urlpatterns = [
     path('admin/django/', admin.site.urls),
+    path('api/', include(api_urlpatterns)),
 
     # Telemeta
     path('', include('telemeta.urls')),

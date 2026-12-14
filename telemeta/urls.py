@@ -29,6 +29,8 @@ from django.views.generic.list import ListView
 from django.views.static import serve
 from telemeta.models import MediaItem, MediaCollection, MediaItemMarker, MediaCorpus, MediaFonds
 from telemeta.views import *
+if 'app_name' in globals():
+    del app_name
 from telemeta.util.jsonrpc import jsonrpc_site
 import os.path
 import telemeta.config

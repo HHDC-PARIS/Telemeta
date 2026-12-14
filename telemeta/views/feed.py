@@ -25,8 +25,8 @@ from telemeta.views.core import *
 class LastestRevisionsFeed(Feed):
     "the RSS feed of the lastest revisions"
 
-    organization = settings.TELEMETA_ORGANIZATION
-    subjects = settings.TELEMETA_SUBJECTS
+    organization = getattr(settings, 'TELEMETA_ORGANIZATION', 'Telemeta')
+    subjects = getattr(settings, 'TELEMETA_SUBJECTS', ('Telemeta', 'audio'))
     tags = ['title', 'description', 'comment']
     title = organization + ' - Telemeta - ' + gettext('Last changes')
     link = ""

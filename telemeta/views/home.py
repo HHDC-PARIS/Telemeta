@@ -89,10 +89,17 @@ class HomeView(object):
             sound_pub_item = sound_items[indexes[0]]
             sound_pub_items = [sound_items[indexes[i]] for i in range(1, N)]
 
-        context = {'page_content': pages.get_page_content(request,
-                                                          'home', ignore_slash_issue=True),
-                   'sound_pub_items': sound_pub_items,
-                   'sound_pub_item': sound_pub_item}
+        context = {
+            'page_content': pages.get_page_content(request, 'home', ignore_slash_issue=True),
+            'sound_pub_items': sound_pub_items,
+            'sound_pub_item': sound_pub_item,
+            'collections_count': MediaCollection.objects.count(),
+            'items_count': MediaItem.objects.count(),
+            'sound_items_count': count,
+            'locations_count': Location.objects.count(),
+            'recent_collections': MediaCollection.objects.order_by('-id')[:6],
+            'featured_items': list(sound_items[:6]),
+        }
         return HttpResponse(template.render(context, request))
 
     def lists(self, request, range_playlist):

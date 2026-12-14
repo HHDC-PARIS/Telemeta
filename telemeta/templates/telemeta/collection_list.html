@@ -1,49 +1,43 @@
 {% extends "telemeta/base.html" %}
-{% load telemeta_tags %}
-{% load i18n %}
-{% load bootstrap_pagination %}
+{% load i18n bootstrap_pagination %}
 
-{% block head_title %}{% trans "Collections" %} - {{ block.super }}{% endblock %}
-
-{% block title%}
-<div class='row'>
-<div class="col-md-4">
- <img src="{{ STATIC_URL }}telemeta/images/collections_red.png" style="vertical-align:middle" /> {% trans "Collections" %} ({{ page_obj.start_index }} - {{ page_obj.end_index }} / {{ count }})
-</div>
-<div class="col-md-8">
-{% bootstrap_paginate page_obj range=10 show_first_last="True" %}
-</div>
-<div class="col-md-0">&nbsp;</div>
-</div>
-{% endblock %}
-
-{% block title_buttons %}
-
-<!-- Single button -->
-<div class="btn-group">
-  <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-    <span class="glyphicon glyphicon-filter"></span> {% trans "Filters" %} <span class="caret"></span>
-  </button>
-  <ul class="dropdown-menu" role="menu">
-    <li><a href="{% url "telemeta-collections" %}" class="">{% trans "All" context "collection list" %}</a></li>
-    <li><a href="{% url "telemeta-collections-unpublished" %}">{% trans "Unpublished" context "collection list" %}</a></li>
-    <li><a href="{% url "telemeta-collections-published" %}">{% trans "Published" context "collection list" %}</a></li>
-    <li><a href="{% url "telemeta-collections-sound" %}">{% trans "Digitized" context "collection list" %}</a></li>
-  </ul>
-</div>
-    {% if user.is_authenticated and perms.telemeta.add_mediacollection %}
-    <a href="{% url "telemeta-collection-add" %}">
-    <button type="button" class="btn btn-default">
-      <span class="glyphicon glyphicon-plus"></span> {% trans "Add" %}</span>
-    </button>
-    </a>
-    {% endif %}
-{% endblock %}
+{% block head_title %}{% trans "Collections" %}{% endblock %}
 
 {% block content %}
-<div class="fullpage">
-{% with object_list as collections %}
-{% include "telemeta/inc/collection_list.html" %}
-{% endwith %}
+<div class="tm-section-header">
+  <div>
+    <h1 class="tm-section-title" style="font-size:1.65rem;">{% trans "Collections" %}</h1>
+    <div class="tm-meta" style="margin-top:0.25rem;">{{ paginator.count|default:object_list|length }} {% trans "collections in archive" %}</div>
+  </div>
+  <div style="display:flex; gap:0.5rem;">
+    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections' %}">{% trans "All" %}</a>
+    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections-sound' %}">{% trans "With Sound" %}</a>
+  </div>
 </div>
+
+{% if object_list %}
+<div class="tm-grid">
+  {% for col in object_list %}
+  <article class="tm-card">
+    <div class="tm-meta">
+      <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
+      <span class="tm-badge">{{ col.items.count }} {% trans "items" %}</span>
+      {% if col.year_published %}<span class="tm-badge">{{ col.year_published }}</span>{% endif %}
+    </div>
+    <h2 class="tm-card-title">
+      <a href="{% url 'telemeta-collection-detail' col.public_id %}">{{ col.title|default:col.public_id }}</a>
+    </h2>
+    {% if col.collector or col.creator %}
+    <div class="tm-meta">{{ col.collector|default:col.creator }}</div>
+    {% endif %}
+    {% if col.description %}
+    <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted);">{{ col.description|truncatewords:26 }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% bootstrap_paginate page_obj %}
+{% else %}
+<div class="tm-panel">{% trans "No collections found." %}</div>
+{% endif %}
 {% endblock %}

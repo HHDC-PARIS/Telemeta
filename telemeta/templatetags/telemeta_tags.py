@@ -306,7 +306,7 @@ render_flatpage.is_safe = True
 
 @register.simple_tag
 def organization():
-    return settings.TELEMETA_ORGANIZATION
+    return getattr(settings, 'TELEMETA_ORGANIZATION', 'Telemeta')
 
 @register.simple_tag
 def description():

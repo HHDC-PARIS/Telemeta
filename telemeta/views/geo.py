@@ -30,7 +30,7 @@ class GeoView(object):
     def list_continents(self, request):
         continents = MediaItem.objects.all().countries(group_by_continent=True)
         return render(request, 'telemeta/geo_continents.html',
-                    {'continents': continents, 'gmap_key': settings.TELEMETA_GMAP_KEY })
+                      {'continents': continents, 'gmap_key': getattr(settings, 'TELEMETA_GMAP_KEY', '')})
 
     def country_info(self, request, id):
         country = Location.objects.get(pk=id)

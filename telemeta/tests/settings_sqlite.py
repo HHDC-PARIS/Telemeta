@@ -8,8 +8,16 @@ INSTALLED_APPS = (
     'django.contrib.admin',
     'django.contrib.staticfiles',
     'django_extensions',
+    'extra_views',
+    'rest_framework',
     'telemeta',
 )
+
+ROOT_URLCONF = 'urls'
+ADMINS = (('Admin', 'admin@telemeta.local'),)
+TELEMETA_CACHE_DIR = '/tmp/telemeta_test_cache'
+MEDIA_ROOT = '/tmp/telemeta_test_media'
+TELEMETA_PUBLIC_ACCESS_PERIOD = 51
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

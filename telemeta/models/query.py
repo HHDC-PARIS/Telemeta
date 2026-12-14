@@ -111,8 +111,8 @@ class MediaItemQuerySet(CoreQuerySet):
         for id in self.filter(location__isnull=False).values_list('location', flat=True).distinct():
             location = Location.objects.get(pk=id)
             for l in location.countries():
-                c = l.current_location
-                if not c in countries:
+                c = l.current_location or l
+                if c and c not in countries:
                     countries.append(c)
 
         if group_by_continent:
@@ -125,7 +125,7 @@ class MediaItemQuerySet(CoreQuerySet):
 
                     grouped[continent].append(country)
 
-            keys = grouped.keys()
+            keys = list(grouped.keys())
             keys.sort(key=cmp_to_key(self.__name_cmp))
             ordered = []
             for c in keys:
