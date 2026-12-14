@@ -172,7 +172,7 @@ def xmltodict(xml, attsToSkip=[], addCodeFile=False):
 		# argument was a file
 		try:
 			ret = parser.ParseFromFile(xml)
-		except expat.ExpatError, e:
+		except expat.ExpatError as e:
 			errmsg = "The XML in '%s' is not well-formed and cannot be parsed: %s" % (xml, e)
 	else:
 		# argument must have been raw xml:
@@ -194,8 +194,8 @@ def xmltodict(xml, attsToSkip=[], addCodeFile=False):
 			try:
 				codeDict = desUtil.parseCodeFile(open(codePth).read())
 				desUtil.addCodeToClassDict(ret, codeDict)
-			except StandardError, e:
-				print "Failed to parse code file:", e
+			except StandardError as e:
+				print("Failed to parse code file:", e)
 	return ret
 
 

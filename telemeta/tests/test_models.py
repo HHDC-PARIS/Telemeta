@@ -271,7 +271,7 @@ class CollectionItemTestCase(TestCase):
     def testByChangeTimeOnCollection(self):
         "Test by_change_time property of MediaCollection class"
         now = datetime.now()
-        print MediaCollection.objects.all()
+        print(MediaCollection.objects.all())
         result = self.collections.by_change_time(now - timedelta(hours=1), now).order_by("title")
         self.assertEquals(result[0], self.collection_persepolis)
 
@@ -292,7 +292,7 @@ class CollectionItemTestCase(TestCase):
         try:
             c.save()
             #c.set_revision(self.user_olivier)
-        except RequiredFieldError, e:
+        except RequiredFieldError as e:
             self.assertEquals(e.field.name, 'code')
         else:
             self.fail("No exception raised")

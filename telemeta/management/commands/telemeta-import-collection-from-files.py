@@ -11,7 +11,7 @@ try:
     from django.utils.text import slugify
 except ImportError:
     def slugify(string):
-        killed_chars = re.sub('[\(\),]', '', string)
+        killed_chars = re.sub(r'[\(\),]', '', string)
         return re.sub(' ', '_', killed_chars)
 
 def beautify(string):
@@ -68,7 +68,7 @@ class Command(BaseCommand):
                 item = MediaItem(collection=collection, code=code, title=title)
                 item.save()
             else:
-                print 'cleaning up', code
+                print('cleaning up', code)
                 item = items[0]
                 self.cache_data.delete_item_data(code)
                 self.cache_export.delete_item_data(code)
@@ -79,13 +79,13 @@ class Command(BaseCommand):
                 for analysis in analyses:
                     analysis.delete()
 
-            print 'fetching: ' + url
+            print('fetching: ' + url)
             file = urllib.urlopen(url)
             file_content = ContentFile(file.read())
             item.title = title
             item.file.save(code, file_content)
             item.public_access = 'full'
             item.save()
-            print 'item created: ', collection, code
+            print('item created: ', collection, code)
 
-        print 'done importing', len(self.urls), 'items'
+        print('done importing', len(self.urls), 'items')

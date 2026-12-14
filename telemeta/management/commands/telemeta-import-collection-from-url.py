@@ -24,10 +24,10 @@ class Command(BaseCommand):
             collection = MediaCollection(code=collection_code, title=collection_code)
             collection.public_access = 'full'
             collection.save()
-            print 'collection created: ' + collection_code
+            print('collection created: ' + collection_code)
         else:
             collection = collections[0]
-            print 'using collection: ' + collection.code
+            print('using collection: ' + collection.code)
 
         for url in urls:
             filename = url.split('/')[-1]
@@ -40,6 +40,6 @@ class Command(BaseCommand):
                 item.url = url
                 item.public_access = 'full'
                 item.save()
-                print 'item created: ' + item.code
+                print('item created: ' + item.code)
             else:
-                print 'item already exists: ' + items[0].code
+                print('item already exists: ' + items[0].code)

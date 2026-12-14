@@ -321,14 +321,14 @@ def main():
     try:
         opts, args = getopt.getopt(sys.argv[1:], "hadgi:L:x:X:en",
                     ["help", "all_applications", "disable_fields", "group_models", "include_models=", "inheritance", "verbose_names", "language=", "exclude_columns=", "exclude_models="])
-    except getopt.GetoptError, error:
-        print __doc__
+    except getopt.GetoptError as error:
+        print(__doc__)
         sys.exit(error)
 
     kwargs = {}
     for opt, arg in opts:
         if opt in ("-h", "--help"):
-            print __doc__
+            print(__doc__)
             sys.exit()
         if opt in ("-a", "--all_applications"):
             kwargs['all_applications'] = True
@@ -350,10 +350,10 @@ def main():
             kwargs['exclude_models'] = arg
 
     if not args and not kwargs.get('all_applications', False):
-        print __doc__
+        print(__doc__)
         sys.exit()
 
-    print generate_dot(args, **kwargs)
+    print(generate_dot(args, **kwargs))
 
 if __name__ == "__main__":
     main()

@@ -122,7 +122,7 @@ class HayAdvanceForm(SearchForm):
 
     # to create a dynamic list of publishing years
     def list_publish_year():
-    	last_year = date.today().year
+        last_year = date.today().year
         list_year = []
         list_year.append(('', '----'))
         year=FIRST_YEAR_PUBLISHED

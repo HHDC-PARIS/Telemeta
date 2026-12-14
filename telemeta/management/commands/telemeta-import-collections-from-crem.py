@@ -84,18 +84,18 @@ class Command(BaseCommand):
 
     def write_file(self, item, media):
         filename = media.split(os.sep)[-1]
-        print 'importing ' + filename
+        print('importing ' + filename)
         if os.path.exists(media):
             if not item.file or self.force:
                 if not self.media_root in self.source_dir:
-                    print "file not in MEDIA_ROOT, copying..."
+                    print("file not in MEDIA_ROOT, copying...")
                     f = open(media, 'r')
                     if not self.dry_run:
                         file_content = ContentFile(f.read())
                         item.file.save(filename, file_content)
                     f.close()
                 else:
-                    print "file in MEDIA_ROOT, linking..."
+                    print("file in MEDIA_ROOT, linking...")
                     path = media.replace(self.media_root, '')
                     if not self.dry_run:
                         item.file = path

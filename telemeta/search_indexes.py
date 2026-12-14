@@ -38,7 +38,7 @@ class MediaItemIndex(indexes.SearchIndex, indexes.Indexable):
     #advance search
     title = indexes.CharField(model_attr='title')
     code = KeywordField(model_attr='code', default='')
-    location_principal = indexes.CharField(null='None', boost=1.05)
+    location_principal = indexes.CharField(null='None', boost=1.5)
     location_relation = indexes.CharField()
     ethnic_group = indexes.CharField(model_attr='ethnic_group', default='')
     instruments = indexes.CharField(default='')
@@ -111,7 +111,7 @@ class MediaCollectionIndex(indexes.SearchIndex, indexes.Indexable):
     #advance search
     title = indexes.CharField(model_attr='title')
     code = KeywordField(model_attr='code', default='')
-    location_principal = indexes.CharField(default='', boost=1.05)
+    location_principal = indexes.CharField(default='', boost=1.5)
     location_relation = indexes.CharField()
     ethnic_group = indexes.CharField(default='')
     instruments = indexes.CharField(default='')
@@ -170,13 +170,13 @@ class MediaCollectionIndex(indexes.SearchIndex, indexes.Indexable):
 
     def prepare_recorded_from_date(self, obj):
         if obj.recorded_from_year != 0:
-            return datetime.date(int(obj.recorded_from_year), 01, 01)
+            return datetime.date(int(obj.recorded_from_year), 1, 1)
         else:
             return None
 
     def prepare_recorded_to_date(self, obj):
         if obj.recorded_to_year != 0:
-            return datetime.date(int(obj.recorded_to_year), 01, 01)
+            return datetime.date(int(obj.recorded_to_year), 1, 1)
         else:
             return None
 
@@ -195,7 +195,7 @@ class MediaCorpusIndex(indexes.SearchIndex, indexes.Indexable):
     #advance search
     title = indexes.CharField(model_attr='title')
     code = KeywordField(model_attr='code', default='')
-    #location_principal = indexes.CharField(default='', boost=1.05)
+    #location_principal = indexes.CharField(default='', boost=1.5)
     #location_relation = indexes.CharField()
     #ethnic_group = indexes.CharField(default='')
     #instruments = indexes.NgramField(default='')
@@ -225,7 +225,7 @@ class MediaFondsIndex(indexes.SearchIndex, indexes.Indexable):
     #advance search
     title = indexes.CharField(model_attr='title')
     code = KeywordField(model_attr='code', default='')
-    #location_principal = indexes.CharField(default='', boost=1.05)
+    #location_principal = indexes.CharField(default='', boost=1.5)
     #location_relation = indexes.CharField()
     #ethnic_group = indexes.CharField(default='')
     #instruments = indexes.NgramField(default='')

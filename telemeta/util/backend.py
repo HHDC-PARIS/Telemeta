@@ -37,9 +37,9 @@ class CustomElasticSearchQuery(ElasticsearchSearchQuery):
 
     def build_query_fragment(self, field, filter_type, value):
         if isinstance(value, bool):
-        	value = str(value)
-    	if not isinstance(value, int) and field !='code':
-        	value = re.sub(regex_space_punc, " ", value)
+            value = str(value)
+        if not isinstance(value, int) and field !='code':
+            value = re.sub(regex_space_punc, " ", value)
         valeur = super(CustomElasticSearchQuery, self).build_query_fragment(field, filter_type, value)
         return valeur
 

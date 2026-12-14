@@ -282,7 +282,7 @@ def render_flatpage(content):
         content = content.split("\n")
 
     for line in content:
-        match = re.match('^(\.\. *(?:_[^:]*:|(?:\|\w+\|)? *image::) *)([^ ]+) *$', line)
+        match = re.match(r'^(\.\. *(?:_[^:]*:|(?:\|\w+\|)? *image::) *)([^ ]+) *$', line)
         if match:
             directive, urlname = match.groups()
             line = directive

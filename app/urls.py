@@ -15,7 +15,8 @@ js_info_dict = {
 }
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-robots_rules = open(PROJECT_ROOT + os.sep + 'robots.txt', 'r').read()
+with open(os.path.join(PROJECT_ROOT, 'robots.txt'), 'r') as _robots_file:
+    robots_rules = _robots_file.read()
 
 urlpatterns = [
     # Example:

@@ -59,7 +59,7 @@ class Command(BaseCommand):
             i += 1
 
             if i % 200000 == 0:
-                print "Geocoded %d (%d by alias) out of %d countries (parsed %d geonames)" % (geocoded, len(found_by_alias), total, i)
+                print("Geocoded %d (%d by alias) out of %d countries (parsed %d geonames)" % (geocoded, len(found_by_alias), total, i))
 
             if total == geocoded:
                 break
@@ -70,6 +70,6 @@ class Command(BaseCommand):
                 l.save()
                 geocoded += 1
 
-        print "Done. Geocoded %d out of %d countries (parsed %d geonames)" % (geocoded, total, i)
+        print("Done. Geocoded %d out of %d countries (parsed %d geonames)" % (geocoded, total, i))
         datafile.close()                
 

@@ -41,7 +41,7 @@ class TelemetaOAIDataSource(object):
         """Return a specific record"""
         try:
             record = dublincore.lookup_resource(id)
-        except dublincore.MalformedMediaIdentifier, e:
+        except dublincore.MalformedMediaIdentifier as e:
             raise BadArgumentError(e.message)
         return record and self.prepare_record(record)
 

@@ -25,7 +25,7 @@ class URLMediaParser(object):
     def get_urls(self):
         data = urllib.urlopen(self.url).read()
         for line in data.split("\012"):
-            s = re.compile('href=".*\.*"').search(line,1)
+            s = re.compile(r'href=".*\.*"').search(line,1)
             if s:
                 filename = line[s.start():s.end()].split('"')[1]
                 name, ext = os.path.splitext(filename)
@@ -38,5 +38,5 @@ if __name__ == "__main__":
 	import sys
 	parser = URLMediaParser(sys.argv[-1])
 	urls = parser.get_urls()
-	print urls
-	print len(urls)
+	print(urls)
+	print(len(urls))

@@ -17,10 +17,10 @@ class Command(BaseCommand):
         items = MediaItem.objects.all()
         a_counter = 0
 
-        print 'cleaning multiple analyses per item...'
+        print('cleaning multiple analyses per item...')
         for item in items:
             if 'cache' in args:
-                print 'cleaning cache...'
+                print('cleaning cache...')
                 self.cache_data.delete_item_data(item.code)
                 self.cache_export.delete_item_data(item.code)
 
@@ -29,13 +29,13 @@ class Command(BaseCommand):
             for analysis in analyses:
                 id = analysis.analyzer_id
                 if id in ids:
-                    print 'item : ' + item.code + ' analyzer_id : ' + id
+                    print('item : ' + item.code + ' analyzer_id : ' + id)
                     analysis.delete()
                     a_counter += 1
                 else:
                     ids.append(id)
 
-        print "Done, cleaned %s analyses" % str(a_counter)
+        print("Done, cleaned %s analyses" % str(a_counter))
 
 
 

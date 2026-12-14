@@ -87,7 +87,7 @@ class Duration(object):
 
                 return Duration(hours=hours, minutes=minutes, seconds=seconds)
             except TypeError:
-                print groups
+                print(groups)
                 raise
         else:
             raise ValueError("Malformed duration string: " + str)

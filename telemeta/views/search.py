@@ -126,7 +126,7 @@ class HaystackAdvanceSearch(SavedSearchView):
             self.results_per_page = int(request.GET.get('results_page'))
         else:
             self.results_per_page = 20
-        self.requestURL = re.sub('&page=\d+', '&page=1', request.GET.urlencode())
+        self.requestURL = re.sub(r'&page=\d+', '&page=1', request.GET.urlencode())
         return super(HaystackAdvanceSearch, self).__call__(request)
 
     def get_query(self):

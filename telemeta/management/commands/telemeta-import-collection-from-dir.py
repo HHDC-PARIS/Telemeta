@@ -13,7 +13,7 @@ try:
     from django.utils.text import slugify
 except ImportError:
     def slugify(string):
-        killed_chars = re.sub('[\(\),]', '', string)
+        killed_chars = re.sub(r'[\(\),]', '', string)
         return re.sub(' ', '_', killed_chars)
 
 def beautify(string):
@@ -65,7 +65,7 @@ class Command(BaseCommand):
         if os.path.exists(media):
             if not item.file or self.force:
                 if not self.media_root in self.source_dir:
-                    print "file not in MEDIA_ROOT, copying..."
+                    print("file not in MEDIA_ROOT, copying...")
                     f = open(media, 'r')
                     if not self.dry_run:
                         file_content = ContentFile(f.read())
@@ -73,7 +73,7 @@ class Command(BaseCommand):
                         item.save()
                     f.close()
                 else:
-                    print "file in MEDIA_ROOT, linking..."
+                    print("file in MEDIA_ROOT, linking...")
                     path = media[len(self.media_root)+1:]
                     if not self.dry_run:
                         item.file = path
@@ -98,9 +98,9 @@ class Command(BaseCommand):
         if c:
             collection.public_access = 'full'
             collection.save()
-            print 'Collection created: ' + self.collection_code
+            print('Collection created: ' + self.collection_code)
         else:
-            print 'Using collection: ' + collection.code
+            print('Using collection: ' + collection.code)
 
         for root, dirs, files in os.walk(self.source_dir):
             for filename in files:
@@ -113,6 +113,6 @@ class Command(BaseCommand):
                     item.public_access = 'full'
                     self.write_file(item, path)
                     item.save()
-                    print 'item created: ' + item.code
+                    print('item created: ' + item.code)
                 else:
-                    print 'item already exists: ' + item.code
+                    print('item already exists: ' + item.code)

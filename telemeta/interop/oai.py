@@ -379,7 +379,7 @@ class Response(object):
         """Append GetRecord result"""
         try:
             record = self.datasource.get_record(id)
-        except BadArgumentError, e:
+        except BadArgumentError as e:
             self.error('badArgument', e.message)
             return
         if not record:

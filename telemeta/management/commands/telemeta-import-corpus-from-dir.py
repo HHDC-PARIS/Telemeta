@@ -11,7 +11,7 @@ try:
     from django.utils.text import slugify
 except ImportError:
     def slugify(string):
-        killed_chars = re.sub('[\(\),]', '', string)
+        killed_chars = re.sub(r'[\(\),]', '', string)
         return re.sub(' ', '_', killed_chars)
 
 def beautify(string):
@@ -54,11 +54,11 @@ class Command(BaseCommand):
 
     def write_file(self, item, media):
         filename = media.split(os.sep)[-1]
-        print media
+        print(media)
         if os.path.exists(media):
             if not item.file or self.force:
                 if not self.media_root in self.source_dir:
-                    print "file not in MEDIA_ROOT, copying..."
+                    print("file not in MEDIA_ROOT, copying...")
                     f = open(media, 'r')
                     if not self.dry_run:
                         file_content = ContentFile(f.read())
@@ -66,7 +66,7 @@ class Command(BaseCommand):
                         item.save()
                     f.close()
                 else:
-                    print "file in MEDIA_ROOT, linking..."
+                    print("file in MEDIA_ROOT, linking...")
                     path = media.replace(self.media_root, '')
                     if not self.dry_run:
                         item.file = path
@@ -80,8 +80,8 @@ class Command(BaseCommand):
 
         root_dir = args[-1]
         self.source_dir = root_dir
-        print self.source_dir
-        print self.media_root
+        print(self.source_dir)
+        print(self.media_root)
         cleanup_dir(self.source_dir)
         chapters = os.listdir(self.source_dir)
         corpus_name = os.path.split(root_dir)[-1]
@@ -108,16 +108,16 @@ class Command(BaseCommand):
                         data = re.split(r'\t+', line.rstrip('\t'))
                         if i == 0:
                             chapter_title = data[1]
-                            print chapter_title
+                            print(chapter_title)
                         else:
                             metadata[data[0]] = data[1:]
                         i += 1
-                    print metadata
+                    print(metadata)
 
             collection_name = chapter
             collection_id = corpus_id + '_' + slugify(unicode(collection_name))
             collection_title = collection_name.replace('_', ' ') + ' - ' + chapter_title
-            print collection_title
+            print(collection_title)
             cc = MediaCollection.objects.filter(code=collection_id, title=collection_title)
             if cc:
                 collection = cc[0]
@@ -138,16 +138,16 @@ class Command(BaseCommand):
             for root, dirs, files in os.walk(chapter_dir):
                 for media_file in files:
                     path = os.path.join(root, media_file)
-                    print path
+                    print(path)
                     new_media_file = slugify(unicode(media_file.decode('utf8')))
                     if new_media_file[-3] != '.':
                         new_media_file = new_media_file[:-3] + '.' + new_media_file[-3:]
-                    print new_media_file
+                    print(new_media_file)
                     if new_media_file != media_file:
                         new_media_path = os.path.join(root, new_media_file)
                         os.rename(path, new_media_path)
                         media_file = new_media_file
-                        print 'renaming: ' + media_file
+                        print('renaming: ' + media_file)
                         path = new_media_path
 
                     media_name = os.path.splitext(media_file)[0]
@@ -164,7 +164,7 @@ class Command(BaseCommand):
                         self.write_file(item, path)
                         title = data[0].split('.')
                         item.title = title[0].replace('\n', '')
-                        print data
+                        print(data)
                         if len(data) > 1:
                             item.track = data[1].replace('\n', '')
                         if len(title) > 1:

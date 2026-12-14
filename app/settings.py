@@ -26,19 +26,28 @@ ADMINS = (
 MANAGERS = ADMINS
 
 # Full filesystem path to the project.
-#PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = '/srv/app/'
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(PROJECT_ROOT)
 
-DATABASES = {
-    'default': {
-        'ENGINE': env('ENGINE'),  # Add 'postgresql_psycopg2', 'mysql', 'sqlite3' or 'oracle'.
-        'USER': env('MYSQL_USER'),      # Not used with sqlite3.
-        'PASSWORD': env('MYSQL_PASSWORD'),  # Not used with sqlite3.
-        'NAME': env('MYSQL_DATABASE'),
-        'HOST': 'db',      # Set to empty string for localhost. Not used with sqlite3.
-        'PORT': '3306',   # Set to empty string for default. Not used with sqlite3.
+DB_ENGINE = env('ENGINE', default='django.db.backends.sqlite3')
+if DB_ENGINE == 'django.db.backends.sqlite3':
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': env('SQLITE_PATH', default=os.path.join(BASE_DIR, 'db.sqlite3')),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,  # Add 'postgresql_psycopg2', 'mysql', 'sqlite3' or 'oracle'.
+            'USER': env('MYSQL_USER', default=''),      # Not used with sqlite3.
+            'PASSWORD': env('MYSQL_PASSWORD', default=''),  # Not used with sqlite3.
+            'NAME': env('MYSQL_DATABASE', default='telemeta'),
+            'HOST': env('MYSQL_HOST', default='db'),      # Set to empty string for localhost. Not used with sqlite3.
+            'PORT': env('MYSQL_PORT', default='3306'),   # Set to empty string for default. Not used with sqlite3.
+        }
+    }
 
 # Local time zone for this installation. Choices can be found here:
 # http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
@@ -78,7 +87,7 @@ USE_L10N = True
 #
 # if not os.path.exists(MEDIA_ROOT):
 #     os.makedirs(MEDIA_ROOT)
-MEDIA_ROOT = '/srv/media/'
+MEDIA_ROOT = env('MEDIA_ROOT', default=os.path.join(BASE_DIR, 'data', 'media'))
 
 # URL that handles the media served from MEDIA_ROOT. Make sure to use a
 # trailing slash if there is a path component (optional in other cases).
@@ -90,7 +99,7 @@ MEDIA_URL = '/media/'
 # in apps' "static/" subdirectories and in STATICFILES_DIRS.
 # Example: "/home/media/media.lawrence.com/static/"
 # STATIC_ROOT = '/var/www/static'
-STATIC_ROOT = '/srv/static/'
+STATIC_ROOT = env('STATIC_ROOT', default=os.path.join(BASE_DIR, 'data', 'static'))
 
 # URL prefix for static files.
 # Example: "http://media.lawrence.com/static/"
@@ -112,7 +121,7 @@ STATICFILES_FINDERS = (
     #    'django.contrib.staticfiles.finders.DefaultStorageFinder',
 )
 # Make this unique, and don't share it with anybody.
-SECRET_KEY = 'a8l7%06wr2k+3=%#*#@#rvop2mmzko)44%7k(zx%lls^ihm9^5'
+SECRET_KEY = env('SECRET_KEY', default='dev-insecure-change-me-in-production')
 
 TEMPLATES = [
     {
@@ -248,7 +257,8 @@ if DEBUG:
     INSTALLED_APPS += ('debug_toolbar',)
     MIDDLEWARE_CLASSES += ('debug_toolbar.middleware.DebugToolbarMiddleware',)
     DEBUG_TOOLBAR_CONFIG = {
-        'SHOW_TOOLBAR_CALLBACK': lambda x: True
+        'SHOW_TOOLBAR_CALLBACK': lambda x: True,
+        'JQUERY_URL': '/static/jquery/dist/jquery.min.js',
     }
     DEBUG_TOOLBAR_PATCH_SETTINGS = False
     DEBUG_TOOLBAR_PANELS = [
@@ -265,9 +275,6 @@ if DEBUG:
         'debug_toolbar.panels.logging.LoggingPanel',
         'debug_toolbar.panels.redirects.RedirectsPanel',
     ]
-    DEBUG_TOOLBAR_CONFIG = {
-        'JQUERY_URL': '/static/jquery/dist/jquery.min.js',
-    }
     INTERNAL_IPS = ['127.0.0.1', '0.0.0.0', '172.17.0.1']
 
 SUIT_CONFIG = {
@@ -303,22 +310,20 @@ LOGGING = {
     }
 }
 
-BROKER_URL = env('BROKER_URL')
+BROKER_URL = env('BROKER_URL', default='redis://localhost:6379/0')
 CELERY_IMPORTS = ("timeside.server.tasks",)
 CELERY_RESULT_BACKEND = 'djcelery.backends.database:DatabaseBackend'
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_ACCEPT_CONTENT = ['application/json']
 
-from worker import app
-
 HAYSTACK_CONNECTIONS = {
     'default': {
         #'ENGINE': 'haystack.backends.elasticsearch_backend.ElasticsearchSearchEngine',
         'ENGINE': 'telemeta.util.backend.CustomElasticEngine',
-        'URL': env('HAYSTACK_URL'),
-        'INDEX_NAME': env('HAYSTACK_INDEX_NAME'),
-        'INLUDE_SPELLING': True,
+        'URL': env('HAYSTACK_URL', default='http://127.0.0.1:9200/'),
+        'INDEX_NAME': env('HAYSTACK_INDEX_NAME', default='telemeta'),
+        'INCLUDE_SPELLING': True,
         'EXCLUDED_INDEXES': ['telemeta.search_indexes.LocationIndex',
                              'telemeta.search_indexes.LocationAliasIndex',
                              'telemeta.search_indexes.InstrumentIndex',
@@ -328,9 +333,9 @@ HAYSTACK_CONNECTIONS = {
     'autocomplete': {
         # 'ENGINE': 'haystack.backends.elasticsearch_backend.ElasticsearchSearchEngine',
         'ENGINE': 'telemeta.util.backend.CustomElasticEngine',
-        'URL': env('HAYSTACK_URL'),
-        'INDEX_NAME': env('HAYSTACK_INDEX_NAME_AUTOCOMPLETE'),
-        'INLUDE_SPELLING': True,
+        'URL': env('HAYSTACK_URL', default='http://127.0.0.1:9200/'),
+        'INDEX_NAME': env('HAYSTACK_INDEX_NAME_AUTOCOMPLETE', default='telemeta_autocomplete'),
+        'INCLUDE_SPELLING': True,
         'EXCLUDED_INDEXES': ['telemeta.search_indexes.MediaItemIndex',
                              'telemeta.search_indexes.MediaCollectionIndex',
                              'telemeta.search_indexes.MediaCorpusIndex',
@@ -344,7 +349,7 @@ HAYSTACK_ROUTERS = ['telemeta.util.search_router.AutoRouter', 'haystack.routers.
 HAYSTACK_SIGNAL_PROCESSOR = 'telemeta.util.search_signals.RealTimeCustomSignal'
 HAYSTACK_SEARCH_RESULTS_PER_PAGE = 50
 
-BOWER_COMPONENTS_ROOT = '/srv/bower/'
+BOWER_COMPONENTS_ROOT = env('BOWER_COMPONENTS_ROOT', default=os.path.join(BASE_DIR, 'data', 'bower'))
 BOWER_PATH = '/usr/local/bin/bower'
 BOWER_INSTALLED_APPS = (
     'jquery#2.2.4',
@@ -366,9 +371,7 @@ BOWER_INSTALLED_APPS = (
     # 'https://github.com/Parisson/ui.git',
 )
 
-NOTEBOOK_DIR = MEDIA_ROOT + 'notebooks'
-if not os.path.exists(NOTEBOOK_DIR):
-    os.makedirs(NOTEBOOK_DIR)
+NOTEBOOK_DIR = os.path.join(MEDIA_ROOT, 'notebooks')
 
 NOTEBOOK_ARGUMENTS = [
     '--ip=0.0.0.0', # reach notebooks from outside
