@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Native Django ORM search views for Telemeta (replaces legacy Haystack/Elasticsearch)."""
+"""Accent-insensitive, multi-faceted search views for Telemeta 2.0."""
 
 import json
 import re
 from django import forms
 from django.core.paginator import Paginator
-from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render
 
@@ -17,6 +16,11 @@ from telemeta.models import (
     MediaFonds,
     MediaItem,
 )
+from telemeta.util.search_engine import (
+    search_collections,
+    search_items,
+    search_resources,
+)
 
 
 class HayAdvanceForm(forms.Form):
@@ -24,69 +28,89 @@ class HayAdvanceForm(forms.Form):
     title = forms.CharField(required=False, label='Title')
     code = forms.CharField(required=False, label='Code')
     location = forms.CharField(required=False, label='Location')
+    instrument = forms.CharField(required=False, label='Instrument')
     collector = forms.CharField(required=False, label='Collector')
-    recorded_from_date = forms.IntegerField(required=False, label='Recorded from year')
-    recorded_to_date = forms.IntegerField(required=False, label='Recorded to year')
-    viewable = forms.BooleanField(required=False, label='Sound available')
+    year_from = forms.IntegerField(required=False, label='Year from')
+    year_to = forms.IntegerField(required=False, label='Year to')
+    digitized = forms.BooleanField(required=False, label='Playable sound only')
 
 
-def _filter_queryset(model_cls, query):
-    qs = model_cls.objects.all()
-    if not query:
-        return qs
-    q = query.strip()
-    if not q:
-        return qs
-    if model_cls is MediaItem:
-        return qs.filter(
-            Q(title__icontains=q)
-            | Q(code__icontains=q)
-            | Q(collector__icontains=q)
-            | Q(comment__icontains=q)
-            | Q(location__name__icontains=q)
-        ).distinct()
-    if model_cls is MediaCollection:
-        return qs.filter(
-            Q(title__icontains=q)
-            | Q(code__icontains=q)
-            | Q(creator__icontains=q)
-            | Q(collector__icontains=q)
-            | Q(description__icontains=q)
-        ).distinct()
-    return qs.filter(
-        Q(title__icontains=q) | Q(code__icontains=q) | Q(descriptions__icontains=q)
-    ).distinct()
+def _parse_int(val):
+    try:
+        return int(val) if val not in (None, '') else None
+    except (TypeError, ValueError):
+        return None
 
 
 class HaystackSearch:
-    """Quick search across Telemeta items, collections, corpus, and fonds using Django ORM."""
+    """Faceted accent-insensitive search across Telemeta items, collections, corpus, and fonds."""
 
     search_key = 'quick'
     template = 'search/search.html'
 
     def __call__(self, request, type=None):
         query = request.GET.get('q', '').strip()
+        location = request.GET.get('location', '').strip()
+        instrument = request.GET.get('instrument', '').strip()
+        collector = request.GET.get('collector', '').strip()
+        year_from = _parse_int(request.GET.get('year_from'))
+        year_to = _parse_int(request.GET.get('year_to'))
+        digitized = request.GET.get('digitized') in ('1', 'true', 'on')
+
         try:
             per_page = int(request.GET.get('results_page', 20))
         except (TypeError, ValueError):
             per_page = 20
 
-        items_qs = _filter_queryset(MediaItem, query)
-        collections_qs = _filter_queryset(MediaCollection, query)
-        corpus_qs = _filter_queryset(MediaCorpus, query)
-        fonds_qs = _filter_queryset(MediaFonds, query)
+        items_list, facets = search_items(
+            query=query,
+            location=location,
+            instrument=instrument,
+            collector=collector,
+            year_from=year_from,
+            year_to=year_to,
+            digitized=digitized,
+        )
+        collections_list = search_collections(query=query, collector=collector)
+        corpus_list = search_resources(MediaCorpus, query=query)
+        fonds_list = search_resources(MediaFonds, query=query)
 
-        active_type = type or 'collection'
-        qs_map = {
-            'item': items_qs,
-            'collection': collections_qs,
-            'corpus': corpus_qs,
-            'fonds': fonds_qs,
+        # Default to 'item' when item-specific facets are active, else 'item' if items matched or 'collection'
+        if type:
+            active_type = type
+        elif location or instrument or digitized or year_from or year_to:
+            active_type = 'item'
+        else:
+            active_type = 'collection' if collections_list else 'item'
+
+        list_map = {
+            'item': items_list,
+            'collection': collections_list,
+            'corpus': corpus_list,
+            'fonds': fonds_list,
         }
-        active_qs = qs_map.get(active_type, collections_qs)
+        active_list = list_map.get(active_type, items_list)
 
-        paginator = Paginator(active_qs, per_page)
+        paginator = Paginator(active_list, per_page)
         page = paginator.get_page(request.GET.get('page', 1))
+
+        active_filters = []
+        for key, label, val in [
+            ('location', 'Location', location),
+            ('instrument', 'Instrument', instrument),
+            ('collector', 'Collector', collector),
+            ('year_from', 'From', year_from),
+            ('year_to', 'To', year_to),
+            ('digitized', 'Playable Audio', 'Yes' if digitized else ''),
+        ]:
+            if val:
+                params = request.GET.copy()
+                params.pop(key, None)
+                params.pop('page', None)
+                active_filters.append({'key': key, 'label': label, 'value': val, 'remove_qs': params.urlencode()})
+
+        base_params = request.GET.copy()
+        base_params.pop('page', None)
 
         context = {
             'query': query,
@@ -94,18 +118,26 @@ class HaystackSearch:
             'page': page,
             'paginator': paginator,
             'object_list': page.object_list,
-            'item_count': items_qs.count(),
-            'collection_count': collections_qs.count(),
-            'corpus_count': corpus_qs.count(),
-            'fonds_count': fonds_qs.count(),
+            'item_count': len(items_list),
+            'collection_count': len(collections_list),
+            'corpus_count': len(corpus_list),
+            'fonds_count': len(fonds_list),
+            'facets': facets,
+            'active_filters': active_filters,
+            'current_qs': base_params.urlencode(),
+            'location': location,
+            'instrument': instrument,
+            'collector': collector,
+            'year_from': year_from or '',
+            'year_to': year_to or '',
+            'digitized': digitized,
             'results_page': per_page,
-            'selected_facets': [],
         }
         return render(request, self.template, context)
 
 
 class HaystackAdvanceSearch:
-    """Advanced filtered search across Telemeta resources using Django ORM."""
+    """Advanced filtered ethnomusicological search."""
 
     def __init__(self, form_class=HayAdvanceForm, template='search/search_advanced.html'):
         self.form_class = form_class
@@ -117,44 +149,33 @@ class HaystackAdvanceSearch:
         title = request.GET.get('title', '').strip()
         code = request.GET.get('code', '').strip()
         location = request.GET.get('location', '').strip()
+        instrument = request.GET.get('instrument', '').strip()
         collector = request.GET.get('collector', '').strip()
+        year_from = _parse_int(request.GET.get('year_from'))
+        year_to = _parse_int(request.GET.get('year_to'))
+        digitized = request.GET.get('digitized') in ('1', 'true', 'on')
 
-        items_qs = _filter_queryset(MediaItem, query)
-        collections_qs = _filter_queryset(MediaCollection, query)
-        corpus_qs = _filter_queryset(MediaCorpus, query)
-        fonds_qs = _filter_queryset(MediaFonds, query)
+        combined_q = ' '.join(x for x in [query, title, code] if x)
+        items_list, facets = search_items(
+            query=combined_q,
+            location=location,
+            instrument=instrument,
+            collector=collector,
+            year_from=year_from,
+            year_to=year_to,
+            digitized=digitized,
+        )
+        collections_list = search_collections(query=combined_q, collector=collector)
 
-        if title:
-            items_qs = items_qs.filter(title__icontains=title)
-            collections_qs = collections_qs.filter(title__icontains=title)
-            corpus_qs = corpus_qs.filter(title__icontains=title)
-            fonds_qs = fonds_qs.filter(title__icontains=title)
-        if code:
-            items_qs = items_qs.filter(code__icontains=code)
-            collections_qs = collections_qs.filter(code__icontains=code)
-            corpus_qs = corpus_qs.filter(code__icontains=code)
-            fonds_qs = fonds_qs.filter(code__icontains=code)
-        if location:
-            items_qs = items_qs.filter(location__name__icontains=location)
-        if collector:
-            items_qs = items_qs.filter(collector__icontains=collector)
-            collections_qs = collections_qs.filter(collector__icontains=collector)
-
-        active_type = type or 'collection'
-        qs_map = {
-            'item': items_qs,
-            'collection': collections_qs,
-            'corpus': corpus_qs,
-            'fonds': fonds_qs,
-        }
-        active_qs = qs_map.get(active_type, collections_qs)
+        active_type = type or ('item' if (location or instrument or digitized or year_from or year_to) else 'collection')
+        active_list = items_list if active_type == 'item' else collections_list
 
         try:
             per_page = int(request.GET.get('results_page', 20))
         except (TypeError, ValueError):
             per_page = 20
 
-        paginator = Paginator(active_qs, per_page)
+        paginator = Paginator(active_list, per_page)
         page = paginator.get_page(request.GET.get('page', 1))
         request_url = re.sub(r'&page=\d+', '&page=1', request.GET.urlencode())
 
@@ -165,10 +186,9 @@ class HaystackAdvanceSearch:
             'page': page,
             'paginator': paginator,
             'object_list': page.object_list,
-            'item_count': items_qs.count(),
-            'collection_count': collections_qs.count(),
-            'corpus_count': corpus_qs.count(),
-            'fonds_count': fonds_qs.count(),
+            'item_count': len(items_list),
+            'collection_count': len(collections_list),
+            'facets': facets,
             'request_url': request_url,
             'results_page': per_page,
         }
@@ -176,12 +196,14 @@ class HaystackAdvanceSearch:
 
 
 def autocomplete(request):
-    """JSON autocomplete endpoint for locations and instruments."""
+    """JSON autocomplete endpoint for locations, instruments, and items."""
     q = request.GET.get('q', '').strip()
     suggestions = []
     if q:
-        for loc in Location.objects.filter(name__istartswith=q)[:10]:
-            suggestions.append(loc.name)
-        for inst in Instrument.objects.filter(name__istartswith=q)[:10]:
-            suggestions.append(inst.name)
+        for loc in Location.objects.filter(name__icontains=q)[:8]:
+            suggestions.append({'type': 'location', 'label': loc.name})
+        for inst in Instrument.objects.filter(name__icontains=q)[:8]:
+            suggestions.append({'type': 'instrument', 'label': inst.name})
+        for item in MediaItem.objects.filter(title__icontains=q)[:6]:
+            suggestions.append({'type': 'item', 'label': item.title, 'code': item.code})
     return HttpResponse(json.dumps({'results': suggestions}), content_type='application/json')

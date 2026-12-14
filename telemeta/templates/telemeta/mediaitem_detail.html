@@ -4,50 +4,71 @@
 {% block head_title %}{{ item.title|default:item.public_id }}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1.25rem;">
-  <div class="tm-meta" style="margin-bottom:0.4rem;">
-    <a href="{% url 'telemeta-items' %}">&larr; {% trans "Items" %}</a>
-    {% if item.collection %}
+<div style="margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+  <div>
+    <div class="tm-meta" style="margin-bottom:0.4rem;">
+      <a href="{% url 'telemeta-items' %}">&larr; {% trans "Items" %}</a>
+      {% if item.collection %}
+        <span>·</span>
+        <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id }}</a>
+      {% endif %}
       <span>·</span>
-      <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id }}</a>
-    {% endif %}
-    <span>·</span>
-    <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
+      <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
+    </div>
+    <h1 style="margin:0; font-size:1.75rem; letter-spacing:-0.02em;">{{ item.title|default:item.public_id }}</h1>
   </div>
-  <h1 style="margin:0; font-size:1.75rem; letter-spacing:-0.02em;">{{ item.title|default:item.public_id }}</h1>
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-edit-modern' item.public_id %}">✎ {% trans "Edit Metadata" %}</a>
+  </div>
 </div>
 
 {% if item.file %}
 <section class="tm-player-card"
          data-tm-waveform
+         data-item-code="{{ item.code }}"
          data-audio-url="{{ item.file.url }}"
-         data-markers='[{% for m in item.markers.all %}{"time":{{ m.time }},"title":"{{ m.title|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'>
-  <div class="tm-waveform-wrap" title="Click anywhere on waveform to seek">
+         data-markers='[{% for m in item.markers.all %}{"public_id":"{{ m.public_id|escapejs }}","time":{{ m.time }},"title":"{{ m.title|escapejs }}","description":"{{ m.description|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+    <div style="display:flex; gap:0.4rem;">
+      <button type="button" class="tm-btn tm-btn-sm tm-btn-primary" data-viz-mode="waveform">{% trans "Waveform" %}</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-viz-mode="spectrogram">{% trans "Log Spectrogram" %}</button>
+    </div>
+    <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+      <button type="button" class="tm-btn tm-btn-sm" data-run-dsp>↻ {% trans "Re-run DSP Analysis" %}</button>
+      <a class="tm-btn tm-btn-sm" href="{{ item.file.url }}" download>⬇ {% trans "Download WAV" %}</a>
+    </div>
+  </div>
+
+  <div class="tm-waveform-wrap" title="Click anywhere on waveform or spectrogram to seek">
     <canvas class="tm-waveform-canvas"></canvas>
   </div>
+
   <div class="tm-player-controls">
     <button type="button" class="tm-play-btn" aria-label="Play or pause">▶</button>
     <span class="tm-time">00:00 / 00:00</span>
     <select class="tm-speed-select" aria-label="Playback speed">
+      <option value="0.5">0.5×</option>
       <option value="0.75">0.75×</option>
       <option value="1" selected>1.0×</option>
       <option value="1.25">1.25×</option>
       <option value="1.5">1.5×</option>
     </select>
-    <a class="tm-btn tm-btn-sm" style="margin-left:auto;" href="{{ item.file.url }}" download>⬇ {% trans "Download Audio" %}</a>
   </div>
 
-  {% if item.markers.all %}
-  <div class="tm-markers-list">
-    <span style="font-size:0.8rem; color:#94a3b8; align-self:center;">{% trans "Markers" %}:</span>
-    {% for marker in item.markers.all %}
-    <button type="button" class="tm-marker-chip" data-time="{{ marker.time }}">
-      <span>● {{ marker.time|floatformat:1 }}s</span>
-      <span>{{ marker.title }}</span>
-    </button>
-    {% endfor %}
-  </div>
-  {% endif %}
+  <div class="tm-markers-list"></div>
+
+  <form data-add-marker-form style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid rgba(255,255,255,0.12); display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+    <input type="number" step="0.1" min="0" name="time" value="0.0" data-marker-time-input
+           style="width:88px; padding:0.4rem 0.55rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff; font-family:var(--tm-mono);"
+           aria-label="Marker time in seconds">
+    <button type="button" class="tm-btn tm-btn-sm" data-use-playhead title="Use current playhead time">⏱ Now</button>
+    <input type="text" name="title" placeholder="{% trans 'Marker label (e.g. Vocal entry, Cadence...)' %}" required
+           style="flex:1; min-width:180px; padding:0.4rem 0.65rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff;">
+    <input type="text" name="description" placeholder="{% trans 'Ethnomusicological note (optional)' %}"
+           style="flex:1; min-width:180px; padding:0.4rem 0.65rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff;">
+    <button type="submit" class="tm-btn tm-btn-sm tm-btn-primary">＋ {% trans "Add Marker" %}</button>
+  </form>
 </section>
 {% else %}
 <div class="tm-panel">
@@ -102,25 +123,33 @@
 
   <aside>
     <div class="tm-panel">
+      <h3>{% trans "Acoustic / MIR Analysis" %}</h3>
+      <div data-dsp-panel>
+        <p class="tm-meta">{% trans "Loading acoustic descriptors..." %}</p>
+      </div>
+    </div>
+
+    <div class="tm-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+        <h3 style="margin:0;">{% trans "Timecoded Annotations" %}</h3>
+        <div style="display:flex; gap:0.3rem;">
+          <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=eaf" title="Export ELAN .eaf">ELAN .eaf</a>
+          <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=csv" title="Export CSV">CSV</a>
+        </div>
+      </div>
+      <div data-annotations-list></div>
+    </div>
+
+    <div class="tm-panel">
       <h3>{% trans "Semantic & Export Links" %}</h3>
       <div style="display:flex; flex-direction:column; gap:0.5rem;">
         <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-dublincore' item.public_id %}">Dublin Core Metadata</a>
         <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-dublincore-xml' item.public_id %}">Dublin Core XML</a>
-        <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.public_id }}/">REST API (JSON)</a>
+        <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/">REST API (JSON)</a>
+        <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/analysis/">DSP Analysis (JSON)</a>
+        <a class="tm-btn tm-btn-sm" href="/oai/?verb=Identify">OAI-PMH Endpoint</a>
       </div>
     </div>
-
-    {% if item.markers.all %}
-    <div class="tm-panel">
-      <h3>{% trans "Annotations" %} ({{ item.markers.count }})</h3>
-      {% for marker in item.markers.all %}
-      <div style="padding:0.55rem 0; border-bottom:1px solid var(--tm-border);">
-        <div style="font-weight:600; font-size:0.9rem;">{{ marker.title }} <span class="tm-badge tm-badge-mono">{{ marker.time|floatformat:1 }}s</span></div>
-        {% if marker.description %}<div style="font-size:0.84rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ marker.description }}</div>{% endif %}
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
   </aside>
 </div>
 {% endblock %}

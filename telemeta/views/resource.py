@@ -44,7 +44,7 @@ class ResourceView(object):
               }
              }
 
-    def setup(self, type):
+    def setup_resource(self, type):
         self.model = self.types[type]['model']
         self.form = self.types[type]['form']
         self.related = self.types[type]['related']
@@ -52,7 +52,7 @@ class ResourceView(object):
         self.type = type
 
     def detail(self, request, type, public_id, template='telemeta/resource_detail.html'):
-        self.setup(type)
+        self.setup_resource(type)
         resource = self.model.objects.get(code=public_id)
         children = resource.children.all()
         children = children.order_by('code')
@@ -74,7 +74,7 @@ class ResourceView(object):
                                           'last_revision': last_revision})
 
     def edit(self, request, type, public_id, template='telemeta/resource_edit.html'):
-        self.setup(type)
+        self.setup_resource(type)
         resource = self.model.objects.get(code=public_id)
         if request.method == 'POST':
             form = self.form(data=request.POST, files=request.FILES, instance=resource)
@@ -90,7 +90,7 @@ class ResourceView(object):
         return render(request, template, {'resource': resource, 'type': type, 'form': form, })
 
     def add(self, request, type, template='telemeta/resource_add.html'):
-        self.setup(type)
+        self.setup_resource(type)
         resource = self.model()
         if request.method == 'POST':
             form = self.form(data=request.POST, files=request.FILES, instance=resource)
@@ -106,7 +106,7 @@ class ResourceView(object):
         return render(request, template, {'resource': resource, 'type': type, 'form': form, })
 
     def copy(self, request, type, public_id, template='telemeta/resource_edit.html'):
-        self.setup(type)
+        self.setup_resource(type)
         if request.method == 'POST':
             resource = self.model()
             form = self.form(data=request.POST, files=request.FILES, instance=resource)
@@ -123,7 +123,7 @@ class ResourceView(object):
         return render(request, template, {'resource': resource, 'type': type, "form": form, })
 
     def playlist(self, request, type, public_id, template, mimetype):
-        self.setup(type)
+        self.setup_resource(type)
         try:
             resource = self.model.objects.get(code=public_id)
         except ObjectDoesNotExist:
@@ -134,7 +134,7 @@ class ResourceView(object):
         return HttpResponse(template.render(context), content_type=mimetype)
 
     def delete(self, request, type, public_id):
-        self.setup(type)
+        self.setup_resource(type)
         resource = self.model.objects.get(code=public_id)
         revisions = Revision.objects.filter(element_type='resource', element_id=resource.id)
         for revision in revisions:
@@ -143,7 +143,7 @@ class ResourceView(object):
         return HttpResponseRedirect('/archives/' + self.type + '/')
 
     def related_stream(self, request, type, public_id, media_id):
-        self.setup(type)
+        self.setup_resource(type)
         resource = self.model.objects.get(code=public_id)
         media = self.related.objects.get(resource=resource, id=media_id)
         if media.file:
@@ -153,7 +153,7 @@ class ResourceView(object):
         return response
 
     def related_download(self, request, type, public_id, media_id):
-        self.setup(type)
+        self.setup_resource(type)
         resource = self.model.objects.get(code=public_id)
         media = self.related.objects.get(resource=resource, id=media_id)
         if media.file:
@@ -181,7 +181,7 @@ class ResourceMixin(View):
               }
              }
 
-    def setup(self, type):
+    def setup_resource(self, type):
         self.model = self.types[type]['model']
         self.form = self.types[type]['form']
         self.form_class = self.types[type]['form']
@@ -193,7 +193,7 @@ class ResourceMixin(View):
     def get_object(self):
         # super(CorpusDetailView, self).get_object()
         self.type = self.kwargs['type']
-        self.setup(self.type)
+        self.setup_resource(self.type)
         objs = self.model.objects.filter(code=self.kwargs['public_id'])
         if not objs:
             try:
@@ -214,7 +214,7 @@ class ResourceSingleMixin(ResourceMixin):
 
     def get_queryset(self):
         self.type = self.kwargs['type']
-        self.setup(self.type)
+        self.setup_resource(self.type)
         return self
 
     def get_context_data(self, **kwargs):
@@ -246,7 +246,7 @@ class ResourceListView(ResourceMixin, ListView):
 
     def get_queryset(self):
         self.type = self.kwargs['type']
-        self.setup(self.type)
+        self.setup_resource(self.type)
         return self.model.objects.all().order_by('code')
 
     def get_context_data(self, **kwargs):
@@ -272,7 +272,7 @@ class ResourceAddView(ResourceMixin, CreateView):
 
     def get_queryset(self):
         self.type = self.kwargs['type']
-        self.setup(self.type)
+        self.setup_resource(self.type)
         return self
 
     def get_success_url(self):

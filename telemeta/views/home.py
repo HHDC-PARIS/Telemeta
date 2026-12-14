@@ -123,7 +123,7 @@ class HomeView(object):
             return render(request, template, {'description': description})
 
     def handle_oai_request(self, request):
-        host = request.META['HTTP_HOST']
+        host = request.get_host()
         datasource = TelemetaOAIDataSource()
         repository_name = settings.TELEMETA_ORGANIZATION
         url = 'http://' + host + request.path

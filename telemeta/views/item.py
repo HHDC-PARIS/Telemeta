@@ -147,7 +147,7 @@ class ItemView(ItemBaseMixin):
     """Provide Item web UI methods"""
 
     def item_detail(self, request, public_id=None, marker_id=None, width=None, height=None,
-                    template='telemeta/mediaitem_detail.html'):
+                    template='telemeta/mediaitem_detail.html', format=None):
         """Show the details of a given item"""
 
         self.request = request
@@ -158,7 +158,22 @@ class ItemView(ItemBaseMixin):
             item_id = marker.item_id
             item = MediaItem.objects.get(id=item_id)
         else:
-            item = get_object_or_404(MediaItem, public_id=public_id)
+            try:
+                item = MediaItem.objects.get(public_id=public_id)
+            except MediaItem.DoesNotExist:
+                raise Http404
+
+        if format == 'dublin_core_xml':
+            from xml.sax.saxutils import escape
+            res = dublincore.express_resource(item)
+            lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+                     '<oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" '
+                     'xmlns:dc="http://purl.org/dc/elements/1.1/">']
+            for elem in res.elements:
+                if elem.value:
+                    lines.append(f'  <dc:{elem.name}>{escape(str(elem.value))}</dc:{elem.name}>')
+            lines.append('</oai_dc:dc>')
+            return HttpResponse('\n'.join(lines), content_type='application/xml; charset=utf-8')
 
         access = get_item_access(item, request.user)
 

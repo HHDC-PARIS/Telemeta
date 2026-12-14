@@ -19,13 +19,15 @@
 
       <nav class="tm-nav" aria-label="Main navigation">
         <a href="{% url 'telemeta-home' %}">{% trans "Home" %}</a>
+        <a href="/archives/fonds/">{% trans "Fonds" %}</a>
+        <a href="/archives/corpus/">{% trans "Corpus" %}</a>
         <a href="{% url 'telemeta-collections' %}">{% trans "Collections" %}</a>
         <a href="{% url 'telemeta-items' %}">{% trans "Items" %}</a>
         <a href="{% url 'telemeta-geo-continents' %}">{% trans "Geo Atlas" %}</a>
-        <a href="{% url 'haystack_advance_search' %}">{% trans "Search" %}</a>
+        <a href="{% url 'haystack_search' %}">{% trans "Search" %}</a>
+        <a href="{% url 'telemeta-item-upload' %}">＋ {% trans "Upload" %}</a>
         <a href="/api/">API</a>
         {% if user.is_authenticated %}
-          <a href="{% url 'telemeta-desk-lists' %}">{% trans "Desk" %}</a>
           <a href="{% url 'telemeta-logout' %}">{% trans "Logout" %} ({{ user.username }})</a>
         {% else %}
           <a href="{% url 'telemeta-login' %}">{% trans "Sign in" %}</a>

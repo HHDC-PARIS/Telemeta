@@ -88,3 +88,57 @@ class TestModernViewsAndApi(TestCase):
         search = self.client.get('/api/search/?q=Gavotte')
         self.assertEqual(search.status_code, 200)
         self.assertEqual(len(search.json()['items']), 1)
+
+    def test_fonds_corpus_dc_xml_and_oai(self):
+        self.assertEqual(self.client.get('/archives/fonds/').status_code, 200)
+        self.assertEqual(self.client.get('/archives/corpus/').status_code, 200)
+        dc_xml = self.client.get(f'/archives/items/{self.item.code}/dc/xml/')
+        self.assertEqual(dc_xml.status_code, 200)
+        self.assertIn(b'oai_dc:dc', dc_xml.content)
+        oai = self.client.get('/oai/?verb=Identify')
+        self.assertEqual(oai.status_code, 200)
+        self.assertIn(b'Identify', oai.content)
+
+    def test_marker_crud_and_elan_csv_export(self):
+        # Create marker via API
+        create_resp = self.client.post(
+            f'/api/items/{self.item.code}/markers/',
+            data={'time': 2.5, 'title': 'Vocal Entry', 'description': 'Solo melody begins'},
+            content_type='application/json',
+        )
+        self.assertEqual(create_resp.status_code, 201)
+        marker_id = create_resp.json()['public_id']
+
+        # Export ELAN .eaf
+        eaf = self.client.get(f'/api/items/{self.item.code}/markers/export/?format=eaf')
+        self.assertEqual(eaf.status_code, 200)
+        self.assertIn(b'ANNOTATION_DOCUMENT', eaf.content)
+        self.assertIn(b'Vocal Entry', eaf.content)
+
+        # Export CSV
+        csv_resp = self.client.get(f'/api/items/{self.item.code}/markers/export/?format=csv')
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertIn(b'Vocal Entry', csv_resp.content)
+
+        # Delete marker via API
+        del_resp = self.client.delete(f'/api/items/{self.item.code}/markers/{marker_id}/')
+        self.assertEqual(del_resp.status_code, 204)
+
+    def test_dsp_analysis_and_workbench_forms(self):
+        import os
+        import tempfile
+        from telemeta.management.commands.telemeta_seed_demo import _synthesize_wav
+        from telemeta.util.dsp import analyze_audio
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            wav_path = os.path.join(tmpdir, 'test.wav')
+            _synthesize_wav(wav_path, [440.0, 523.25], duration_sec=2.0)
+            result = analyze_audio(wav_path)
+            self.assertAlmostEqual(result['duration'], 2.0, delta=0.1)
+            self.assertEqual(result['samplerate'], 22050)
+            self.assertGreater(result['spectral_centroid_hz'], 0)
+            self.assertTrue(len(result['spectrogram']['grid']) == 48)
+
+        self.assertEqual(self.client.get('/workbench/upload/').status_code, 200)
+        self.assertEqual(self.client.get(f'/workbench/items/{self.item.code}/edit/').status_code, 200)
+        self.assertEqual(self.client.get('/workbench/collections/new/').status_code, 200)

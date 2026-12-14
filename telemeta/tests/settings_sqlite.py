@@ -15,6 +15,8 @@ INSTALLED_APPS = (
 
 ROOT_URLCONF = 'urls'
 ADMINS = (('Admin', 'admin@telemeta.local'),)
+TELEMETA_ORGANIZATION = 'Telemeta'
+TELEMETA_SUBJECTS = ('Telemeta', 'audio', 'ethnomusicology')
 TELEMETA_CACHE_DIR = '/tmp/telemeta_test_cache'
 MEDIA_ROOT = '/tmp/telemeta_test_media'
 TELEMETA_PUBLIC_ACCESS_PERIOD = 51

@@ -56,8 +56,13 @@ enumeration_view = EnumView()
 export_extensions = "|".join(item_view.list_export_extensions())
 
 
+from telemeta.views import workbench as workbench_views
+
 urlpatterns = [
     url(r'^$', home_view.home, name="telemeta-home"),
+    url(r'^workbench/upload/$', workbench_views.item_upload, name="telemeta-item-upload"),
+    url(r'^workbench/items/(?P<public_id>[A-Za-z0-9._-]+)/edit/$', workbench_views.item_edit_modern, name="telemeta-item-edit-modern"),
+    url(r'^workbench/collections/new/$', workbench_views.collection_create, name="telemeta-collection-create"),
     url(r'^test', TemplateView.as_view(template_name="telemeta/hello_world.html")),
 
     # items

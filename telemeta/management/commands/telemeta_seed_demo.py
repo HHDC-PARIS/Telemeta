@@ -17,6 +17,8 @@ from telemeta.models import (
     LocationRelation,
     LocationType,
     MediaCollection,
+    MediaCorpus,
+    MediaFonds,
     MediaItem,
     MediaItemMarker,
     MediaItemPerformance,
@@ -227,6 +229,27 @@ class Command(BaseCommand):
                     },
                 )
 
+        corpus, _ = MediaCorpus.objects.get_or_create(
+            code='CNRSMH_CORPUS_DEMO',
+            defaults={
+                'title': 'World Traditional Music Fieldwork Corpus',
+                'descriptions': 'Comparative ethnomusicology corpus spanning West African kora, Japanese koto, and Breton modal traditions.',
+                'public_access': 'full',
+            },
+        )
+        corpus.children.set([col_mali, col_japan, col_france])
+
+        fonds, _ = MediaFonds.objects.get_or_create(
+            code='CNRSMH_FONDS_DEMO',
+            defaults={
+                'title': 'HHDC Paris — Sound Archives Fonds',
+                'descriptions': 'Top-level archival fonds grouping comparative ethnomusicology corpora and field collections.',
+                'public_access': 'full',
+            },
+        )
+        fonds.children.set([corpus])
+
         self.stdout.write(self.style.SUCCESS(
-            f'Seeded {MediaCollection.objects.count()} collections and {MediaItem.objects.count()} playable items.'
+            f'Seeded {MediaFonds.objects.count()} fonds, {MediaCorpus.objects.count()} corpus, '
+            f'{MediaCollection.objects.count()} collections, and {MediaItem.objects.count()} playable items.'
         ))

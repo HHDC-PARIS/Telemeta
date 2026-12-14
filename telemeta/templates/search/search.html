@@ -1,46 +1,135 @@
 {% extends "telemeta/base.html" %}
 {% load i18n bootstrap_pagination %}
 
-{% block head_title %}{% trans "Search" %}{% endblock %}
+{% block head_title %}{% trans "Faceted Search" %}{% endblock %}
 
 {% block content %}
 <div class="tm-panel">
   <form method="get" action="{% url 'haystack_search_type' type %}" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-    <input type="search" name="q" value="{{ query|default:'' }}" placeholder="{% trans 'Search collections, items, locations, collectors...' %}" style="flex:1; min-width:220px; padding:0.6rem 0.85rem; border:1px solid var(--tm-border); border-radius:8px;">
+    <input type="search" name="q" value="{{ query|default:'' }}" placeholder="{% trans 'Accent-insensitive search (e.g. Mande, Kouyate, Finistere, Kora)...' %}" style="flex:1; min-width:240px; padding:0.65rem 0.9rem; border:1px solid var(--tm-border); border-radius:8px; font-size:0.95rem;">
+    {% if location %}<input type="hidden" name="location" value="{{ location }}">{% endif %}
+    {% if instrument %}<input type="hidden" name="instrument" value="{{ instrument }}">{% endif %}
+    {% if collector %}<input type="hidden" name="collector" value="{{ collector }}">{% endif %}
+    {% if digitized %}<input type="hidden" name="digitized" value="1">{% endif %}
     <button type="submit" class="tm-btn tm-btn-primary">{% trans "Search" %}</button>
-    <a href="{% url 'haystack_advance_search' %}" class="tm-btn">{% trans "Advanced Search" %}</a>
+    <a href="{% url 'haystack_advance_search' %}" class="tm-btn">{% trans "Advanced" %}</a>
   </form>
+
+  {% if active_filters %}
+  <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.85rem; align-items:center;">
+    <span class="tm-meta">{% trans "Active filters:" %}</span>
+    {% for f in active_filters %}
+      <a class="tm-badge tm-badge-accent" href="?{{ f.remove_qs }}">{{ f.label }}: {{ f.value }} ×</a>
+    {% endfor %}
+    <a class="tm-meta" href="{% url 'haystack_search_type' type %}?q={{ query|urlencode }}">{% trans "Clear all" %}</a>
+  </div>
+  {% endif %}
 </div>
 
-<div class="tm-tabs">
-  <a class="tm-tab {% if type == 'collection' %}active{% endif %}" href="{% url 'haystack_search_type' 'collection' %}?q={{ query|urlencode }}">{% trans "Collections" %} ({{ collection_count|default:0 }})</a>
-  <a class="tm-tab {% if type == 'item' %}active{% endif %}" href="{% url 'haystack_search_type' 'item' %}?q={{ query|urlencode }}">{% trans "Items" %} ({{ item_count|default:0 }})</a>
-  <a class="tm-tab {% if type == 'corpus' %}active{% endif %}" href="{% url 'haystack_search_type' 'corpus' %}?q={{ query|urlencode }}">{% trans "Corpus" %} ({{ corpus_count|default:0 }})</a>
-  <a class="tm-tab {% if type == 'fonds' %}active{% endif %}" href="{% url 'haystack_search_type' 'fonds' %}?q={{ query|urlencode }}">{% trans "Fonds" %} ({{ fonds_count|default:0 }})</a>
-</div>
+<div class="tm-detail-grid" style="grid-template-columns: 270px minmax(0, 1fr);">
+  <aside>
+    <div class="tm-panel">
+      <h3>{% trans "Facets" %}</h3>
 
-{% if object_list %}
-<div class="tm-grid">
-  {% for obj in object_list %}
-  <article class="tm-card">
-    <div class="tm-meta">
-      <span class="tm-badge tm-badge-mono">{{ obj.public_id }}</span>
-    </div>
-    <h2 class="tm-card-title">
-      {% if type == 'item' %}
-        <a href="{% url 'telemeta-item-detail' obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
-      {% elif type == 'collection' %}
-        <a href="{% url 'telemeta-collection-detail' obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
-      {% else %}
-        <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Media Availability" %}</div>
+        <a class="tm-badge {% if digitized %}tm-badge-accent{% endif %}"
+           href="{% url 'haystack_search_type' 'item' %}?q={{ query|urlencode }}&digitized=1{% if location %}&location={{ location|urlencode }}{% endif %}{% if instrument %}&instrument={{ instrument|urlencode }}{% endif %}">
+          ♪ {% trans "Playable Audio" %} ({{ facets.digitized_count|default:0 }})
+        </a>
+      </div>
+
+      {% if facets.locations %}
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Location" %}</div>
+        <div style="display:flex; flex-direction:column; gap:0.3rem;">
+          {% for name, cnt in facets.locations %}
+          <a style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--tm-ink);"
+             href="{% url 'haystack_search_type' 'item' %}?q={{ query|urlencode }}&location={{ name|urlencode }}{% if instrument %}&instrument={{ instrument|urlencode }}{% endif %}{% if collector %}&collector={{ collector|urlencode }}{% endif %}">
+            <span>{{ name }}</span><span class="tm-badge">{{ cnt }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
       {% endif %}
-    </h2>
-    {% if obj.collector %}<div class="tm-meta">{{ obj.collector }}</div>{% endif %}
-  </article>
-  {% endfor %}
+
+      {% if facets.instruments %}
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Instrument" %}</div>
+        <div style="display:flex; flex-direction:column; gap:0.3rem;">
+          {% for name, cnt in facets.instruments %}
+          <a style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--tm-ink);"
+             href="{% url 'haystack_search_type' 'item' %}?q={{ query|urlencode }}&instrument={{ name|urlencode }}{% if location %}&location={{ location|urlencode }}{% endif %}{% if collector %}&collector={{ collector|urlencode }}{% endif %}">
+            <span>{{ name }}</span><span class="tm-badge">{{ cnt }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if facets.collectors %}
+      <div style="margin-bottom:1.1rem;">
+        <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Collector" %}</div>
+        <div style="display:flex; flex-direction:column; gap:0.3rem;">
+          {% for name, cnt in facets.collectors %}
+          <a style="display:flex; justify-content:space-between; font-size:0.88rem; color:var(--tm-ink);"
+             href="{% url 'haystack_search_type' 'item' %}?q={{ query|urlencode }}&collector={{ name|urlencode }}{% if location %}&location={{ location|urlencode }}{% endif %}{% if instrument %}&instrument={{ instrument|urlencode }}{% endif %}">
+            <span>{{ name }}</span><span class="tm-badge">{{ cnt }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <form method="get" action="{% url 'haystack_search_type' 'item' %}">
+        <input type="hidden" name="q" value="{{ query }}">
+        <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Recording Year" %}</div>
+        <div style="display:flex; gap:0.4rem; margin-bottom:0.5rem;">
+          <input type="number" name="year_from" value="{{ year_from }}" placeholder="1900" style="width:50%; padding:0.35rem; border:1px solid var(--tm-border); border-radius:6px;">
+          <input type="number" name="year_to" value="{{ year_to }}" placeholder="2026" style="width:50%; padding:0.35rem; border:1px solid var(--tm-border); border-radius:6px;">
+        </div>
+        <button type="submit" class="tm-btn tm-btn-sm" style="width:100%;">{% trans "Apply Year Range" %}</button>
+      </form>
+    </div>
+  </aside>
+
+  <div>
+    <div class="tm-tabs">
+      <a class="tm-tab {% if type == 'item' %}active{% endif %}" href="{% url 'haystack_search_type' 'item' %}?{{ current_qs }}">{% trans "Items" %} ({{ item_count|default:0 }})</a>
+      <a class="tm-tab {% if type == 'collection' %}active{% endif %}" href="{% url 'haystack_search_type' 'collection' %}?{{ current_qs }}">{% trans "Collections" %} ({{ collection_count|default:0 }})</a>
+      <a class="tm-tab {% if type == 'corpus' %}active{% endif %}" href="{% url 'haystack_search_type' 'corpus' %}?{{ current_qs }}">{% trans "Corpus" %} ({{ corpus_count|default:0 }})</a>
+      <a class="tm-tab {% if type == 'fonds' %}active{% endif %}" href="{% url 'haystack_search_type' 'fonds' %}?{{ current_qs }}">{% trans "Fonds" %} ({{ fonds_count|default:0 }})</a>
+    </div>
+
+    {% if object_list %}
+    <div class="tm-grid">
+      {% for obj in object_list %}
+      <article class="tm-card">
+        <div class="tm-meta">
+          <span class="tm-badge tm-badge-mono">{{ obj.public_id }}</span>
+          {% if type == 'item' and obj.file %}<span class="tm-badge tm-badge-accent">♪ Audio</span>{% endif %}
+        </div>
+        <h2 class="tm-card-title">
+          {% if type == 'item' %}
+            <a href="{% url 'telemeta-item-detail' obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
+          {% elif type == 'collection' %}
+            <a href="{% url 'telemeta-collection-detail' obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
+          {% else %}
+            <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
+          {% endif %}
+        </h2>
+        <div class="tm-meta">
+          {% if obj.location %}<span>📍 {{ obj.location }}</span>{% endif %}
+          {% if obj.collector %}<span>· {{ obj.collector }}</span>{% endif %}
+          {% if obj.recorded_from_date %}<span>· {{ obj.recorded_from_date|date:"Y" }}</span>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% bootstrap_paginate page %}
+    {% else %}
+    <div class="tm-panel">{% trans "No matching results found. Try removing a facet or broadening your query." %}</div>
+    {% endif %}
+  </div>
 </div>
-{% bootstrap_paginate page %}
-{% else %}
-<div class="tm-panel">{% trans "No matching results found." %}</div>
-{% endif %}
 {% endblock %}

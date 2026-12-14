@@ -1,0 +1,27 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{{ page_heading }}{% endblock %}
+
+{% block content %}
+<div class="tm-panel" style="max-width:680px; margin:0 auto;">
+  <h1 style="margin:0 0 1.25rem; font-size:1.5rem;">{{ page_heading }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="tm-alert tm-alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+    <div class="tm-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+      {{ field }}
+      {% if field.errors %}<div style="color:#b91c1c; font-size:0.84rem; margin-top:0.25rem;">{{ field.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div style="display:flex; gap:0.6rem; margin-top:1.25rem;">
+      <button type="submit" class="tm-btn tm-btn-primary">{{ submit_label }}</button>
+      <a class="tm-btn" href="{{ cancel_url|default:'/' }}">{% trans "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

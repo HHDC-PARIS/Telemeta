@@ -16,6 +16,18 @@ services:
   broker:
     image: redis:7-alpine
 
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    profiles: ["search"]
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+
   app:
     build: .
     environment:
@@ -48,3 +60,4 @@ volumes:
   pgdata:
   media_data:
   static_data:
+  opensearch_data:
