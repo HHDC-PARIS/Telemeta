@@ -766,12 +766,19 @@ class ItemDetailView(ItemViewMixin, DetailView):
         if analyses:
             for analysis in analyses:
                 if not item.approx_duration and analysis.analyzer_id == 'duration':
-                    value = analysis.value
-                    time = value.split(':')
-                    time[2] = time[2].split('.')[0]
-                    time = ':'.join(time)
-                    item.approx_duration = time
-                    item.save()
+                    value = str(analysis.value)
+                    parts = value.split(':')
+                    if len(parts) >= 3:
+                        parts[2] = parts[2].split('.')[0]
+                        duration_str = ':'.join(parts[:3])
+                    else:
+                        try:
+                            duration_str = str(datetime.timedelta(seconds=round(float(value))))
+                        except (TypeError, ValueError):
+                            duration_str = ''
+                    if duration_str:
+                        item.approx_duration = duration_str
+                        item.save()
                 if analysis.analyzer_id == 'mime_type':
                     mime_type = analysis.value
         else:
