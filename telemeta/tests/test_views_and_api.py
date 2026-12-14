@@ -126,18 +126,42 @@ class TestModernViewsAndApi(TestCase):
 
     def test_dsp_analysis_and_workbench_forms(self):
         import os
-        import tempfile
+        from django.conf import settings
         from telemeta.management.commands.telemeta_seed_demo import _synthesize_wav
-        from telemeta.util.dsp import analyze_audio
+        from telemeta.util.dsp import analyze_audio, render_grapher_png
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            wav_path = os.path.join(tmpdir, 'test.wav')
+        os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
+        rel_wav = 'test_dsp.wav'
+        wav_path = os.path.join(settings.MEDIA_ROOT, rel_wav)
+        try:
             _synthesize_wav(wav_path, [440.0, 523.25], duration_sec=2.0)
             result = analyze_audio(wav_path)
             self.assertAlmostEqual(result['duration'], 2.0, delta=0.1)
             self.assertEqual(result['samplerate'], 22050)
             self.assertGreater(result['spectral_centroid_hz'], 0)
-            self.assertTrue(len(result['spectrogram']['grid']) == 48)
+
+            for gid in ('spectrogram_log', 'spectrogram_linear', 'waveform_centroid', 'waveform_simple', 'pitch_rms'):
+                png = render_grapher_png(wav_path, grapher_id=gid, width=600, height=160)
+                self.assertTrue(png.startswith(b'\x89PNG'), f'Invalid PNG for {gid}')
+
+            # Attach file to item and test HTTP 206 Byte-Range streaming + grapher endpoint
+            self.item.file.name = rel_wav
+            self.item.save()
+            range_resp = self.client.get(
+                f'/archives/items/{self.item.code}/audio/',
+                HTTP_RANGE='bytes=0-1023',
+            )
+            self.assertEqual(range_resp.status_code, 206)
+            self.assertEqual(range_resp['Accept-Ranges'], 'bytes')
+            self.assertTrue(range_resp['Content-Range'].startswith('bytes 0-1023/'))
+
+            spec_resp = self.client.get(f'/archives/items/{self.item.code}/grapher/spectrogram_log.png?w=600&h=160')
+            self.assertEqual(spec_resp.status_code, 200)
+            self.assertEqual(spec_resp['Content-Type'], 'image/png')
+            self.assertTrue(spec_resp.content.startswith(b'\x89PNG'))
+        finally:
+            if os.path.exists(wav_path):
+                os.remove(wav_path)
 
         self.assertEqual(self.client.get('/workbench/upload/').status_code, 200)
         self.assertEqual(self.client.get(f'/workbench/items/{self.item.code}/edit/').status_code, 200)

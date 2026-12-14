@@ -100,3 +100,93 @@ def collection_create(request):
         'page_heading': 'Create New Collection',
         'submit_label': 'Create Collection',
     })
+
+
+def stream_item_audio(request, public_id):
+    """Stream item audio with full HTTP Byte-Range (206 Partial Content) support for reliable seeking."""
+    import mimetypes
+    import re
+    from django.http import Http404, HttpResponse, StreamingHttpResponse
+
+    try:
+        item = MediaItem.objects.get(public_id=public_id)
+    except MediaItem.DoesNotExist:
+        raise Http404
+
+    if not item.file or not os.path.exists(item.file.path):
+        raise Http404
+
+    path = item.file.path
+    file_size = os.path.getsize(path)
+    content_type = item.mimetype or mimetypes.guess_type(path)[0] or 'audio/wav'
+    range_header = request.META.get('HTTP_RANGE', '').strip()
+
+    def _file_iterator(file_path, offset, length, chunk_size=65536):
+        with open(file_path, 'rb') as f:
+            f.seek(offset)
+            remaining = length
+            while remaining > 0:
+                chunk = f.read(min(chunk_size, remaining))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+                yield chunk
+
+    if range_header:
+        m = re.match(r'bytes=(\d*)-(\d*)', range_header)
+        if m:
+            start_str, end_str = m.groups()
+            start = int(start_str) if start_str else 0
+            end = int(end_str) if end_str else file_size - 1
+            if end >= file_size:
+                end = file_size - 1
+            if start > end or start >= file_size:
+                resp = HttpResponse(status=416)
+                resp['Content-Range'] = f'bytes */{file_size}'
+                return resp
+            length = end - start + 1
+            resp = StreamingHttpResponse(_file_iterator(path, start, length), status=206, content_type=content_type)
+            resp['Content-Length'] = str(length)
+            resp['Content-Range'] = f'bytes {start}-{end}/{file_size}'
+            resp['Accept-Ranges'] = 'bytes'
+            return resp
+
+    resp = StreamingHttpResponse(_file_iterator(path, 0, file_size), status=200, content_type=content_type)
+    resp['Content-Length'] = str(file_size)
+    resp['Accept-Ranges'] = 'bytes'
+    return resp
+
+
+def item_grapher_png(request, public_id, grapher_id):
+    """Serve cached high-resolution scientific grapher PNG (STFT Spectrograms, Centroid, Waveform, F0/RMS)."""
+    from django.conf import settings
+    from django.http import Http404, HttpResponse
+    from telemeta.util.dsp import render_grapher_png
+
+    try:
+        item = MediaItem.objects.get(public_id=public_id)
+    except MediaItem.DoesNotExist:
+        raise Http404
+
+    if not item.file or not os.path.exists(item.file.path):
+        raise Http404
+
+    width = int(request.GET.get('w', 1200))
+    height = int(request.GET.get('h', 260))
+
+    cache_dir = os.path.join(getattr(settings, 'TELEMETA_CACHE_DIR', '/tmp/telemeta_cache'), 'graphers')
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, f'{item.code}_{grapher_id}_{width}x{height}.png')
+
+    src_mtime = os.path.getmtime(item.file.path)
+    if os.path.exists(cache_path) and os.path.getmtime(cache_path) >= src_mtime:
+        with open(cache_path, 'rb') as f:
+            png_bytes = f.read()
+    else:
+        png_bytes = render_grapher_png(item.file.path, grapher_id=grapher_id, width=width, height=height)
+        with open(cache_path, 'wb') as f:
+            f.write(png_bytes)
+
+    resp = HttpResponse(png_bytes, content_type='image/png')
+    resp['Cache-Control'] = 'public, max-age=3600'
+    return resp

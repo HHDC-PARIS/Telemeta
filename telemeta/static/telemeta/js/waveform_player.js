@@ -1,14 +1,26 @@
 /**
- * Telemeta 2.0 — Ethnomusicology Audio Workbench (Waveform + Log Spectrogram + MIR Analysis + Live Marker CRUD)
+ * Telemeta 2.0 — Ethnomusicology Audio Workbench
+ * Features:
+ * - True high-res STFT Log/Linear Spectrograms, Waveform Centroid, Waveform Simple, Pitch(F0)/RMS
+ * - Reliable HTTP Byte-Range HTML5 <audio> playback & seeking + Volume/Mute + Speed (0.25x-2.0x)
+ * - Horizontal Zoom (1x, 2x, 4x, 8x) with pan/scroll
+ * - A-B Region Loop for transcription
+ * - Live hover cursor with exact timecode + Hz frequency readout on spectrograms
+ * - Interactive Timecoded Marker CRUD
  */
 (function () {
   'use strict';
 
-  function formatTime(sec) {
-    if (!isFinite(sec) || sec < 0) return '00:00';
+  function formatTime(sec, showTenths) {
+    if (!isFinite(sec) || sec < 0) return showTenths ? '00:00.0' : '00:00';
     var m = Math.floor(sec / 60);
     var s = Math.floor(sec % 60);
-    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    var base = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    if (showTenths) {
+      var tenths = Math.floor((sec - Math.floor(sec)) * 10);
+      return base + '.' + tenths;
+    }
+    return base;
   }
 
   function getCookie(name) {
@@ -16,23 +28,42 @@
     return v ? v.pop() : '';
   }
 
-  // Scientific Magma-inspired colormap for spectrogram (0..255 -> [r,g,b])
-  function magmaColor(val) {
-    var t = Math.max(0, Math.min(1, val / 255));
-    var r = Math.min(255, Math.floor(255 * Math.pow(t, 0.75) * 1.15));
-    var g = Math.min(255, Math.floor(255 * Math.pow(Math.max(0, t - 0.25) / 0.75, 1.5)));
-    var b = Math.min(255, Math.floor(255 * (0.2 + 0.65 * Math.sin(t * Math.PI))));
-    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function initPlayer(root) {
-    var src = root.dataset.audioUrl;
+  function initWorkbench(root) {
     var itemCode = root.dataset.itemCode;
-    var canvas = root.querySelector('.tm-waveform-canvas');
-    var playBtn = root.querySelector('.tm-play-btn');
+    var grapherBase = root.dataset.grapherBase; // /archives/items/<code>/grapher/
+    var audio = root.querySelector('audio.tm-native-audio');
+    var scrollWrap = root.querySelector('.tm-viz-scroll');
+    var stage = root.querySelector('.tm-viz-stage');
+    var imgEl = root.querySelector('.tm-viz-img');
+    var overlay = root.querySelector('.tm-viz-overlay');
+    var hoverReadout = root.querySelector('.tm-hover-readout');
+    var statusEl = root.querySelector('.tm-player-status');
+
+    var playBtn = root.querySelector('[data-action="play"]');
+    var rewindBtn = root.querySelector('[data-action="rewind"]');
+    var backBtn = root.querySelector('[data-action="back5"]');
+    var fwdBtn = root.querySelector('[data-action="fwd5"]');
     var timeEl = root.querySelector('.tm-time');
     var speedSel = root.querySelector('.tm-speed-select');
-    var modeBtns = root.querySelectorAll('[data-viz-mode]');
+    var volRange = root.querySelector('.tm-vol-range');
+    var muteBtn = root.querySelector('[data-action="mute"]');
+
+    var zoomOutBtn = root.querySelector('[data-action="zoom-out"]');
+    var zoomInBtn = root.querySelector('[data-action="zoom-in"]');
+    var zoomResetBtn = root.querySelector('[data-action="zoom-reset"]');
+    var zoomLabel = root.querySelector('.tm-zoom-label');
+
+    var setABtn = root.querySelector('[data-action="set-a"]');
+    var setBBtn = root.querySelector('[data-action="set-b"]');
+    var loopBtn = root.querySelector('[data-action="toggle-loop"]');
+    var clearLoopBtn = root.querySelector('[data-action="clear-loop"]');
+    var loopReadout = root.querySelector('.tm-loop-readout');
+
+    var grapherBtns = root.querySelectorAll('[data-grapher]');
     var runDspBtn = root.querySelector('[data-run-dsp]');
     var dspPanel = document.querySelector('[data-dsp-panel]');
     var markersBar = root.querySelector('.tm-markers-list');
@@ -48,75 +79,102 @@
       markers = [];
     }
 
-    var audio = new Audio();
-    audio.preload = 'metadata';
-    audio.crossOrigin = 'anonymous';
-    if (src) audio.src = src;
-
-    var peaks = [];
-    var spectrogram = null;
-    var vizMode = 'waveform'; // 'waveform' | 'spectrogram'
+    var currentGrapher = 'waveform_centroid';
+    var zoom = 1;
     var knownDuration = 0;
+    var nyquistHz = 11025;
+    var loopA = null;
+    var loopB = null;
+    var loopEnabled = false;
+    var rafId = null;
 
     function getDuration() {
-      return (isFinite(audio.duration) && audio.duration > 0) ? audio.duration : knownDuration;
+      return (audio && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : knownDuration;
     }
 
-    function draw() {
-      if (!canvas) return;
-      var dpr = window.devicePixelRatio || 1;
-      var rect = canvas.getBoundingClientRect();
-      var width = Math.max(300, Math.floor(rect.width));
-      var height = Math.max(120, Math.floor(rect.height));
-      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+    function setStatus(msg) {
+      if (statusEl) statusEl.textContent = msg || '';
+    }
+
+    function loadGrapher(gid) {
+      currentGrapher = gid;
+      grapherBtns.forEach(function (b) {
+        b.classList.toggle('tm-btn-primary', b.dataset.grapher === gid);
+      });
+      if (imgEl && grapherBase) {
+        setStatus('Rendering ' + gid.replace('_', ' ') + '...');
+        imgEl.onload = function () {
+          setStatus('');
+          drawOverlay();
+        };
+        imgEl.onerror = function () {
+          setStatus('Grapher image unavailable');
+        };
+        imgEl.src = grapherBase + gid + '.png?w=1200&h=260';
       }
-      var ctx = canvas.getContext('2d');
+    }
+
+    function applyZoom() {
+      if (stage) {
+        stage.style.width = (zoom * 100) + '%';
+      }
+      if (zoomLabel) zoomLabel.textContent = zoom + '×';
+      drawOverlay();
+    }
+
+    function updateLoopUi() {
+      if (loopBtn) {
+        loopBtn.classList.toggle('tm-btn-primary', loopEnabled);
+        loopBtn.textContent = loopEnabled ? '🔁 Loop ON' : '🔁 Loop OFF';
+      }
+      if (loopReadout) {
+        if (loopA !== null || loopB !== null) {
+          var aTxt = loopA !== null ? formatTime(loopA, true) : '--';
+          var bTxt = loopB !== null ? formatTime(loopB, true) : '--';
+          loopReadout.textContent = 'A: ' + aTxt + ' → B: ' + bTxt;
+        } else {
+          loopReadout.textContent = '';
+        }
+      }
+      drawOverlay();
+    }
+
+    function drawOverlay() {
+      if (!overlay || !stage) return;
+      var dpr = window.devicePixelRatio || 1;
+      var rect = stage.getBoundingClientRect();
+      var width = Math.max(300, Math.floor(rect.width));
+      var height = Math.max(180, Math.floor(rect.height));
+      if (overlay.width !== width * dpr || overlay.height !== height * dpr) {
+        overlay.width = width * dpr;
+        overlay.height = height * dpr;
+      }
+      var ctx = overlay.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
       var dur = getDuration();
-      var progress = dur ? audio.currentTime / dur : 0;
+      var isSpec = (currentGrapher === 'spectrogram_log' || currentGrapher === 'spectrogram_linear');
+      var plotWidth = isSpec ? width * (1152 / 1200) : width;
 
-      if (vizMode === 'spectrogram' && spectrogram && spectrogram.grid && spectrogram.grid.length) {
-        var grid = spectrogram.grid;
-        var fBins = grid.length;
-        var tBins = grid[0].length;
-        var cellW = width / tBins;
-        var cellH = height / fBins;
-        for (var f = 0; f < fBins; f++) {
-          var y = height - (f + 1) * cellH;
-          for (var t = 0; t < tBins; t++) {
-            ctx.fillStyle = magmaColor(grid[f][t]);
-            ctx.fillRect(t * cellW, y, Math.ceil(cellW + 0.5), Math.ceil(cellH + 0.5));
-          }
-        }
-        // Subtle frequency axis label
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.font = '11px ui-monospace, monospace';
-        ctx.fillText((spectrogram.max_freq_hz / 1000).toFixed(1) + ' kHz', 8, 14);
-        ctx.fillText('0 Hz', 8, height - 6);
-      } else {
-        var data = peaks.length ? peaks : Array.from({ length: 160 }, function (_, i) {
-          return 0.25 + 0.55 * Math.abs(Math.sin(i * 0.19) * Math.cos(i * 0.07));
-        });
-        var barW = width / data.length;
-        var mid = height / 2;
-        for (var i = 0; i < data.length; i++) {
-          var amp = Math.max(0.05, data[i]);
-          var h = amp * (height * 0.84);
-          var x = i * barW;
-          var played = (i / data.length) <= progress;
-          ctx.fillStyle = played ? '#fb923c' : 'rgba(148, 163, 184, 0.5)';
-          ctx.fillRect(x + 1, mid - h / 2, Math.max(1.5, barW - 2), h);
-        }
+      // Draw A-B loop shaded region
+      if (dur && loopA !== null && loopB !== null && loopB > loopA) {
+        var xA = (loopA / dur) * plotWidth;
+        var xB = (loopB / dur) * plotWidth;
+        ctx.fillStyle = loopEnabled ? 'rgba(56, 189, 248, 0.24)' : 'rgba(148, 163, 184, 0.16)';
+        ctx.fillRect(xA, 0, xB - xA, height);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xA, 0); ctx.lineTo(xA, height);
+        ctx.moveTo(xB, 0); ctx.lineTo(xB, height);
+        ctx.stroke();
       }
 
       // Draw semantic markers
       if (dur && markers.length) {
         markers.forEach(function (m) {
-          var mx = (m.time / dur) * width;
+          var mx = (m.time / dur) * plotWidth;
           ctx.strokeStyle = '#fde047';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -126,27 +184,56 @@
 
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
-          ctx.arc(mx, 8, 4, 0, Math.PI * 2);
+          ctx.arc(mx, 9, 4.5, 0, Math.PI * 2);
           ctx.fill();
         });
       }
 
-      // Playhead
-      var px = progress * width;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, height);
-      ctx.stroke();
+      // Draw playhead
+      if (dur && audio) {
+        var px = (audio.currentTime / dur) * plotWidth;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, height);
+        ctx.stroke();
+      }
     }
 
-    function updateTime() {
+    function updateTimeDisplay() {
       var dur = getDuration();
-      if (timeEl) {
-        timeEl.textContent = formatTime(audio.currentTime) + ' / ' + formatTime(dur);
+      if (timeEl && audio) {
+        timeEl.textContent = formatTime(audio.currentTime, true) + ' / ' + formatTime(dur, true);
       }
-      draw();
+      if (loopEnabled && loopA !== null && loopB !== null && loopB > loopA && audio) {
+        if (audio.currentTime >= loopB) {
+          audio.currentTime = loopA;
+        }
+      }
+      drawOverlay();
+    }
+
+    function tick() {
+      updateTimeDisplay();
+      if (audio && !audio.paused) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function playAudio() {
+      if (!audio) return;
+      var p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          setStatus('');
+          if (!rafId) tick();
+        }).catch(function (err) {
+          setStatus('Playback notice: ' + (err && err.message ? err.message : 'Click Play again to start audio'));
+        });
+      }
     }
 
     function renderMarkers() {
@@ -162,10 +249,10 @@
         markersBar.querySelectorAll('.tm-marker-chip').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var t = parseFloat(btn.dataset.time);
-            if (isFinite(t)) {
+            if (isFinite(t) && audio) {
               audio.currentTime = t;
-              audio.play().catch(function () {});
-              updateTime();
+              playAudio();
+              updateTimeDisplay();
             }
           });
         });
@@ -173,7 +260,7 @@
 
       if (annotationsList) {
         if (!markers.length) {
-          annotationsList.innerHTML = '<p class="tm-meta">No annotations yet. Add one from the player above.</p>';
+          annotationsList.innerHTML = '<p class="tm-meta">No annotations yet. Add one from the workbench above.</p>';
         } else {
           var ahtml = '';
           markers.forEach(function (m) {
@@ -196,7 +283,7 @@
                 if (r.ok) {
                   markers = markers.filter(function (x) { return x.public_id !== mid; });
                   renderMarkers();
-                  draw();
+                  drawOverlay();
                 }
               });
             });
@@ -205,13 +292,9 @@
       }
     }
 
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
     function renderDspPanel(data) {
       if (!dspPanel || !data) return;
-      var items = [
+      var rows = [
         ['Duration', data.duration + ' s'],
         ['Sample Rate', data.samplerate + ' Hz'],
         ['Channels', data.channels],
@@ -223,7 +306,7 @@
         ['Estimated Tempo', data.estimated_bpm ? (data.estimated_bpm + ' BPM') : '—']
       ];
       var html = '<dl class="tm-dl">';
-      items.forEach(function (pair) {
+      rows.forEach(function (pair) {
         html += '<dt>' + pair[0] + '</dt><dd><strong>' + pair[1] + '</strong></dd>';
       });
       html += '</dl>';
@@ -240,11 +323,10 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (data) {
-            if (data.waveform_peaks) peaks = data.waveform_peaks;
-            if (data.spectrogram) spectrogram = data.spectrogram;
             if (data.duration) knownDuration = data.duration;
+            if (data.nyquist_hz) nyquistHz = data.nyquist_hz;
             renderDspPanel(data);
-            updateTime();
+            updateTimeDisplay();
           }
           if (runDspBtn) runDspBtn.textContent = '↻ Re-run DSP Analysis';
         })
@@ -253,50 +335,113 @@
         });
     }
 
-    // Event bindings
-    if (playBtn) {
+    // Transport bindings
+    if (playBtn && audio) {
       playBtn.addEventListener('click', function () {
-        if (audio.paused) audio.play().catch(function () {});
+        if (audio.paused) playAudio();
         else audio.pause();
       });
     }
-    audio.addEventListener('play', function () { if (playBtn) playBtn.textContent = '❚❚'; });
-    audio.addEventListener('pause', function () { if (playBtn) playBtn.textContent = '▶'; });
-    audio.addEventListener('timeupdate', updateTime);
-    audio.addEventListener('loadedmetadata', updateTime);
-    audio.addEventListener('ended', function () { if (playBtn) playBtn.textContent = '▶'; draw(); });
+    if (rewindBtn && audio) {
+      rewindBtn.addEventListener('click', function () { audio.currentTime = 0; updateTimeDisplay(); });
+    }
+    if (backBtn && audio) {
+      backBtn.addEventListener('click', function () { audio.currentTime = Math.max(0, audio.currentTime - 5); updateTimeDisplay(); });
+    }
+    if (fwdBtn && audio) {
+      fwdBtn.addEventListener('click', function () { audio.currentTime = Math.min(getDuration() || 0, audio.currentTime + 5); updateTimeDisplay(); });
+    }
+    if (audio) {
+      audio.addEventListener('play', function () { if (playBtn) playBtn.textContent = '❚❚'; if (!rafId) tick(); });
+      audio.addEventListener('pause', function () { if (playBtn) playBtn.textContent = '▶'; updateTimeDisplay(); });
+      audio.addEventListener('ended', function () { if (playBtn) playBtn.textContent = '▶'; updateTimeDisplay(); });
+      audio.addEventListener('timeupdate', updateTimeDisplay);
+      audio.addEventListener('loadedmetadata', updateTimeDisplay);
+      audio.addEventListener('error', function () { setStatus('Audio stream error — try Download WAV'); });
+    }
 
-    if (speedSel) {
-      speedSel.addEventListener('change', function () {
-        audio.playbackRate = parseFloat(speedSel.value) || 1.0;
+    if (speedSel && audio) {
+      speedSel.addEventListener('change', function () { audio.playbackRate = parseFloat(speedSel.value) || 1.0; });
+    }
+    if (volRange && audio) {
+      volRange.addEventListener('input', function () { audio.volume = parseFloat(volRange.value); audio.muted = false; if (muteBtn) muteBtn.textContent = '🔊'; });
+    }
+    if (muteBtn && audio) {
+      muteBtn.addEventListener('click', function () {
+        audio.muted = !audio.muted;
+        muteBtn.textContent = audio.muted ? '🔇' : '🔊';
       });
     }
 
-    modeBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        vizMode = btn.dataset.vizMode;
-        modeBtns.forEach(function (b) { b.classList.toggle('tm-btn-primary', b === btn); });
-        draw();
-      });
+    // Zoom bindings
+    if (zoomInBtn) zoomInBtn.addEventListener('click', function () { zoom = Math.min(8, zoom * 2); applyZoom(); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () { zoom = Math.max(1, zoom / 2); applyZoom(); });
+    if (zoomResetBtn) zoomResetBtn.addEventListener('click', function () { zoom = 1; if (scrollWrap) scrollWrap.scrollLeft = 0; applyZoom(); });
+
+    // A-B Loop bindings
+    if (setABtn && audio) setABtn.addEventListener('click', function () { loopA = audio.currentTime; if (loopB !== null && loopB <= loopA) loopB = null; updateLoopUi(); });
+    if (setBBtn && audio) setBBtn.addEventListener('click', function () {
+      loopB = audio.currentTime;
+      if (loopA === null) loopA = 0;
+      if (loopB > loopA) loopEnabled = true;
+      updateLoopUi();
+    });
+    if (loopBtn) loopBtn.addEventListener('click', function () { loopEnabled = !loopEnabled; updateLoopUi(); });
+    if (clearLoopBtn) clearLoopBtn.addEventListener('click', function () { loopA = null; loopB = null; loopEnabled = false; updateLoopUi(); });
+
+    // Grapher tabs
+    grapherBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () { loadGrapher(btn.dataset.grapher); });
     });
 
     if (runDspBtn) {
       runDspBtn.addEventListener('click', function () { loadDspAnalysis('POST'); });
     }
 
-    if (canvas) {
-      canvas.addEventListener('click', function (ev) {
+    // Click to seek + hover time & Hz readout
+    if (overlay) {
+      overlay.addEventListener('click', function (ev) {
         var dur = getDuration();
-        if (!dur) return;
-        var rect = canvas.getBoundingClientRect();
-        var ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+        if (!dur || !audio) return;
+        var rect = overlay.getBoundingClientRect();
+        var isSpec = (currentGrapher === 'spectrogram_log' || currentGrapher === 'spectrogram_linear');
+        var plotWidth = isSpec ? rect.width * (1152 / 1200) : rect.width;
+        var ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / plotWidth));
         audio.currentTime = ratio * dur;
         if (markerTimeInput) markerTimeInput.value = audio.currentTime.toFixed(2);
-        updateTime();
+        updateTimeDisplay();
+      });
+
+      overlay.addEventListener('mousemove', function (ev) {
+        var dur = getDuration();
+        if (!dur || !hoverReadout) return;
+        var rect = overlay.getBoundingClientRect();
+        var isSpec = (currentGrapher === 'spectrogram_log' || currentGrapher === 'spectrogram_linear');
+        var plotWidth = isSpec ? rect.width * (1152 / 1200) : rect.width;
+        var xRatio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / plotWidth));
+        var yRatio = 1.0 - Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
+        var tSec = xRatio * dur;
+        var txt = 'Cursor: ' + formatTime(tSec, true);
+
+        if (currentGrapher === 'spectrogram_log') {
+          var fLog = 50.0 * Math.pow(nyquistHz / 50.0, yRatio);
+          txt += ' · ' + (fLog >= 1000 ? (fLog / 1000).toFixed(2) + ' kHz' : Math.round(fLog) + ' Hz');
+        } else if (currentGrapher === 'spectrogram_linear') {
+          var fLin = yRatio * nyquistHz;
+          txt += ' · ' + (fLin >= 1000 ? (fLin / 1000).toFixed(2) + ' kHz' : Math.round(fLin) + ' Hz');
+        } else if (currentGrapher === 'pitch_rms') {
+          var fPitch = 65.0 * Math.pow(1200.0 / 65.0, yRatio);
+          txt += ' · ~' + Math.round(fPitch) + ' Hz';
+        }
+        hoverReadout.textContent = txt;
+      });
+
+      overlay.addEventListener('mouseleave', function () {
+        if (hoverReadout) hoverReadout.textContent = 'Hover over grapher for time & frequency (Hz)';
       });
     }
 
-    if (usePlayheadBtn && markerTimeInput) {
+    if (usePlayheadBtn && markerTimeInput && audio) {
       usePlayheadBtn.addEventListener('click', function () {
         markerTimeInput.value = (audio.currentTime || 0).toFixed(2);
       });
@@ -307,17 +452,14 @@
         ev.preventDefault();
         var titleInput = addMarkerForm.querySelector('[name="title"]');
         var descInput = addMarkerForm.querySelector('[name="description"]');
-        var timeVal = parseFloat(markerTimeInput ? markerTimeInput.value : audio.currentTime) || 0;
+        var timeVal = parseFloat(markerTimeInput ? markerTimeInput.value : (audio ? audio.currentTime : 0)) || 0;
         var title = titleInput ? titleInput.value.trim() : '';
         var desc = descInput ? descInput.value.trim() : '';
         if (!title) return;
 
         fetch('/api/items/' + encodeURIComponent(itemCode) + '/markers/', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCookie('csrftoken')
-          },
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
           body: JSON.stringify({ time: timeVal, title: title, description: desc })
         })
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -327,19 +469,39 @@
               if (titleInput) titleInput.value = '';
               if (descInput) descInput.value = '';
               renderMarkers();
-              draw();
+              drawOverlay();
             }
           });
       });
     }
 
+    // Keyboard shortcuts (ignored when typing in inputs)
+    document.addEventListener('keydown', function (ev) {
+      var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+        if (audio && audio.paused) playAudio();
+        else if (audio) audio.pause();
+      } else if (ev.code === 'ArrowLeft' && audio) {
+        audio.currentTime = Math.max(0, audio.currentTime - 1);
+        updateTimeDisplay();
+      } else if (ev.code === 'ArrowRight' && audio) {
+        audio.currentTime = Math.min(getDuration() || 0, audio.currentTime + 1);
+        updateTimeDisplay();
+      } else if (ev.key === 'l' || ev.key === 'L') {
+        loopEnabled = !loopEnabled;
+        updateLoopUi();
+      }
+    });
+
     renderMarkers();
-    draw();
+    loadGrapher(currentGrapher);
     loadDspAnalysis('GET');
-    window.addEventListener('resize', draw);
+    window.addEventListener('resize', drawOverlay);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('[data-tm-waveform]').forEach(initPlayer);
+    document.querySelectorAll('[data-tm-waveform]').forEach(initWorkbench);
   });
 })();

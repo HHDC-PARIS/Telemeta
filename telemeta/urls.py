@@ -63,6 +63,8 @@ urlpatterns = [
     url(r'^workbench/upload/$', workbench_views.item_upload, name="telemeta-item-upload"),
     url(r'^workbench/items/(?P<public_id>[A-Za-z0-9._-]+)/edit/$', workbench_views.item_edit_modern, name="telemeta-item-edit-modern"),
     url(r'^workbench/collections/new/$', workbench_views.collection_create, name="telemeta-collection-create"),
+    url(r'^archives/items/(?P<public_id>[A-Za-z0-9._-]+)/audio/$', workbench_views.stream_item_audio, name="telemeta-item-audio-stream"),
+    url(r'^archives/items/(?P<public_id>[A-Za-z0-9._-]+)/grapher/(?P<grapher_id>[a-z0-9_]+)\.png$', workbench_views.item_grapher_png, name="telemeta-item-grapher-png"),
     url(r'^test', TemplateView.as_view(template_name="telemeta/hello_world.html")),
 
     # items
