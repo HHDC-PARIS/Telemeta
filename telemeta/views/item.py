@@ -822,34 +822,22 @@ class ItemDetailView(ItemViewMixin, DetailView):
             if source and os.path.exists(source):
                 audio_info = get_audio_metadata(source)
                 mime_type = audio_info['mime_type']
-                analysis = MediaItemAnalysis(item=item, name='MIME type',
-                                             analyzer_id='mime_type', unit='', value=mime_type)
-                analysis.save()
-                analysis = MediaItemAnalysis(item=item, name='Size',
-                                             analyzer_id='size', unit='', value=item.size())
-                analysis.save()
+                MediaItemAnalysis(item=item, name='MIME type',
+                                  analyzer_id='mime_type', unit='', value=mime_type).save()
+                MediaItemAnalysis(item=item, name='Size',
+                                  analyzer_id='size', unit='', value=item.size()).save()
+                if audio_info['channels'] is not None:
+                    MediaItemAnalysis(item=item, name='Channels',
+                                      analyzer_id='channels', unit='',
+                                      value=str(audio_info['channels'])).save()
+                if audio_info['samplerate'] is not None:
+                    MediaItemAnalysis(item=item, name='Samplerate',
+                                      analyzer_id='samplerate', unit='Hz',
+                                      value=str(audio_info['samplerate'])).save()
                 if audio_info['duration'] is not None:
-                    analysis = MediaItemAnalysis(item=item, name='Duration',
-                                                 analyzer_id='duration', unit='s',
-                                                 value=round(audio_info['duration'], 2))
-                    analysis.save()
-
-                analysis = MediaItemAnalysis(item=item, name='Channels',
-                                             analyzer_id='channels',
-                                             unit='', value=decoder.input_channels)
-                analysis.save()
-                analysis = MediaItemAnalysis(item=item, name='Samplerate',
-                                             analyzer_id='samplerate', unit='Hz',
-                                             value=str(decoder.input_samplerate))
-                analysis.save()
-                analysis = MediaItemAnalysis(item=item, name='Resolution',
-                                             analyzer_id='resolution', unit='bits',
-                                             value=str(decoder.input_width))
-                analysis.save()
-                analysis = MediaItemAnalysis(item=item, name='Duration',
-                                             analyzer_id='duration', unit='s',
-                                             value=str(datetime.timedelta(0, decoder.input_duration)))
-                analysis.save()
+                    MediaItemAnalysis(item=item, name='Duration',
+                                      analyzer_id='duration', unit='s',
+                                      value=str(datetime.timedelta(seconds=round(audio_info['duration'])))).save()
 
                 for analyzer in analyzers_sub:
                     for key in analyzer.results.keys():
@@ -857,9 +845,8 @@ class ItemDetailView(ItemViewMixin, DetailView):
                         value = result.data_object.value
                         if value.shape[0] == 1:
                             value = value[0]
-                        analysis = MediaItemAnalysis(item=item, name=result.name,
-                                                     analyzer_id=result.id, unit=result.unit, value=str(value))
-                        analysis.save()
+                        MediaItemAnalysis(item=item, name=result.name,
+                                          analyzer_id=result.id, unit=result.unit, value=str(value)).save()
 
                 for encoder in encoders_sub:
                     is_transcoded_flag = self.get_is_transcoded_flag(item=item, mime_type=mime_type)

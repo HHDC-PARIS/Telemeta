@@ -7,7 +7,7 @@
 <div class="tm-section-header">
   <div>
     <h1 class="tm-section-title" style="font-size:1.65rem;">{% trans "Collections" %}</h1>
-    <div class="tm-meta" style="margin-top:0.25rem;">{{ paginator.count|default:object_list|length }} {% trans "collections in archive" %}</div>
+    <div class="tm-meta" style="margin-top:0.25rem;">{% if paginator %}{{ paginator.count }}{% else %}{{ object_list|length }}{% endif %} {% trans "collections in archive" %}</div>
   </div>
   <div style="display:flex; gap:0.5rem;">
     <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections' %}">{% trans "All" %}</a>
