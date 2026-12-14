@@ -1,14 +1,14 @@
 from django import template
-from django.utils.http import urlquote
+from urllib.parse import quote as urlquote
 from telemeta import models
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 import telemeta.models.dublincore as dc
 from django.utils import html
 from django import template
 from django.utils.text import capfirst
-from django.utils.translation import ungettext
+from django.utils.translation import ngettext
 from docutils.core import publish_parts
-from django.utils.encoding import smart_str, force_unicode
+from django.utils.encoding import smart_str, force_str
 from django.utils.safestring import mark_safe
 from django import db
 import re
@@ -26,7 +26,7 @@ register = template.Library()
 def tolist(dict):
     "Converts a simple dict into a list"
     list = []
-    for k, v in dict.iteritems():
+    for k, v in dict.items():
         list.append({'name': k, 'value': v})
     return list
 
@@ -84,11 +84,11 @@ def build_query_string(vars):
     if type(vars) == dict:
       import urllib
       args = []
-      for k, v in vars.iteritems():
+      for k, v in vars.items():
           if isinstance(v, db.models.Model):
               v = v.pk
-          elif not isinstance(v, basestring):
-              v = unicode(v)
+          elif not isinstance(v, str):
+              v = str(v)
           args.append(urlquote(k) + '=' + urlquote(v))
       return "&".join(args)
     return ''
@@ -160,13 +160,13 @@ class DescriptionListFieldNode(template.Node):
                 member = self.member.resolve(context)
             else:
                 member = self.member
-            label = html.escape(capfirst(unicode(model.field_label(member))))
+            label = html.escape(capfirst(str(model.field_label(member))))
             try:
                 value = getattr(model, member)
             except AttributeError:
                 value = '<ERROR: no such field>'
         except template.VariableDoesNotExist:
-            label = unicode(self.model) + '.' + self.member
+            label = str(self.model) + '.' + self.member
             value = '<ERROR: can\'t find variable>'
 
         try:
@@ -174,11 +174,11 @@ class DescriptionListFieldNode(template.Node):
         except TypeError:
             pass
         if self.join_with:
-            value = self.join_with.join([unicode(v) for v in value])
+            value = self.join_with.join([str(v) for v in value])
         if not value:
             value = ''
         if value or self.show_empty:
-            value = html.escape(unicode(value))
+            value = html.escape(str(value))
             markup  = '<dt>%s</dt><dd>%s</dd>' % (label, value)
             return markup
 
@@ -222,18 +222,18 @@ def dl_field(parser, token):
 @register.filter
 def prepend(str, prefix):
     if str:
-        return prefix + unicode(str)
+        return prefix + str(str)
     return ''
 
 @register.simple_tag
 def field_label(model, field=None):
-    if isinstance(model, basestring):
+    if isinstance(model, str):
         model = getattr(models, model)
 
     if not field:
-        return capfirst(unicode(model._meta.verbose_name))
+        return capfirst(str(model._meta.verbose_name))
 
-    return capfirst(unicode(model.field_label(field)))
+    return capfirst(str(model.field_label(field)))
 
 @register.simple_tag
 def field_value(object, member):
@@ -254,10 +254,10 @@ def resources_num(value):
     count = value.count()
     label = str(count)
     if model == models.MediaItem:
-        label = ungettext('%(count)d item', '%(count)d items', count) % {
+        label = ngettext('%(count)d item', '%(count)d items', count) % {
             'count': count, }
     elif model == models.MediaCollection:
-        label = ungettext('%(count)d collection', '%(count)d collections', count) % {
+        label = ngettext('%(count)d collection', '%(count)d collections', count) % {
             'count': count, }
 
     return label
@@ -278,7 +278,7 @@ def equals(value1, value2):
 def render_flatpage(content):
     parsed = ""
     path = getattr(content, 'path', '')
-    if isinstance(content, basestring):
+    if isinstance(content, str):
         content = content.split("\n")
 
     for line in content:
@@ -300,7 +300,7 @@ def render_flatpage(content):
         parsed += line + "\n"
 
     parts = publish_parts(source=smart_str(parsed), writer_name="html4css1", settings_overrides={})
-    return mark_safe('<div class="rst-content">\n' + force_unicode(parts["html_body"]) + '</div>')
+    return mark_safe('<div class="rst-content">\n' + force_str(parts["html_body"]) + '</div>')
 
 render_flatpage.is_safe = True
 
@@ -460,6 +460,6 @@ def logo_url():
     static_url = getattr(settings, 'STATIC_URL', '/static/')
     return getattr(settings, 'TELEMETA_LOGO', static_url + '/telemeta/images/logo_telemeta_2.png')
 
-@register.assignment_tag
+@register.simple_tag
 def settings_value(name):
     return getattr(settings, name, "")

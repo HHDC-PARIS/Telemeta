@@ -1,3 +1,4 @@
+from functools import cmp_to_key
 # -*- coding: utf-8 -*-
 # Copyright (C) 2007-2010 Samalyse SARL
 # Copyright (C) 2010-2012 Parisson SARL
@@ -61,7 +62,7 @@ class AdminView(object):
 
 
         cmp = lambda obj1, obj2: unaccent_icmp(obj1['name'], obj2['name'])
-        enumerations.sort(cmp)
+        enumerations.sort(key=cmp_to_key(cmp))
         return enumerations
 
     def __get_admin_context_vars(self):

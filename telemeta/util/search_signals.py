@@ -55,11 +55,11 @@ class RealTimeCustomSignal(signals.RealtimeSignalProcessor):
     def handle_save(self, sender, instance, **kwargs):
         if sender == MediaItemPerformance or sender == MediaItem:
             df = instance.get_dirty_fields(check_relationship=True)
-            if df.has_key('instrument'):
+            if 'instrument' in df:
                 self.update_instrument(instance, df.get('instrument'))
-            if df.has_key('alias'):
+            if 'alias' in df:
                 self.update_alias(instance, df.get('alias'))
-            if df.has_key('location'):
+            if 'location' in df:
                 self.update_location(instance, df.get('location'))
         if kwargs.get('in_real_signal', False) or sender not in self.sender_auto_only:
              super(RealTimeCustomSignal, self).handle_save(sender, instance, **kwargs)

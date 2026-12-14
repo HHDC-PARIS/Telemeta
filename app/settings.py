@@ -1,31 +1,23 @@
 # -*- coding: utf-8 -*-
-# Django settings for sandbox project.
+# Django 5.2 LTS settings for Telemeta.
 
 import os
 import sys
-from django.core.urlresolvers import reverse_lazy, reverse
-
 import environ
-# set default values and casting
-env = environ.Env(DEBUG=(bool, False),
-                  CELERY_ALWAYS_EAGER=(bool, False),
-                  )
 
-# Django settings for server project.
-DEBUG = env('DEBUG')  # False if not in os.environ
+env = environ.Env(
+    DEBUG=(bool, True),
+    CELERY_TASK_ALWAYS_EAGER=(bool, True),
+)
 
-
-sys.dont_write_bytecode = True
-
-ALLOWED_HOSTS = ['*']
+DEBUG = env('DEBUG')
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['*'])
 
 ADMINS = (
     ('Guillaume Pellerin', 'yomguy@parisson.com'),
 )
-
 MANAGERS = ADMINS
 
-# Full filesystem path to the project.
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(PROJECT_ROOT)
 
@@ -40,102 +32,54 @@ if DB_ENGINE == 'django.db.backends.sqlite3':
 else:
     DATABASES = {
         'default': {
-            'ENGINE': DB_ENGINE,  # Add 'postgresql_psycopg2', 'mysql', 'sqlite3' or 'oracle'.
-            'USER': env('MYSQL_USER', default=''),      # Not used with sqlite3.
-            'PASSWORD': env('MYSQL_PASSWORD', default=''),  # Not used with sqlite3.
-            'NAME': env('MYSQL_DATABASE', default='telemeta'),
-            'HOST': env('MYSQL_HOST', default='db'),      # Set to empty string for localhost. Not used with sqlite3.
-            'PORT': env('MYSQL_PORT', default='3306'),   # Set to empty string for default. Not used with sqlite3.
+            'ENGINE': DB_ENGINE,
+            'USER': env('DB_USER', default=env('MYSQL_USER', default='')),
+            'PASSWORD': env('DB_PASSWORD', default=env('MYSQL_PASSWORD', default='')),
+            'NAME': env('DB_NAME', default=env('MYSQL_DATABASE', default='telemeta')),
+            'HOST': env('DB_HOST', default=env('MYSQL_HOST', default='db')),
+            'PORT': env('DB_PORT', default=env('MYSQL_PORT', default='5432')),
         }
     }
 
-# Local time zone for this installation. Choices can be found here:
-# http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
-# although not all choices may be available on all operating systems.
-# On Unix systems, a value of None will cause Django to use the same
-# timezone as the operating system.
-# If running in a Windows environment this must be set to the same as your
-# system time zone.
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
 TIME_ZONE = 'Europe/Paris'
+USE_TZ = False
+USE_I18N = True
 
-# Language code for this installation. All choices can be found here:
-# http://www.i18nguy.com/unicode/language-identifiers.html
-#LANGUAGE_CODE = 'fr_FR'
-
-LANGUAGES = [('fr', 'French'),
-             ('en', 'English'),
-             ('de', 'German'),
-             ('zh_CN', 'Simplified Chinese'),
-             ('ar_TN', 'Arabic'),
-             ('pt_BR', 'Portuguese'),
-             ('es', 'Spanish'),
-             ]
+LANGUAGES = [
+    ('fr', 'French'),
+    ('en', 'English'),
+    ('de', 'German'),
+    ('zh-hans', 'Simplified Chinese'),
+    ('ar', 'Arabic'),
+    ('pt-br', 'Portuguese'),
+    ('es', 'Spanish'),
+]
 
 SITE_ID = 1
 
-# If you set this to False, Django will make some optimizations so as not
-# to load the internationalization machinery.
-USE_I18N = True
-
-# If you set this to False, Django will not format dates, numbers and
-# calendars according to the current locale
-USE_L10N = True
-
-# Absolute path to the directory that holds media.
-# Example: "/home/media/media.lawrence.com/"
-# MEDIA_ROOT = PROJECT_ROOT + '/media/'
-#
-# if not os.path.exists(MEDIA_ROOT):
-#     os.makedirs(MEDIA_ROOT)
 MEDIA_ROOT = env('MEDIA_ROOT', default=os.path.join(BASE_DIR, 'data', 'media'))
-
-# URL that handles the media served from MEDIA_ROOT. Make sure to use a
-# trailing slash if there is a path component (optional in other cases).
-# Examples: "http://media.lawrence.com", "http://example.com/media/"
 MEDIA_URL = '/media/'
 
-# Absolute path to the directory static files should be collected to.
-# Don't put anything in this directory yourself; store your static files
-# in apps' "static/" subdirectories and in STATICFILES_DIRS.
-# Example: "/home/media/media.lawrence.com/static/"
-# STATIC_ROOT = '/var/www/static'
 STATIC_ROOT = env('STATIC_ROOT', default=os.path.join(BASE_DIR, 'data', 'static'))
-
-# URL prefix for static files.
-# Example: "http://media.lawrence.com/static/"
 STATIC_URL = '/static/'
-
-# Additional locations of static files
-STATICFILES_DIRS = (
-    # Put strings here, like "/home/html/static" or "C:/www/django/static".
-    # Always use forward slashes, even on Windows.
-    # Don't forget to use absolute paths, not relative paths.
-)
-
-# List of finder classes that know how to find static files in
-# various locations.
+STATICFILES_DIRS = ()
 STATICFILES_FINDERS = (
     'django.contrib.staticfiles.finders.FileSystemFinder',
     'django.contrib.staticfiles.finders.AppDirectoriesFinder',
-    'djangobower.finders.BowerFinder',
-    #    'django.contrib.staticfiles.finders.DefaultStorageFinder',
 )
-# Make this unique, and don't share it with anybody.
+
 SECRET_KEY = env('SECRET_KEY', default='dev-insecure-change-me-in-production')
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [
-            # insert your TEMPLATE_DIRS here
-        ],
+        'DIRS': [],
         'APP_DIRS': True,
         'OPTIONS': {
-            #'debug': DEBUG,
             'context_processors': [
-                # Insert your TEMPLATE_CONTEXT_PROCESSORS here or use this
-                # list if you haven't customized them:
-                'django.core.context_processors.request',
+                'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.template.context_processors.debug',
                 'django.template.context_processors.i18n',
@@ -149,18 +93,20 @@ TEMPLATES = [
     },
 ]
 
-MIDDLEWARE_CLASSES = (
-    # Manage Django URLs for AngularJS with django-angular
-    'django.middleware.common.CommonMiddleware',
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
+    'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
-    # 'pagination.middleware.PaginationMiddleware',
-)
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
 
 ROOT_URLCONF = 'urls'
+WSGI_APPLICATION = 'wsgi.application'
 
 INSTALLED_APPS = (
     'django.contrib.auth',
@@ -168,44 +114,30 @@ INSTALLED_APPS = (
     'django.contrib.sessions',
     'django.contrib.sites',
     'django.contrib.messages',
-    'suit',
     'django.contrib.admin',
     'django.contrib.staticfiles',
     'django_extensions',
-    'telemeta',
-    'timeside.player',
-    'timeside.server',
-    'jsonrpc',
-    'sorl.thumbnail',
-    'timezones',
-    'jqchat',
-    # 'ipauth',
     'extra_views',
-    'bootstrap3',
-    'bootstrap_pagination',
-    'registration',
     'rest_framework',
-    'djcelery',
-    'haystack',
-    'djangobower',
-    'saved_searches',
+    'telemeta',
 )
 
 AUTHENTICATION_BACKENDS = (
     'django.contrib.auth.backends.ModelBackend',
-    'ipauth.backend.RangeBackend',
 )
 
-SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
-
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 AUTH_USER_MODEL = 'auth.User'
 
-TELEMETA_ORGANIZATION = 'Telemeta'
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/desk/lists/'
+
+# Telemeta configuration
+TELEMETA_ORGANIZATION = env('TELEMETA_ORGANIZATION', default='Telemeta')
 TELEMETA_SUBJECTS = ('Telemeta', 'web', 'platform', 'audio', 'semantics')
 TELEMETA_DESCRIPTION = "Open web audio platform with semantics"
 TELEMETA_LOGO = STATIC_URL + 'telemeta/images/logo_telemeta_2.png'
-
-TELEMETA_GMAP_KEY = 'ABQIAAAArg7eSfnfTkBRma8glnGrlxRVbMrhnNNvToCbZQtWdaMbZTA_3RRGObu5PDoiBImgalVnnLU2yN4RMA'
 
 TELEMETA_CACHE_DIR = os.path.join(MEDIA_ROOT, 'cache')
 TELEMETA_EXPORT_CACHE_DIR = os.path.join(MEDIA_ROOT, 'export')
@@ -214,174 +146,48 @@ FILE_UPLOAD_TEMP_DIR = os.path.join(MEDIA_ROOT, 'tmp')
 FILE_UPLOAD_PERMISSIONS = 0o644
 
 TELEMETA_DOWNLOAD_ENABLED = True
-TELEMETA_STREAMING_FORMATS = ('mp3', 'ogg')
+TELEMETA_STREAMING_FORMATS = ('mp3', 'ogg', 'wav')
 TELEMETA_DOWNLOAD_FORMATS = ('wav', 'mp3', 'ogg', 'flac')
 TELEMETA_PUBLIC_ACCESS_PERIOD = 51
 
 TELEMETA_STRICT_CODE = False
 COLLECTION_PUBLISHED_CODE_REGEX = '[A-Za-z0-9._-]*'
 COLLECTION_UNPUBLISHED_CODE_REGEX = '[A-Za-z0-9._-]*'
-ITEM_PUBLISHED_CODE_REGEX = COLLECTION_PUBLISHED_CODE_REGEX + ''
-ITEM_UNPUBLISHED_CODE_REGEX = COLLECTION_UNPUBLISHED_CODE_REGEX + ''
+ITEM_PUBLISHED_CODE_REGEX = COLLECTION_PUBLISHED_CODE_REGEX
+ITEM_UNPUBLISHED_CODE_REGEX = COLLECTION_UNPUBLISHED_CODE_REGEX
 RESOURCE_CODE_REGEX = '[A-Za-z0-9._-]*'
 
-AUTH_PROFILE_MODULE = 'telemeta.userprofile'
-SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-AUTH_USER_MODEL = 'auth.User'
+EMAIL_HOST = env('EMAIL_HOST', default='localhost')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='webmaster@parisson.com')
 
-LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/desk/lists/'
-
-EMAIL_HOST = 'localhost'
-DEFAULT_FROM_EMAIL = 'webmaster@parisson.com'
-
-TIMESIDE_DEFAULT_GRAPHER_ID = 'waveform_centroid'
-TIMESIDE_DEFAULT_WAVEFORM_SIZES = ['346x130', '640x130']
-TIMESIDE_AUTO_ZOOM = False
-
-# Settings for django-bootstrap3
-BOOTSTRAP3 = {
-    'set_required': True,
-    'set_placeholder': False,
-    'error_css_class': 'has-error',
-    'required_css_class': 'has-warning',
-    'javascript_in_head': True,
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 25,
 }
 
-PAGINATION_SETTINGS = {
-    'PAGE_RANGE_DISPLAYED': 10,
-    'MARGIN_PAGES_DISPLAYED': 2,
-}
-
-if DEBUG:
-    INSTALLED_APPS += ('debug_toolbar',)
-    MIDDLEWARE_CLASSES += ('debug_toolbar.middleware.DebugToolbarMiddleware',)
-    DEBUG_TOOLBAR_CONFIG = {
-        'SHOW_TOOLBAR_CALLBACK': lambda x: True,
-        'JQUERY_URL': '/static/jquery/dist/jquery.min.js',
-    }
-    DEBUG_TOOLBAR_PATCH_SETTINGS = False
-    DEBUG_TOOLBAR_PANELS = [
-        'debug_toolbar.panels.versions.VersionsPanel',
-        'debug_toolbar.panels.timer.TimerPanel',
-        'debug_toolbar.panels.settings.SettingsPanel',
-        'debug_toolbar.panels.headers.HeadersPanel',
-        'debug_toolbar.panels.request.RequestPanel',
-        'debug_toolbar.panels.sql.SQLPanel',
-        'debug_toolbar.panels.staticfiles.StaticFilesPanel',
-        'debug_toolbar.panels.templates.TemplatesPanel',
-        'debug_toolbar.panels.cache.CachePanel',
-        'debug_toolbar.panels.signals.SignalsPanel',
-        'debug_toolbar.panels.logging.LoggingPanel',
-        'debug_toolbar.panels.redirects.RedirectsPanel',
-    ]
-    INTERNAL_IPS = ['127.0.0.1', '0.0.0.0', '172.17.0.1']
-
-SUIT_CONFIG = {
-        'ADMIN_NAME': 'Telemeta Admin'
-}
-
-# A sample logging configuration. The only tangible logging
-# performed by this configuration is to send an email to
-# the site admins on every HTTP 500 error when DEBUG=False.
-# See http://docs.djangoproject.com/en/dev/topics/logging for
-# more details on how to customize your logging configuration.
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
-    'filters': {
-        'require_debug_false': {
-            '()': 'django.utils.log.RequireDebugFalse'
-        }
-    },
     'handlers': {
-        'mail_admins': {
-            'level': 'ERROR',
-            'filters': ['require_debug_false'],
-            'class': 'django.utils.log.AdminEmailHandler'
-        }
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
     },
     'loggers': {
         'django.request': {
-            'handlers': ['mail_admins'],
+            'handlers': ['console'],
             'level': 'ERROR',
             'propagate': True,
         },
-    }
-}
-
-BROKER_URL = env('BROKER_URL', default='redis://localhost:6379/0')
-CELERY_IMPORTS = ("timeside.server.tasks",)
-CELERY_RESULT_BACKEND = 'djcelery.backends.database:DatabaseBackend'
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
-CELERY_ACCEPT_CONTENT = ['application/json']
-
-HAYSTACK_CONNECTIONS = {
-    'default': {
-        #'ENGINE': 'haystack.backends.elasticsearch_backend.ElasticsearchSearchEngine',
-        'ENGINE': 'telemeta.util.backend.CustomElasticEngine',
-        'URL': env('HAYSTACK_URL', default='http://127.0.0.1:9200/'),
-        'INDEX_NAME': env('HAYSTACK_INDEX_NAME', default='telemeta'),
-        'INCLUDE_SPELLING': True,
-        'EXCLUDED_INDEXES': ['telemeta.search_indexes.LocationIndex',
-                             'telemeta.search_indexes.LocationAliasIndex',
-                             'telemeta.search_indexes.InstrumentIndex',
-                             'telemeta.search_indexes.InstrumentAliasIndex'
-                             ]
-    },
-    'autocomplete': {
-        # 'ENGINE': 'haystack.backends.elasticsearch_backend.ElasticsearchSearchEngine',
-        'ENGINE': 'telemeta.util.backend.CustomElasticEngine',
-        'URL': env('HAYSTACK_URL', default='http://127.0.0.1:9200/'),
-        'INDEX_NAME': env('HAYSTACK_INDEX_NAME_AUTOCOMPLETE', default='telemeta_autocomplete'),
-        'INCLUDE_SPELLING': True,
-        'EXCLUDED_INDEXES': ['telemeta.search_indexes.MediaItemIndex',
-                             'telemeta.search_indexes.MediaCollectionIndex',
-                             'telemeta.search_indexes.MediaCorpusIndex',
-                             'telemeta.search_indexes.MediaFondsIndex'
-                             ]
     },
 }
 
-HAYSTACK_ROUTERS = ['telemeta.util.search_router.AutoRouter', 'haystack.routers.DefaultRouter']
-# HAYSTACK_SIGNAL_PROCESSOR = 'haystack.signals.RealtimeSignalProcessor'
-HAYSTACK_SIGNAL_PROCESSOR = 'telemeta.util.search_signals.RealTimeCustomSignal'
-HAYSTACK_SEARCH_RESULTS_PER_PAGE = 50
+CELERY_BROKER_URL = env('BROKER_URL', default='redis://localhost:6379/0')
+CELERY_TASK_ALWAYS_EAGER = env('CELERY_TASK_ALWAYS_EAGER')
 
-BOWER_COMPONENTS_ROOT = env('BOWER_COMPONENTS_ROOT', default=os.path.join(BASE_DIR, 'data', 'bower'))
-BOWER_PATH = '/usr/local/bin/bower'
-BOWER_INSTALLED_APPS = (
-    'jquery#2.2.4',
-    'jquery-migrate#~1.2.1',
-    'underscore#1.8.3',
-    'bootstrap#3.3.7',
-    'bootstrap-select#1.5.4',
-    'font-awesome#4.4.0',
-    'angular#1.2.26',
-    'angular-bootstrap-select#0.0.5',
-    'angular-resource#1.2.26',
-    'raphael#2.2.7',
-    'soundmanager#V2.97a.20150601',
-    'jquery-ui#1.11.4',
-    'tablesorter',
-    'video.js',
-    'sass-bootstrap-glyphicons',
-    # 'https://github.com/Parisson/loaders.git',
-    # 'https://github.com/Parisson/ui.git',
-)
+SILENCED_SYSTEM_CHECKS = ['fields.W342']
 
-NOTEBOOK_DIR = os.path.join(MEDIA_ROOT, 'notebooks')
-
-NOTEBOOK_ARGUMENTS = [
-    '--ip=0.0.0.0', # reach notebooks from outside
-    '--port=8888',  # std port
-    '--no-browser', # don't start browser on start
-    '--allow-root',
-    '--notebook-dir', NOTEBOOK_DIR
-]
-
-SILENCED_SYSTEM_CHECKS = ['fields.W342',]
-
-FIRST_YEAR_PUBLISHED = 1857 # Year of patent filing of the 1st sound recorder by Édouard-Léon Scott de Martinville
-
+FIRST_YEAR_PUBLISHED = 1857  # Year of patent filing of the 1st sound recorder by Édouard-Léon Scott de Martinville

@@ -22,7 +22,7 @@
 #          Guillaume Pellerin <yomguy@parisson.com>
 
 from __future__ import division
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.core import *
 from telemeta.models.resource import *
 from telemeta.models.corpus import *

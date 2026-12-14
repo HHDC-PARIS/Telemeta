@@ -25,7 +25,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from django.forms import ModelForm
 from telemeta.models.core import *
 
@@ -108,5 +108,5 @@ class Search(ModelCore):
         db_table = 'searches'
         ordering = ['-date']
 
-    def __unicode__(self):
-        return ' - '.join([self.username.username, unicode(self.date), ' - '.join([c.key for c in self.criteria.all()])])
+    def __str__(self):
+        return ' - '.join([self.username.username, str(self.date), ' - '.join([c.key for c in self.criteria.all()])])

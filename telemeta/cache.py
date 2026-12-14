@@ -120,6 +120,6 @@ class TelemetaCache(object):
             node.setAttribute('name', name)
             node.setAttribute('id', id)
             node.setAttribute('unit', unit)
-            node.setAttribute('value', unicode(value))
+            node.setAttribute('value', str(value))
             root.appendChild(node)
         return xml.dom.minidom.Document.toprettyxml(doc)

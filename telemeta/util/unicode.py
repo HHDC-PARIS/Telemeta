@@ -21,15 +21,15 @@
 # Author: jdunck
 # taken from https://github.com/jdunck/python-unicodecsv.git
 
-import csv, codecs, cStringIO
+import csv
 
 def _stringify(s, encoding):
-    if type(s)==unicode:
-        return s.encode(encoding)
-    elif isinstance(s, (int , float)):
-        pass #let csv.QUOTE_NONNUMERIC do its thing.
-    elif type(s) != str:
-        s=str(s)
+    if isinstance(s, bytes):
+        return s.decode(encoding, errors='replace')
+    elif isinstance(s, (int, float)):
+        pass  # let csv.QUOTE_NONNUMERIC do its thing.
+    elif not isinstance(s, str):
+        s = str(s)
     return s
 
 def _stringify_list(l, encoding):

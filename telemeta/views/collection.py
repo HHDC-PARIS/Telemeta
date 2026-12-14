@@ -35,9 +35,9 @@ class CollectionView(object):
         items = items.order_by('code', 'old_code')
 
         if collection.public_access == 'none' and not (request.user.is_staff or request.user.is_superuser):
-            mess = ugettext('Access not allowed')
-            title = ugettext('Collection') + ' : ' + public_id + ' : ' + mess
-            description = ugettext('Please login or contact the website administator to get a private access.')
+            mess = gettext('Access not allowed')
+            title = gettext('Collection') + ' : ' + public_id + ' : ' + mess
+            description = gettext('Please login or contact the website administator to get a private access.')
             messages.error(request, title)
             return render(request, 'telemeta/messages.html', {'description': description})
 
@@ -302,7 +302,7 @@ class CollectionEditView(CollectionViewMixin, UpdateWithInlinesView):
     inlines = [CollectionRelatedInline, CollectionIdentifierInline]
 
     def forms_valid(self, form, inlines):
-        messages.info(self.request, ugettext_lazy("You have successfully updated your collection."))
+        messages.info(self.request, gettext_lazy("You have successfully updated your collection."))
         obj = form.save()
         obj.set_revision(self.request.user)
         self.code = obj.code
@@ -328,7 +328,7 @@ class CollectionAddView(CollectionViewMixin, CreateWithInlinesView):
     inlines = [CollectionRelatedInline, CollectionIdentifierInline]
 
     def forms_valid(self, form, inlines):
-        messages.info(self.request, ugettext_lazy("You have successfully added your collection."))
+        messages.info(self.request, gettext_lazy("You have successfully added your collection."))
         obj = form.save()
         obj.set_revision(self.request.user)
         return super(CollectionAddView, self).forms_valid(form, inlines)

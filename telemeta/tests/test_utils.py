@@ -24,7 +24,8 @@ from telemeta.util.unaccent import unaccent_icmp
 class UnaccentTestCase(TestCase):
     def testSorting(self):
         strings = [u'Métro', u'évasion', u'àccent', u'È', u'île', u'arrivée', u'elle']
-        strings.sort(unaccent_icmp)
+        from functools import cmp_to_key
+        strings.sort(key=cmp_to_key(unaccent_icmp))
         expected = [u'àccent', u'arrivée', u'È', u'elle', u'évasion', u'île', u'Métro']
-        self.assertEquals(strings, expected)
+        self.assertEqual(strings, expected)
 

@@ -19,7 +19,7 @@
 # Authors:
 #          Guillaume Pellerin <yomguy@parisson.com>
 
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from telemeta.models.core import *
 

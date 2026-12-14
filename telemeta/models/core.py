@@ -31,14 +31,13 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
 from django.core import exceptions
-from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.core.urlresolvers import reverse, reverse_lazy
+from django.core.exceptions import FieldDoesNotExist, ObjectDoesNotExist, ValidationError
+from django.urls import reverse, reverse_lazy
 from django.db import models
 from django.db.models import Q, URLField
-from django.db.models.fields import FieldDoesNotExist
 from django.forms.models import model_to_dict
-from django.utils.translation import ugettext
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.utils import *
 from telemeta.models.fields import *
 from telemeta.util.kdenlive_session import *
@@ -61,10 +60,10 @@ private_extra_types = {
     '.TextGrid': 'text/praat-textgrid',  # Praat TextGrid annotation file
 }
 
-for ext,mime_type in public_extra_types.items():
+for ext, mime_type in public_extra_types.items():
     mimetypes.add_type(mime_type, ext)
 
-for ext,mime_type in private_extra_types.items():
+for ext, mime_type in private_extra_types.items():
     mimetypes.add_type(mime_type, ext)
 
 app_name = 'telemeta'
@@ -72,13 +71,13 @@ app_name = 'telemeta'
 strict_code = getattr(settings, 'TELEMETA_STRICT_CODE', False)
 
 
-class ModelCore(models.Model, DirtyFieldsMixin):
+class ModelCore(DirtyFieldsMixin, models.Model):
 
     @classmethod
     def required_fields(cls):
         required = []
         for field in cls._meta.fields:
-            if not field.blank:
+            if not field.blank and not getattr(field, 'primary_key', False):
                 required.append(field)
         return required
 
@@ -87,7 +86,7 @@ class ModelCore(models.Model, DirtyFieldsMixin):
         for field in required:
             if not getattr(self, field.name):
                 raise RequiredFieldError(self, field)
-        super(ModelCore, self).save(force_insert, force_update, *args, **kwargs)
+        super().save(force_insert=force_insert, force_update=force_update, *args, **kwargs)
 
     @classmethod
     def get_dom_name(cls):
@@ -111,13 +110,12 @@ class ModelCore(models.Model, DirtyFieldsMixin):
         doc = impl.createDocument(None, root, None)
         top = doc.documentElement
         top.setAttribute("id", str(self.pk))
-        fields = self.to_dict()
-        for name, value in fields.iteritems():
-            element = doc.createElement(self.get_dom_field_name(name))
+        for field in self._meta.fields:
+            value = getattr(self, field.name)
+            element = doc.createElement(self.get_dom_field_name(field.name))
             if isinstance(value, ModelCore):
                 element.setAttribute('key', str(value.pk))
-            value = unicode(value)
-            element.appendChild(doc.createTextNode(value))
+            element.appendChild(doc.createTextNode(str(value)))
             top.appendChild(element)
         return doc
 
@@ -125,7 +123,7 @@ class ModelCore(models.Model, DirtyFieldsMixin):
         "Return model fields as a dict of name/value pairs"
         fields_dict = {}
         for field in self._meta.fields:
-            data = unicode(getattr(self, field.name))
+            data = str(getattr(self, field.name))
             fields_dict[field.name] = data
         return fields_dict
 
@@ -133,7 +131,7 @@ class ModelCore(models.Model, DirtyFieldsMixin):
         "Return model fields as a list"
         fields_list = []
         for field in self._meta.fields:
-            fields_list.append({'name': field.name, 'value': unicode(getattr(self, field.name))})
+            fields_list.append({'name': field.name, 'value': str(getattr(self, field.name))})
         return fields_list
 
     @classmethod
@@ -157,18 +155,13 @@ class MetaCore:
     app_label = 'telemeta'
 
 
-
 class CoreQuerySet(models.query.QuerySet):
     "Base class for all query sets"
-
-    def none(self): # redundant with none() in recent Django svn
-        "Return an empty result set"
-        return self.extra(where = ["0 = 1"])
 
     def word_search(self, field, pattern):
         return self.filter(word_search_q(field, pattern))
 
-    def _by_change_time(self, type, from_time = None, until_time = None):
+    def _by_change_time(self, type, from_time=None, until_time=None):
         "Search between two revision dates"
         table = self.model._meta.db_table
         where = []
@@ -180,8 +173,8 @@ class CoreQuerySet(models.query.QuerySet):
         qs = self
         if where:
             where.extend(["revisions.element_type = '%s'" % type, "revisions.element_id = %s.id" % table])
-            qs = qs.extra(where = [" AND ".join(where)],
-                            tables = ['revisions']).distinct()
+            qs = qs.extra(where=[" AND ".join(where)],
+                          tables=['revisions']).distinct()
         return qs
 
 
@@ -189,20 +182,19 @@ class CoreManager(models.Manager):
     "Base class for all models managers"
 
     def none(self, *args, **kwargs):
-        ""
-        return self.get_query_set().none(*args, **kwargs)
+        return self.get_queryset().none(*args, **kwargs)
 
     def get(self, **kwargs):
-        if kwargs.has_key('public_id'):
+        if 'public_id' in kwargs:
             try:
                 args = kwargs.copy()
                 args['code'] = kwargs['public_id']
                 args.pop('public_id')
-                return super(CoreManager, self).get(**args)
+                return super().get(**args)
             except ObjectDoesNotExist:
                 args = kwargs.copy()
                 args['id'] = kwargs['public_id']
                 args.pop('public_id')
-                return super(CoreManager, self).get(**args)
+                return super().get(**args)
 
-        return super(CoreManager, self).get(**kwargs)
+        return super().get(**kwargs)

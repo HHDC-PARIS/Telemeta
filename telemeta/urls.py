@@ -20,17 +20,16 @@
 # Authors: Olivier Guilyardi <olivier@samalyse.com>
 #          Guillaume Pellerin <yomguy@parisson.com>
 
-from django.conf.urls import url, include
+from django.urls import include, re_path as url
 from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import RedirectView, TemplateView
 from django.views.generic.list import ListView
 from django.views.static import serve
 from telemeta.models import MediaItem, MediaCollection, MediaItemMarker, MediaCorpus, MediaFonds
 from telemeta.views import *
-from haystack.forms import *
-
-from jsonrpc import jsonrpc_site
+from telemeta.util.jsonrpc import jsonrpc_site
 import os.path
 import telemeta.config
 from telemeta.views.enum import EnumView
@@ -228,10 +227,8 @@ urlpatterns = [
     url(r'^oai/.*$', home_view.handle_oai_request, name="telemeta-oai"),
 
     # Authentication
-    url(r'^login/$', auth_views.login, {'template_name': 'telemeta/login.html'}, name="telemeta-login"),
-    url(r'^accounts/login/$', auth_views.login, {'template_name': 'telemeta/login.html'}, name="telemeta-login"),
-    # url(r'^login/$', 'ipauth.views.login', {'template_name': 'telemeta/login.html'},
-    #    name="telemeta-login"),
+    url(r'^login/$', auth_views.LoginView.as_view(template_name='telemeta/login.html'), name="telemeta-login"),
+    url(r'^accounts/login/$', auth_views.LoginView.as_view(template_name='telemeta/login.html'), name="telemeta-login"),
     url(r'^logout/$', home_view.logout, name="telemeta-logout"),
 
     # Users
@@ -248,13 +245,13 @@ urlpatterns = [
     url(r'^accounts/(?P<username>[A-Za-z0-9._-]+)/profile/edit/$', profile_view.profile_edit, name="telemeta-profile-edit"),
     url(r'^accounts/(?P<username>[A-Za-z0-9._-]+)/rss/$', UserRevisionsFeed(), name="telemeta-user-rss"),
 
-    # Registration
-    url(r'^accounts/password_change/$', auth_views.password_change, {'template_name': 'telemeta/registration/password_change_form.html'}, name="password_change"),
-    url(r'^accounts/password_change_done/$', auth_views.password_change_done, {'template_name': 'telemeta/registration/password_change_done.html'}, name="password_change_done"),
-    url(r'^accounts/password_reset/$', auth_views.password_reset, {'template_name': 'telemeta/registration/password_reset_form.html', 'email_template_name': 'registration/password_reset_email.html'}, name="password_reset"),
-    url(r'^accounts/password_reset_done/$', auth_views.password_reset_done, {'template_name': 'telemeta/registration/password_reset_done.html'}, name="password_reset_done"),
-    url(r'^accounts/password_reset_confirm/(?P<uidb64>[A-Za-z0-9._-]+)/(?P<token>[A-Za-z0-9._-]+)/$', auth_views.password_reset_confirm, {'template_name': 'telemeta/registration/password_reset_confirm.html'}, name="password_reset_confirm"),
-    url(r'^accounts/password_reset_complete/$', auth_views.password_reset_complete, {'template_name': 'telemeta/registration/password_reset_complete.html'}, name="password_reset_complete"),
+    # Registration / Password management
+    url(r'^accounts/password_change/$', auth_views.PasswordChangeView.as_view(template_name='telemeta/registration/password_change_form.html'), name="password_change"),
+    url(r'^accounts/password_change_done/$', auth_views.PasswordChangeDoneView.as_view(template_name='telemeta/registration/password_change_done.html'), name="password_change_done"),
+    url(r'^accounts/password_reset/$', auth_views.PasswordResetView.as_view(template_name='telemeta/registration/password_reset_form.html', email_template_name='registration/password_reset_email.html'), name="password_reset"),
+    url(r'^accounts/password_reset_done/$', auth_views.PasswordResetDoneView.as_view(template_name='telemeta/registration/password_reset_done.html'), name="password_reset_done"),
+    url(r'^accounts/password_reset_confirm/(?P<uidb64>[A-Za-z0-9._-]+)/(?P<token>[A-Za-z0-9._-]+)/$', auth_views.PasswordResetConfirmView.as_view(template_name='telemeta/registration/password_reset_confirm.html'), name="password_reset_confirm"),
+    url(r'^accounts/password_reset_complete/$', auth_views.PasswordResetCompleteView.as_view(template_name='telemeta/registration/password_reset_complete.html'), name="password_reset_complete"),
 
     # JSON RPC
     url(r'jsonrpc/$', jsonrpc_site.dispatch, name='jsonrpc_mountpoint'),
@@ -267,23 +264,13 @@ urlpatterns = [
     url(r'^rss/$', LastestRevisionsFeed(), name="telemeta-rss"),
 
     # Static media
-    # FIXME:need to move export dir from the cache
-    url(r'^media/cache/(?P<path>.*)$', serve, {'document_root': settings.TELEMETA_CACHE_DIR, }),
-
-    url(r'^', include('jqchat.urls')),
-
-    # Timeside
-    # url(r'^timeside/', include('timeside.server.urls')),
-
-
+    url(r'^media/cache/(?P<path>.*)$', serve, {'document_root': settings.TELEMETA_CACHE_DIR}),
 ]
 
-
-if settings.DEBUG and 'debug_toolbar' in settings.INSTALLED_APPS:
-    import debug_toolbar
-    import jsonrpc.views
-    urlpatterns += [
-        url(r'^__debug__/', include(debug_toolbar.urls)),
-        # for the graphical browser/web console only, omissible
-        url(r'json/browse/', jsonrpc.views.browse, name="jsonrpc_browser"),
-    ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    if 'debug_toolbar' in settings.INSTALLED_APPS:
+        import debug_toolbar
+        urlpatterns += [
+            url(r'^__debug__/', include(debug_toolbar.urls)),
+        ]

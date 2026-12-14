@@ -94,7 +94,7 @@ class SearchViewPublished(ListView):
         # Save the search
         user = self.request.user
         if user:
-            if user.is_authenticated():
+            if user.is_authenticated:
                 search = Search(username=user)
                 search.save()
                 if self.criteria:

@@ -35,16 +35,16 @@ import zipfile
 import mimetypes
 import json
 
-from jsonrpc import jsonrpc_method
+from telemeta.util.jsonrpc import jsonrpc_method
 
 from django.utils.decorators import method_decorator
 from django.contrib.auth import authenticate, login
 from django.template import RequestContext, loader
 from django import template
-from django.http import HttpResponse, HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect, StreamingHttpResponse
 from django.http import FileResponse
 from django.http import Http404
-from django.shortcuts import render_to_response, redirect, get_object_or_404
+from django.shortcuts import render as django_render, redirect, get_object_or_404
 from django.views.generic import *
 from django.conf import settings
 from django.contrib import auth
@@ -53,15 +53,15 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.template.context_processors import csrf
 from django.forms.models import modelformset_factory, inlineformset_factory
 from django.contrib.auth.models import User
-from django.utils.translation import ugettext
+from django.utils.translation import gettext
 from django.contrib.auth.forms import UserChangeForm
 from django.core.exceptions import ObjectDoesNotExist
 from django.contrib.syndication.views import Feed
-from django.core.urlresolvers import reverse, reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.contrib.contenttypes.models import ContentType
 from django.views.decorators.http import condition
-from django.utils.translation import ugettext_lazy as _
-from django.utils.translation import ugettext_lazy
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy
 from django.forms.models import model_to_dict
 from django.views.generic.edit import DeletionMixin, BaseDeleteView
 from django.contrib.sites.models import Site
@@ -77,9 +77,8 @@ from telemeta.util.unaccent import unaccent_icmp
 from telemeta.util.logger import Logger
 from telemeta.util.unicode import UnicodeCSVWriter, Echo
 from telemeta.cache import TelemetaCache
-import pages
+from telemeta.views import pages
 from telemeta.forms import *
-import jqchat.models
 
 # Model type definition
 mods = {'item': MediaItem, 'collection': MediaCollection,
@@ -129,8 +128,7 @@ def nginx_media_accel(media_path, content_type="", buffering=True, streaming=Fal
 
 
 def render(request, template, data=None, content_type=None):
-    return render_to_response(template, data, context_instance=RequestContext(request),
-                              content_type=content_type)
+    return django_render(request, template, context=data or {}, content_type=content_type)
 
 
 
@@ -150,7 +148,7 @@ def get_item_access(item, user):
         access = 'full'
 
     elif item.collection.public_access != 'mixed':
-        if user.is_authenticated():
+        if user.is_authenticated:
             if item.collection.public_access == 'metadata' and item.collection.auto_period_access:
                 access = 'full'
             else:
@@ -159,7 +157,7 @@ def get_item_access(item, user):
             access = item.collection.public_access
 
     elif item.collection.public_access == 'mixed':
-        if user.is_authenticated():
+        if user.is_authenticated:
             if item.public_access == 'metadata' and item.auto_period_access:
                 access = 'full'
             else:
@@ -210,7 +208,7 @@ def get_playlists(request, user=None):
     if not user:
         user = request.user
     playlists = []
-    if user.is_authenticated():
+    if user.is_authenticated:
         user_playlists = Playlist.objects.filter(author=user)
         for playlist in user_playlists:
             playlist_resources = PlaylistResource.objects.filter(playlist=playlist)
@@ -233,7 +231,7 @@ def get_playlists_names(request, user=None):
     if not user:
         user = request.user
     playlists = []
-    if user.is_authenticated():
+    if user.is_authenticated:
         user_playlists = user.playlists.all()
         for playlist in user_playlists:
             playlists.append({'playlist': playlist})
@@ -282,15 +280,7 @@ def auto_code(collection):
 
 
 def get_room(content_type=None, id=None, name=None):
-    rooms = jqchat.models.Room.objects.filter(content_type=content_type,
-                                              object_id=id)
-    if not rooms:
-        room = jqchat.models.Room.objects.create(content_type=content_type,
-                                                 object_id=id,
-                                                 name=name[:254])
-    else:
-        room = rooms[0]
-    return room
+    return None
 
 
 def get_kwargs_or_none(key, kwargs):

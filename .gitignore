@@ -39,3 +39,8 @@ pip-log.txt
 
 .idea/
 data/
+.venv/
+__pycache__/
+.pytest_cache/
+db.sqlite3
+

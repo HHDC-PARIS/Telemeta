@@ -1,39 +1,27 @@
-# Copyright 2013 Thatcher Peskens
-# Copyright 2014, 2017 Guillaume Pellerin, Thomas Fillon
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#    http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim
 
-FROM parisson/timeside:0.9
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/srv/telemeta:/srv/telemeta/app
 
-MAINTAINER Guillaume Pellerin <yomguy@parisson.com>, Thomas fillon <thomas@parisson.com>
+WORKDIR /srv/telemeta
 
-RUN mkdir -p /srv/lib/
-RUN mkdir -p /srv/app
-RUN mkdir -p /srv/media
-RUN mkdir -p /srv/lib/telemeta
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libpq-dev \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY . /srv/lib/telemeta
-WORKDIR /srv/lib/telemeta
+COPY pyproject.toml setup.py README.rst requirements.txt ./
+COPY telemeta ./telemeta
+COPY app ./app
 
-# Install Timeside and plugins from ./lib
-COPY ./app/bin/setup_plugins.sh /srv/app/bin/setup_plugins.sh
-COPY ./lib/plugins/ /srv/lib/plugins/
-RUN /bin/bash /srv/app/bin/setup_plugins.sh
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -e ".[postgres,celery]"
 
-# Install Telemeta
-RUN pip install -r requirements.txt
-RUN pip install -r requirements-dev.txt --src /srv/lib
-RUN pip uninstall -y south
+RUN mkdir -p /srv/telemeta/data/media /srv/telemeta/data/static
 
-WORKDIR /srv/app
 EXPOSE 8000
+
+CMD ["gunicorn", "--chdir", "/srv/telemeta/app", "--bind", "0.0.0.0:8000", "--workers", "3", "wsgi:application"]

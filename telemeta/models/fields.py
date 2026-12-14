@@ -21,20 +21,20 @@
 # Authors: Olivier Guilyardi <olivier@samalyse.com>
 #          Guillaume Pellerin <yomguy@parisson.com>
 
-from __future__ import division
-
 __all__ = ['DurationField', 'Duration', 'WeakForeignKey',
            'CharField', 'TextField', 'IntegerField', 'BooleanField',
            'DateTimeField', 'FileField', 'ForeignKey', 'FloatField', 'DateField',
            'RequiredFieldError',]
 
-import datetime, re
+import datetime
+import re
 from django import forms
+from django.core import exceptions
 from django.db import models
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 
-class Duration(object):
+class Duration:
     """Represent a time duration"""
     def __init__(self, *args, **kwargs):
         if len(args) and isinstance(args[0], datetime.timedelta):
@@ -47,7 +47,7 @@ class Duration(object):
             res = method(other._delta)
         else:
             res = method(other)
-        if type(res) == datetime.timedelta:
+        if isinstance(res, datetime.timedelta):
             return Duration(res)
 
         return res
@@ -55,25 +55,46 @@ class Duration(object):
     def __add__(self, other):
         return self.__decorate(self._delta.__add__, other)
 
-    def __nonzero__(self):
-        return self._delta.__nonzero__()
+    def __eq__(self, other):
+        if isinstance(other, Duration):
+            return self._delta == other._delta
+        if isinstance(other, datetime.timedelta):
+            return self._delta == other
+        return NotImplemented
+
+    def __lt__(self, other):
+        if isinstance(other, Duration):
+            return self._delta < other._delta
+        if isinstance(other, datetime.timedelta):
+            return self._delta < other
+        return NotImplemented
+
+    def __le__(self, other):
+        if isinstance(other, Duration):
+            return self._delta <= other._delta
+        if isinstance(other, datetime.timedelta):
+            return self._delta <= other
+        return NotImplemented
+
+    def __bool__(self):
+        return bool(self._delta)
 
     def __str__(self):
-        hours   = self._delta.days * 24 + self._delta.seconds / 3600
-        minutes = (self._delta.seconds % 3600) / 60
+        hours = self._delta.days * 24 + self._delta.seconds // 3600
+        minutes = (self._delta.seconds % 3600) // 60
         seconds = self._delta.seconds % 60
 
         return "%.2d:%.2d:%.2d" % (hours, minutes, seconds)
 
-    def __unicode__(self):
-        return self.__str__()
+    def __repr__(self):
+        return f"Duration({self._delta!r})"
 
     @staticmethod
-    def fromstr(str):
-        if not str:
+    def fromstr(value):
+        if not value:
             return Duration()
 
-        test = re.match('^([0-9]+)(?::([0-9]+)(?::([0-9]+))?)?$', str)
+        test = re.match(r'^([0-9]+)(?::([0-9]+)(?::([0-9]+))?)?$', value)
         if test:
             groups = test.groups()
             try:
@@ -90,7 +111,7 @@ class Duration(object):
                 print(groups)
                 raise
         else:
-            raise ValueError("Malformed duration string: " + str)
+            raise ValueError("Malformed duration string: " + value)
 
     def as_seconds(self):
         return self._delta.days * 24 * 3600 + self._delta.seconds
@@ -105,14 +126,13 @@ def normalize_field(args, default_value=None):
        The default value can also be overriden with the default=value argument.
        """
     required = False
-    if args.has_key('required'):
-        required = args['required']
-        args.pop('required')
+    if 'required' in args:
+        required = args.pop('required')
 
     args['blank'] = not required
 
     if not required:
-        if not args.has_key('default'):
+        if 'default' not in args:
             if args.get('null'):
                 args['default'] = None
             elif default_value is not None:
@@ -130,59 +150,63 @@ class DurationField(models.Field):
 
     description = _("Duration")
 
-    __metaclass__ = models.SubfieldBase
-
     default_error_messages = {
         'invalid': _('Enter a valid duration in HH:MM[:ss] format.'),
     }
 
     def __init__(self, *args, **kwargs):
-        super(DurationField, self).__init__(*args, **normalize_field(kwargs, '0'))
+        super().__init__(*args, **normalize_field(kwargs, '0'))
 
     def db_type(self, connection):
-        return 'int'
+        return 'integer'
+
+    def from_db_value(self, value, expression, connection):
+        if value is None:
+            return None
+        return self.to_python(value)
 
     def to_python(self, value):
         if value is None:
             return None
-        if isinstance(value, int) or isinstance(value, long):
+        if isinstance(value, Duration):
+            return value
+        if isinstance(value, int):
             return Duration(seconds=value)
+        if isinstance(value, datetime.timedelta):
+            return Duration(value)
         if isinstance(value, datetime.time):
             return Duration(hours=value.hour, minutes=value.minute, seconds=value.second)
         if isinstance(value, datetime.datetime):
-            # Not usually a good idea to pass in a datetime here (it loses
-            # information), but this can be a side-effect of interacting with a
-            # database backend (e.g. Oracle), so we'll be accommodating.
             return self.to_python(value.time())
-        else:
-            value = str(value)
+        value = str(value)
         try:
             return Duration.fromstr(value)
         except ValueError:
             raise exceptions.ValidationError(self.error_messages['invalid'])
 
     def get_prep_value(self, value):
-        return self.to_python(value)
+        if value is None:
+            return None
+        duration = self.to_python(value)
+        if duration is None:
+            return None
+        return duration.as_seconds()
 
     def get_db_prep_value(self, value, connection=None, prepared=False):
-        # Casts times into the format expected by the backend
-        try:
-            return value.as_seconds()
-        except:
-            return value
+        if not prepared:
+            value = self.get_prep_value(value)
+        return value
 
     def value_to_string(self, obj):
-        val = self._get_val_from_obj(obj)
+        val = self.value_from_object(obj)
         if val is None:
-            data = ''
-        else:
-            data = unicode(val)
-        return data
+            return ''
+        return str(val)
 
     def formfield(self, **kwargs):
         defaults = {'form_class': forms.CharField}
         defaults.update(kwargs)
-        return super(DurationField, self).formfield(**defaults)
+        return super().formfield(**defaults)
 
 
 class ForeignKey(models.ForeignKey):
@@ -190,12 +214,12 @@ class ForeignKey(models.ForeignKey):
     with normalize_field(), however the field is marked required by default
     unless it is allowed to be null."""
 
-    def __init__(self, to, **kwargs):
-        if not kwargs.has_key('required'):
+    def __init__(self, to, on_delete=models.CASCADE, **kwargs):
+        if 'required' not in kwargs:
             if not kwargs.get('null'):
                 kwargs['required'] = True
 
-        super(ForeignKey, self).__init__(to, **normalize_field(kwargs, 0))
+        super().__init__(to, on_delete=on_delete, **normalize_field(kwargs, 0))
 
 
 class WeakForeignKey(ForeignKey):
@@ -208,14 +232,10 @@ class WeakForeignKey(ForeignKey):
 
     The constructor arguments are normalized with normalize_field() by the
     parent ForeignKey
-
-    Warning: must be used in conjunction with EnhancedQuerySet, EnhancedManager,
-    and EnhancedModel
     """
-    def __init__(self, to, **kwargs):
+    def __init__(self, to, on_delete=models.SET_NULL, **kwargs):
         kwargs['null'] = True
-        super(WeakForeignKey, self).__init__(to, **kwargs)
-
+        super().__init__(to, on_delete=on_delete, **kwargs)
 
 
 class CharField(models.CharField):
@@ -224,30 +244,30 @@ class CharField(models.CharField):
        The arguments are also normalized with normalize_field()"""
 
     def __init__(self, *args, **kwargs):
-        if not kwargs.has_key('max_length'):
+        if 'max_length' not in kwargs:
             kwargs['max_length'] = 250
-        super(CharField, self).__init__(*args, **normalize_field(kwargs, ''))
+        super().__init__(*args, **normalize_field(kwargs, ''))
 
 
 class IntegerField(models.IntegerField):
     """IntegerField normalized with normalize_field()"""
 
     def __init__(self, *args, **kwargs):
-        super(IntegerField, self).__init__(*args, **normalize_field(kwargs, 0))
+        super().__init__(*args, **normalize_field(kwargs, 0))
 
 
 class BooleanField(models.BooleanField):
     """BooleanField normalized with normalize_field()"""
 
     def __init__(self, *args, **kwargs):
-        super(BooleanField, self).__init__(*args, **normalize_field(kwargs, False))
+        super().__init__(*args, **normalize_field(kwargs, False))
 
 
 class TextField(models.TextField):
     """TextField normalized with normalize_field()"""
 
     def __init__(self, *args, **kwargs):
-        super(TextField, self).__init__(*args, **normalize_field(kwargs, ''))
+        super().__init__(*args, **normalize_field(kwargs, ''))
 
 
 class DateTimeField(models.DateTimeField):
@@ -255,23 +275,23 @@ class DateTimeField(models.DateTimeField):
     be null by default unless null=False is passed"""
 
     def __init__(self, *args, **kwargs):
-        if not kwargs.has_key('null'):
+        if 'null' not in kwargs:
             kwargs['null'] = True
-        super(DateTimeField, self).__init__(*args, **normalize_field(kwargs))
+        super().__init__(*args, **normalize_field(kwargs))
 
 
 class FileField(models.FileField):
     """FileField normalized with normalize_field()"""
 
     def __init__(self, *args, **kwargs):
-        super(FileField, self).__init__(*args, **normalize_field(kwargs, ''))
+        super().__init__(*args, **normalize_field(kwargs, ''))
 
 
 class FloatField(models.FloatField):
     """FloatField normalized with normalize_field()"""
 
     def __init__(self, *args, **kwargs):
-        super(FloatField, self).__init__(*args, **normalize_field(kwargs, 0))
+        super().__init__(*args, **normalize_field(kwargs, 0))
 
 
 class DateField(models.DateField):
@@ -279,13 +299,13 @@ class DateField(models.DateField):
     be null by default unless null=False is passed"""
 
     def __init__(self, *args, **kwargs):
-        if not kwargs.has_key('null'):
+        if 'null' not in kwargs:
             kwargs['null'] = True
-        super(DateField, self).__init__(*args, **normalize_field(kwargs))
+        super().__init__(*args, **normalize_field(kwargs))
 
 
 class RequiredFieldError(Exception):
     def __init__(self, model, field):
         self.model = model
         self.field = field
-        super(Exception, self).__init__('%s.%s is required' % (model._meta.object_name, field.name))
+        super().__init__('%s.%s is required' % (model._meta.object_name, field.name))

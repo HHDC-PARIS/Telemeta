@@ -23,7 +23,7 @@ from telemeta.models.core import *
 from telemeta.util.unaccent import unaccent
 import re
 from django.db.models import Q
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.query import *
 from django.forms import ModelForm
 
@@ -100,7 +100,7 @@ class Location(ModelCore):
         verbose_name_plural = _('locations')
         ordering = ['name']
 
-    def __unicode__(self):
+    def __str__(self):
         return self.name
 
     def flatname(self):
@@ -129,14 +129,14 @@ class Location(ModelCore):
     def fullnames(self):
         names = []
         for path in self.paths():
-            names.append(u', '.join([unicode(l) for l in path]))
+            names.append(u', '.join([str(l) for l in path]))
         return names
 
     def listnames(self):
         names = []
         for path in self.paths():
             for l in path:
-                names.append(unicode(l))
+                names.append(str(l))
         return names
 
 
@@ -145,7 +145,7 @@ class LocationType(ModelCore):
     code = CharField(_('identifier'), max_length=64, unique=True, required=True)
     name = CharField(_('name'), max_length=150, required=True)
 
-    def __unicode__(self):
+    def __str__(self):
         return self.name
 
     class Meta(MetaCore):
@@ -159,7 +159,7 @@ class LocationAlias(ModelCore):
     alias            = CharField(_('alias'), max_length=150, required=True)
     is_authoritative = BooleanField(_('authoritative'))
 
-    def __unicode__(self):
+    def __str__(self):
         return self.alias
 
     class Meta(MetaCore):
@@ -181,11 +181,11 @@ class LocationRelation(ModelCore):
         ordering = ['ancestor_location__name']
         verbose_name_plural = _('location relations')
 
-    def __unicode__(self):
+    def __str__(self):
         sep = ' > '
         if not self.is_direct:
             sep = ' >..> '
-        return unicode(self.ancestor_location) + sep + unicode(self.location)
+        return str(self.ancestor_location) + sep + str(self.location)
 
 
 class LocationForm(ModelForm):

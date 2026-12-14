@@ -22,10 +22,10 @@ import django.forms as forms
 from django.forms import ModelForm
 from django.contrib.admin.widgets import FilteredSelectMultiple
 from telemeta.models import *
-from extra_views import CreateWithInlinesView, UpdateWithInlinesView, InlineFormSet
-from extra_views.generic import GenericInlineFormSet
+from extra_views import CreateWithInlinesView, UpdateWithInlinesView, InlineFormSetFactory as InlineFormSet
+from extra_views.generic import GenericInlineFormSetFactory as GenericInlineFormSet
 from django.forms.widgets import HiddenInput
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 
 class MediaFondsForm(ModelForm):

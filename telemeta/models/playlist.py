@@ -23,7 +23,7 @@
 
 
 from __future__ import division
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.core import *
 
 
@@ -38,7 +38,7 @@ class Playlist(ModelCore):
     class Meta(MetaCore):
         db_table = 'playlists'
 
-    def __unicode__(self):
+    def __str__(self):
         return self.title
 
 

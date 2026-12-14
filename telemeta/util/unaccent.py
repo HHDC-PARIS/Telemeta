@@ -34,7 +34,7 @@ class UnaccentedMap(dict):
         ch = self.get(key)
         if ch is not None:
             return ch
-        de = unicodedata.decomposition(unichr(key))
+        de = unicodedata.decomposition(chr(key))
         if de:
             try:
                 ch = int(de.split(None, 1)[0], 16)

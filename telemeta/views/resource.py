@@ -24,7 +24,7 @@
 from telemeta.views.core import *
 from telemeta.views.core import serve_media
 from telemeta.views.epub import BaseEpubMixin
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 
 class ResourceView(object):
@@ -350,7 +350,7 @@ class ResourceEpubPasswordView(ResourceSingleMixin, FormView):
 
     def form_valid(self, form):
         self.password = form.cleaned_data['password']
-        if self.password != unicode('mélodie'.decode('utf-8')):
+        if self.password != str('mélodie'.decode('utf-8')):
             messages.info(self.request, _("Bad password, please try again."))
             return redirect('telemeta-resource-password-epub', self.kwargs['type'], self.kwargs['public_id'])
         else:

@@ -65,7 +65,7 @@ class Command(BaseCommand):
                 break
 
         for l in locations:
-            if found_by_alias.has_key(l):
+            if l in found_by_alias:
                 l.latitude, l.longitude = found_by_alias[l]
                 l.save()
                 geocoded += 1

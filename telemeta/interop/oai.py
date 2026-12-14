@@ -89,7 +89,7 @@ def doc_to_string(doc):
         return doc.toString(encoding='utf-8', prettyprint=True).decode('utf-8')
     try:
         doc2 = libxml2.parseDoc(doc.toxml(encoding="utf-8"))
-        xml = unicode(doc2.serialize(encoding="utf-8", format=1), "utf-8")
+        xml = str(doc2.serialize(encoding="utf-8", format=1), "utf-8")
         doc2.free()
         return xml
     except NameError:
@@ -124,7 +124,7 @@ class ArgumentValidator(object):
         valid = ['GetRecord', 'Identify', 'ListIdentifiers', 'ListMetadataFormats', 'ListRecords', 'ListSets']
 
         result = False
-        if self.request.has_key('verb'):
+        if 'verb' in self.request:
             try:
                 valid.index(self.request['verb'])
                 result = True
@@ -158,7 +158,7 @@ class ArgumentValidator(object):
         """Same as validate(), but doesn't not check for unknown arguments"""
 
         for k in self.required_args:
-            if not self.request.has_key(k):
+            if not k in self.request:
                 self.response.error('badArgument', 'Missing required argument: %s' % k)
                 return False
 
@@ -285,7 +285,7 @@ class Response(object):
            attr:value dict or an ordered list of (attr, value) tuples. If element is a
            string, then create an element with than name. Return (possibly created)
            element."""
-        if isinstance(element, basestring):
+        if isinstance(element, str):
             element = self.doc.createElement(element)
         for item in attributes:
             if isinstance(item, tuple):

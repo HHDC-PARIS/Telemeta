@@ -39,7 +39,7 @@ class Command(BaseCommand):
                 j = 1
                 for language_code in self.language_codes:
                     translation.activate(language_code)
-                    self.sheet.write(i, j, unicode(field.verbose_name.lower()))
+                    self.sheet.write(i, j, str(field.verbose_name.lower()))
                     j += 1
                 i += 1
 

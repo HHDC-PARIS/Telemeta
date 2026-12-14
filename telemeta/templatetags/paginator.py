@@ -22,7 +22,7 @@ def paginator(context, adjacent_pages=2):
             if n > 0 and n <= context['pages']]
     page_obj = context['page_obj']
     paginator = context['paginator']
-    if context.has_key('criteria'):
+    if 'criteria' in context:
         criteria = context['criteria']
     else:
         criteria = ''

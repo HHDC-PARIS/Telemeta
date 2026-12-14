@@ -1,85 +1,50 @@
-# -*- coding: utf-8 -*-
-#
-# Copyright (c) 2015-2016 Parisson SARL
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-telemeta}
+      POSTGRES_USER: ${DB_USER:-telemeta}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-telemeta}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-telemeta}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-# This file is part of Telemeta.
+  broker:
+    image: redis:7-alpine
 
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 2 of the License, or
-# (at your option) any later version.
+  app:
+    build: .
+    environment:
+      DEBUG: ${DEBUG:-False}
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME:-telemeta}
+      DB_USER: ${DB_USER:-telemeta}
+      DB_PASSWORD: ${DB_PASSWORD:-telemeta}
+      DB_HOST: db
+      DB_PORT: 5432
+      BROKER_URL: redis://broker:6379/0
+    volumes:
+      - media_data:/srv/telemeta/data/media
+      - static_data:/srv/telemeta/data/static
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+    command: >
+      sh -c "python app/manage.py migrate --noinput &&
+             python app/manage.py collectstatic --noinput &&
+             gunicorn --chdir /srv/telemeta/app --bind 0.0.0.0:8000 --workers 3 wsgi:application"
 
-# TimeSide is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with TimeSide.  If not, see <http://www.gnu.org/licenses/>.
-
-# Authors:
-# Guillaume Pellerin <yomguy@parisson.com>
-# Thomas Fillon <thomas@parisson.com>
-
-
-data:
-  image: debian:jessie
-  volumes:
-     - ./data/media/:/srv/media
-     - ./data/backup/:/srv/backup
-     - ./data/static:/srv/static
-     - ./data/bower:/srv/bower
-     - ./data/log/nginx:/var/log/nginx
-     - ./data/log/uwsgi:/var/log/uwsgi
-     - ./bin/:/srv/bin
-  command: "true"
-
-db:
-  image: mysql:5
-  volumes:
-     - ./data/mysql/:/var/lib/mysql
-  volumes_from:
-    - data
-  env_file:
-    - env/prod.env
-  command: mysqld  --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-
-broker:
-  image: redis:5
-
-search:
-  image: elasticsearch:1.7
-
-app:
-  image: parisson/telemeta:1.7
-  #build: .
-  volumes:
-    - ./app:/srv/app
-    - ./telemeta:/srv/lib/telemeta/telemeta
-    - ./lib/TimeSide:/srv/lib/timeside
-    - ./lib/plugins:/srv/lib/plugins
-  volumes_from:
-    - data
-  env_file:
-    - env/debug.env
-  command: /bin/bash bin/app.sh --runserver
-  links:
-    - broker
-    - db
-    - search
-  ports:
-    - "8000:8000"
-
-worker:
-  image: parisson/telemeta:1.7
-  #build: .
-  volumes_from:
-    - app
-    - data
-  env_file:
-    - env/prod.env
-  command: /bin/bash bin/worker.sh
-  links:
-    - broker
-    - db
-
+volumes:
+  pgdata:
+  media_data:
+  static_data:

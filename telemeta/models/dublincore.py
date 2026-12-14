@@ -43,8 +43,8 @@ class Resource(object):
         """
         result = {}
         for element in self.elements:
-            if not result.has_key(element.name):
-                result[element.name] = unicode(element.value)
+            if not element.name in result:
+                result[element.name] = str(element.value)
         return result
 
     def to_list(self):
@@ -56,7 +56,7 @@ class Resource(object):
                 value = element.value.decode('utf8')
             else:
                 value = element.value
-            result.append((element.name, unicode(value)))
+            result.append((element.name, str(value)))
         return result
 
     def add(self, *elements):
@@ -72,13 +72,13 @@ class Resource(object):
 
                 self.add(*e)
 
-    def __unicode__(self):
+    def __str__(self):
         dump = u''
         for e in self.elements:
-            key = unicode(e.name)
+            key = str(e.name)
             if e.refinement:
-                key += u'.' + unicode(e.refinement)
-            dump += u'%s:\t%s\n' % (key, unicode(e.value))
+                key += u'.' + str(e.refinement)
+            dump += u'%s:\t%s\n' % (key, str(e.value))
         return dump
 
 
@@ -116,9 +116,9 @@ class Date(Element):
             value = end
         else:
             value = ''
-        if isinstance(value, long):
+        if isinstance(value, int):
             # start is a year
-            value = unicode(value) + '-01-01T00:00:00Z'
+            value = str(value) + '-01-01T00:00:00Z'
         elif value:
             value = value.strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -134,12 +134,12 @@ def media_access_rights(media):
 def media_identifier(media):
     sites = Site.objects.all()
     domain = sites[0].domain
-    return 'http://' + domain + '/' + media.element_type + 's/' + unicode(media.id)
+    return 'http://' + domain + '/' + media.element_type + 's/' + str(media.id)
 
 def media_generic_identifier(media):
     sites = Site.objects.all()
     domain = sites[0].domain
-    return 'http://' + domain + '/' + media.element_type + '/' + unicode(media.id)
+    return 'http://' + domain + '/' + media.element_type + '/' + str(media.id)
 
 def express_collection(collection):
     "Express a collection as a Dublin Core resource"

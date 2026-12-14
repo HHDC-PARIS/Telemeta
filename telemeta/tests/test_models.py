@@ -161,111 +161,111 @@ class CollectionItemTestCase(TestCase):
 
     def testQuickSearchOnCollections(self):
         "Test quick_search property of MediaCollection class"
-        self.assertEquals(len(self.collections), 3)
+        self.assertEqual(len(self.collections), 3)
         result = self.collections.quick_search("persepolis")
-        self.assertEquals(len(result), 1)
-        self.assertEquals(result[0], self.collection_persepolis)
-        self.assertEquals(self.collections.quick_search("nietzsche")[0], self.collection_volonte)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0], self.collection_persepolis)
+        self.assertEqual(self.collections.quick_search("nietzsche")[0], self.collection_volonte)
         result = self.collections.quick_search("nicolas")
-        self.assertEquals(result[0], self.collection_nicolas)
+        self.assertEqual(result[0], self.collection_nicolas)
 
     def testQuickSearchOnItems(self):
         "Test quick_search property of MediaItem class"
         result = self.items.quick_search("item").order_by('title')
-        self.assertEquals(result[0], self.item_1)
-        self.assertEquals(result[1], self.item_2)
-        self.assertEquals(result[2], self.item_3)
-        self.assertEquals(result[3], self.item_4)
-        self.assertEquals(result[4], self.item_5)
-        self.assertEquals(result[5], self.item_6)
+        self.assertEqual(result[0], self.item_1)
+        self.assertEqual(result[1], self.item_2)
+        self.assertEqual(result[2], self.item_3)
+        self.assertEqual(result[3], self.item_4)
+        self.assertEqual(result[4], self.item_5)
+        self.assertEqual(result[5], self.item_6)
 
     def testWordSearch(self):
         "Test quick_search property of MediaCollection class, specificly quick_search on collection title"
         result = self.collections.quick_search("volonté puissance")
-        self.assertEquals(result[0], self.collection_volonte)
+        self.assertEqual(result[0], self.collection_volonte)
         result = self.collections.quick_search("puissance volonté")
-        self.assertEquals(result[0], self.collection_volonte)
+        self.assertEqual(result[0], self.collection_volonte)
         #result = self.collections.quick_search("volonte puissance")
-        #self.assertEquals(result[0], self.collection_volonte)
+        #self.assertEqual(result[0], self.collection_volonte)
         #result = self.collections.quick_search("puissance volonte")
-        #self.assertEquals(result[0], self.collection_volonte)
+        #self.assertEqual(result[0], self.collection_volonte)
 
     def testLocationSearch(self):
         "Test by_country and by_continent properties of MediaCollection class"
-        self.assertEquals(self.collections.by_location(self.france)[0], self.collection_persepolis)
-        self.assertEquals(self.collections.by_location(self.europe)[0], self.collection_persepolis)
-        self.assertEquals(self.collections.by_location(self.belgique).order_by("title")[0], self.collection_nicolas)
-        self.assertEquals(self.collections.by_location(self.belgique).order_by("title")[1], self.collection_volonte)
+        self.assertEqual(self.collections.by_location(self.france)[0], self.collection_persepolis)
+        self.assertEqual(self.collections.by_location(self.europe)[0], self.collection_persepolis)
+        self.assertEqual(self.collections.by_location(self.belgique).order_by("title")[0], self.collection_nicolas)
+        self.assertEqual(self.collections.by_location(self.belgique).order_by("title")[1], self.collection_volonte)
 
     def testRecordingYear(self):
         "Test by_recording_year property of MediaCollection class"
-        self.assertEquals(self.collections.by_recording_year(1970, 1980)[0], self.collection_persepolis)
+        self.assertEqual(self.collections.by_recording_year(1970, 1980)[0], self.collection_persepolis)
         result = self.collections.by_recording_year(1975).order_by("title")
-        self.assertEquals(result[0], self.collection_persepolis)
-        self.assertEquals(result[1], self.collection_volonte)
+        self.assertEqual(result[0], self.collection_persepolis)
+        self.assertEqual(result[1], self.collection_volonte)
 
     def testPublishYearOnCollection(self):
         "Test by_publish_year property of MediaCollection class"
         result=self.collections.by_publish_year(1999).order_by('title')
-        self.assertEquals(result[0], self.collection_nicolas)
-        self.assertEquals(result[1], self.collection_volonte)
+        self.assertEqual(result[0], self.collection_nicolas)
+        self.assertEqual(result[1], self.collection_volonte)
 
     def testEthnicGroup(self):
         "Test by_ethnic_group property of MediaCollection class"
         result=self.collections.by_ethnic_group(self.a).order_by("title")
-        self.assertEquals(result[0], self.collection_persepolis)
-        self.assertEquals(result[1], self.collection_volonte)
+        self.assertEqual(result[0], self.collection_persepolis)
+        self.assertEqual(result[1], self.collection_volonte)
 
     def testRecordingDate(self):
         "Test by_recording_date property of MediaItem class"
         result = self.items.by_recording_date("1968-01-01", "1972-12-12").order_by("title")
-        self.assertEquals(result[0], self.item_1)
-        self.assertEquals(result[1], self.item_3)
-        self.assertEquals(result[2], self.item_4)
-        self.assertEquals(result[3], self.item_6)
+        self.assertEqual(result[0], self.item_1)
+        self.assertEqual(result[1], self.item_3)
+        self.assertEqual(result[2], self.item_4)
+        self.assertEqual(result[3], self.item_6)
         result = self.items.by_recording_date("1968-02-06").order_by("title")
-        self.assertEquals(result[0], self.item_3)
-        self.assertEquals(result[1], self.item_6)
+        self.assertEqual(result[0], self.item_3)
+        self.assertEqual(result[1], self.item_6)
 
     def testTitle(self):
         "Test by_title property of MediaItem class"
         result = self.items.by_title("item").order_by("title")
-        self.assertEquals(result[0], self.item_1)
-        self.assertEquals(result[1], self.item_2)
-        self.assertEquals(result[2], self.item_3)
-        self.assertEquals(result[3], self.item_4)
-        self.assertEquals(result[4], self.item_5)
-        self.assertEquals(result[5], self.item_6)
+        self.assertEqual(result[0], self.item_1)
+        self.assertEqual(result[1], self.item_2)
+        self.assertEqual(result[2], self.item_3)
+        self.assertEqual(result[3], self.item_4)
+        self.assertEqual(result[4], self.item_5)
+        self.assertEqual(result[5], self.item_6)
         self.item_2.title = ''
         self.item_2.save()
         self.item_5.title = ''
         self.item_5.save()
         result = self.items.by_title("volonté").order_by("title")
-        self.assertEquals(result[0], self.item_2)
-        self.assertEquals(result[1], self.item_5)
+        self.assertEqual(result[0], self.item_2)
+        self.assertEqual(result[1], self.item_5)
         result = self.items.by_title("puissance volonté").order_by("title")
-        self.assertEquals(result[0], self.item_2)
-        self.assertEquals(result[1], self.item_5)
+        self.assertEqual(result[0], self.item_2)
+        self.assertEqual(result[1], self.item_5)
 
     def testPublishYearOnItem(self):
         "Test by_publish_year property of MediaItem class"
         result = self.items.by_publish_year(1999).order_by("title")
-        self.assertEquals(result[0], self.item_2)
-        self.assertEquals(result[1], self.item_3)
-        self.assertEquals(result[2], self.item_5)
+        self.assertEqual(result[0], self.item_2)
+        self.assertEqual(result[1], self.item_3)
+        self.assertEqual(result[2], self.item_5)
 
     def testWordSearchCore(self):
         "Test word_search property of CoreQuerySet class"
-        self.assertEquals(self.collections.word_search("title", "volonté")[0], self.collection_volonte)
-        self.assertEquals(self.collections.word_search("code", "CNRSMH_E_1970_001_002")[0], self.collection_persepolis)
-        self.assertEquals(self.items.word_search("code", "CNRSMH_E_1970_001_002_44")[0], self.item_1)
+        self.assertEqual(self.collections.word_search("title", "volonté")[0], self.collection_volonte)
+        self.assertEqual(self.collections.word_search("code", "CNRSMH_E_1970_001_002")[0], self.collection_persepolis)
+        self.assertEqual(self.items.word_search("code", "CNRSMH_E_1970_001_002_44")[0], self.item_1)
         result = self.items.word_search("comment", "comment").order_by("title")
-        self.assertEquals(result[0], self.item_1)
-        self.assertEquals(result[1], self.item_2)
-        self.assertEquals(result[2], self.item_3)
-        self.assertEquals(result[3], self.item_4)
-        self.assertEquals(result[4], self.item_5)
-        self.assertEquals(result[5], self.item_6)
+        self.assertEqual(result[0], self.item_1)
+        self.assertEqual(result[1], self.item_2)
+        self.assertEqual(result[2], self.item_3)
+        self.assertEqual(result[3], self.item_4)
+        self.assertEqual(result[4], self.item_5)
+        self.assertEqual(result[5], self.item_6)
 
     @pytest.mark.skip(reason="This test has to be reviewed")
     def testByChangeTimeOnCollection(self):
@@ -273,18 +273,18 @@ class CollectionItemTestCase(TestCase):
         now = datetime.now()
         print(MediaCollection.objects.all())
         result = self.collections.by_change_time(now - timedelta(hours=1), now).order_by("title")
-        self.assertEquals(result[0], self.collection_persepolis)
+        self.assertEqual(result[0], self.collection_persepolis)
 
     @pytest.mark.skip(reason="This test has to be reviewed")
     def testByChangeTimeOnItem(self):
         "Test by_change_time property of MediaItem class"
         now = datetime.now()
         result = self.items.by_change_time(now - timedelta(hours=1), now).order_by("title")
-        self.assertEquals(result[0], self.item_1)
+        self.assertEqual(result[0], self.item_1)
 
     def testWithoutCollection(self):
         "Test without_collection property of MediaItem class"
-        self.assertEquals(self.items.without_collection().count(), 0)
+        self.assertEqual(self.items.without_collection().count(), 0)
 
     def testCodeRequired(self):
         "Test that a proper failure occur when a collection code isn't provided"
@@ -293,25 +293,25 @@ class CollectionItemTestCase(TestCase):
             c.save()
             #c.set_revision(self.user_olivier)
         except RequiredFieldError as e:
-            self.assertEquals(e.field.name, 'code')
+            self.assertEqual(e.field.name, 'code')
         else:
             self.fail("No exception raised")
 
     def testDomForeignKey(self):
         "Test DOM foreign key embedding"
         doc = self.item_4.to_dom()
-        self.assertEquals(doc.getElementsByTagName('collection')[0].getAttribute('key'), str(self.collection_persepolis.id))
+        self.assertEqual(doc.getElementsByTagName('collection')[0].getAttribute('key'), str(self.collection_persepolis.id))
 
     def testLocationRelation(self):
         "Test location country and continent resolving"
-        self.assertEquals(self.france, self.item_1.location.countries()[0])
-        self.assertEquals(self.europe, self.item_1.location.continents()[0])
-        self.assertEquals(self.france, self.item_2.location.countries()[0])
-        self.assertEquals(self.europe, self.item_2.location.continents()[0])
+        self.assertEqual(self.france, self.item_1.location.countries()[0])
+        self.assertEqual(self.europe, self.item_1.location.continents()[0])
+        self.assertEqual(self.france, self.item_2.location.countries()[0])
+        self.assertEqual(self.europe, self.item_2.location.continents()[0])
 
     def testCollectionCountries(self):
         "Test the MediaCollection.countries() method"
-        self.assertEquals(self.collection_volonte.countries(), [self.belgique, self.france])
+        self.assertEqual(self.collection_volonte.countries(), [self.belgique, self.france])
 
 
 class RelatedDeleteTestCase(TestCase):
@@ -337,32 +337,32 @@ class RelatedDeleteTestCase(TestCase):
 
     def testOnDeleteSetNull(self):
         self.rights1.delete()
-        self.assertEquals(LegalRight.objects.filter(id=1).count(), 0)
+        self.assertEqual(LegalRight.objects.filter(id=1).count(), 0)
         q = MediaCollection.objects.filter(id=1)
-        self.assertEquals(q.count(), 1)
-        self.assertEquals(q[0].legal_rights, None)
+        self.assertEqual(q.count(), 1)
+        self.assertEqual(q[0].legal_rights, None)
 
     def testOnDeleteCascade(self):
         self.publisher1.delete()
-        self.assertEquals(Publisher.objects.filter(id=1).count(), 0)
-        self.assertEquals(Publisher.objects.filter(id=2).count(), 1)
-        self.assertEquals(PublisherCollection.objects.filter(id=1).count(), 0)
+        self.assertEqual(Publisher.objects.filter(id=1).count(), 0)
+        self.assertEqual(Publisher.objects.filter(id=2).count(), 1)
+        self.assertEqual(PublisherCollection.objects.filter(id=1).count(), 0)
 
         q = MediaCollection.objects.filter(id=1)
-        self.assertEquals(q.count(), 1)
-        self.assertEquals(q[0].publisher, None)
-        self.assertEquals(q[0].publisher_collection, None)
+        self.assertEqual(q.count(), 1)
+        self.assertEqual(q[0].publisher, None)
+        self.assertEqual(q[0].publisher_collection, None)
 
         q = MediaCollection.objects.filter(id=2)
-        self.assertEquals(q.count(), 1)
-        self.assertEquals(q[0].publisher, self.publisher2)
-        self.assertEquals(q[0].publisher_collection, None)
+        self.assertEqual(q.count(), 1)
+        self.assertEqual(q[0].publisher, self.publisher2)
+        self.assertEqual(q[0].publisher_collection, None)
 
     def testOnDeleteMultiple(self):
         Publisher.objects.all().delete()
-        self.assertEquals(Publisher.objects.count(), 0)
-        self.assertEquals(PublisherCollection.objects.count(), 0)
-        self.assertEquals(MediaCollection.objects.count(), 2)
+        self.assertEqual(Publisher.objects.count(), 0)
+        self.assertEqual(PublisherCollection.objects.count(), 0)
+        self.assertEqual(MediaCollection.objects.count(), 2)
 
 
 

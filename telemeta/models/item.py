@@ -1,3 +1,4 @@
+from functools import cmp_to_key
 # -*- coding: utf-8 -*-
 # Copyright (C) 2010 Samalyse SARL
 # Copyright (C) 2010-2014 Parisson SARL
@@ -21,9 +22,8 @@
 #          David LIPSZYC <davidlipszyc@gmail.com>
 #          Guillaume Pellerin <yomguy@parisson.com>
 
-from __future__ import division
 from django.db import models
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.core import *
 from telemeta.models.resource import *
 from telemeta.models.query import *
@@ -181,11 +181,11 @@ class MediaItem(MediaResource):
 
     computed_duration.verbose_name = _('computed duration')
 
-    def __unicode__(self):
+    def __str__(self):
         if self.title and not re.match('^ *N *$', self.title):
             title = self.title
         else:
-            title = unicode(self.collection.title)
+            title = str(self.collection.title)
         if self.track:
             title += ' ' + self.track
         return title
@@ -214,7 +214,7 @@ class MediaItem(MediaResource):
             if not alias in instruments:
                 instruments.append(alias)
         #no reference for __name_cmp anywhere
-        instruments.sort(self.__name_cmp)
+        instruments.sort(key=cmp_to_key(self.__name_cmp))
         return instruments
 
         instruments.verbose_name = _("instruments")
@@ -239,7 +239,7 @@ class MediaItem(MediaResource):
         metadata['url'] = self.get_url()
         revision = self.get_revision()
         if revision:
-            time = unicode(revision.time)
+            time = str(revision.time)
         else:
             time = ''
         metadata['last_modification_date'] = time
@@ -291,7 +291,7 @@ class MediaItem(MediaResource):
             else:
                 metadata[analyzer_id] = ''
 
-        metadata['file_size'] = unicode(self.size())
+        metadata['file_size'] = str(self.size())
         metadata['thumbnail'] = get_full_url(reverse('telemeta-item-visualize',
                                             kwargs={'public_id': self.public_id,
                                                     'grapher_id': 'waveform_centroid',
@@ -303,7 +303,7 @@ class MediaItem(MediaResource):
             identifier = identifiers[0]
             metadata['identifier_id'] = identifier.identifier
             metadata['identifier_type'] = identifier.type
-            metadata['identifier_date'] = unicode(identifier.date_last)
+            metadata['identifier_date'] = str(identifier.date_last)
             metadata['identifier_note'] = identifier.notes
         else:
             metadata['identifier_id'] = ''
@@ -423,7 +423,7 @@ class MediaItemMarker(MediaResource):
         db_table = 'media_markers'
         ordering = ['time']
 
-    def __unicode__(self):
+    def __str__(self):
         if self.title:
             return self.title
         else:
@@ -435,7 +435,7 @@ class MediaItemTranscoded(MediaResource):
 
     element_type = 'transcoded item'
 
-    item            = models.ForeignKey('MediaItem', related_name="transcoded", verbose_name=_('item'))
+    item            = models.ForeignKey('MediaItem', on_delete=models.CASCADE, related_name="transcoded", verbose_name=_('item'))
     mimetype        = models.CharField(_('mime_type'), max_length=255, blank=True)
     date_added      = models.DateTimeField(_('date'), auto_now_add=True)
     status          = models.IntegerField(_('status'), choices=ITEM_TRANSODING_STATUS, default=1)
@@ -456,7 +456,7 @@ class MediaItemTranscoded(MediaResource):
         else:
             return self.mimetype
 
-    def __unicode__(self):
+    def __str__(self):
         if self.item.title:
             return self.item.title + ' - ' + self.mime_type
         else:
@@ -502,5 +502,5 @@ class MediaPart(MediaResource):
         db_table = 'media_parts'
         verbose_name = _('item part')
 
-    def __unicode__(self):
+    def __str__(self):
         return self.title

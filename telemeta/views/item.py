@@ -26,23 +26,31 @@ from telemeta.views.core import *
 from telemeta.views.core import serve_media
 from telemeta.views.core import TelemetaBaseMixin
 from telemeta.views.marker import *
-import timeside.core
-import timeside.server as ts
+from telemeta.util.audio import get_audio_metadata
 import sys
 import time
+
+try:
+    import timeside.core
+    import timeside.server as ts
+    HAS_TIMESIDE = True
+except ImportError:
+    timeside = None
+    ts = None
+    HAS_TIMESIDE = False
 
 
 class ItemBaseMixin(TelemetaBaseMixin):
 
-    graphers = timeside.core.processor.processors(timeside.core.api.IGrapher)
-    decoders = timeside.core.processor.processors(timeside.core.api.IDecoder)
-    encoders = timeside.core.processor.processors(timeside.core.api.IEncoder)
-    analyzers = timeside.core.processor.processors(timeside.core.api.IAnalyzer)
-    value_analyzers = timeside.core.processor.processors(timeside.core.api.IValueAnalyzer)
+    graphers = timeside.core.processor.processors(timeside.core.api.IGrapher) if HAS_TIMESIDE else []
+    decoders = timeside.core.processor.processors(timeside.core.api.IDecoder) if HAS_TIMESIDE else []
+    encoders = timeside.core.processor.processors(timeside.core.api.IEncoder) if HAS_TIMESIDE else []
+    analyzers = timeside.core.processor.processors(timeside.core.api.IAnalyzer) if HAS_TIMESIDE else []
+    value_analyzers = timeside.core.processor.processors(timeside.core.api.IValueAnalyzer) if HAS_TIMESIDE else []
 
     export_enabled = getattr(settings, 'TELEMETA_DOWNLOAD_ENABLED', True)
     export_formats = getattr(settings, 'TELEMETA_DOWNLOAD_FORMATS', ('mp3', 'wav'))
-    default_grapher_id = getattr(settings, 'TIMESIDE_DEFAULT_GRAPHER_ID', ('waveform_simple'))
+    default_grapher_id = getattr(settings, 'TIMESIDE_DEFAULT_GRAPHER_ID', 'waveform_simple')
     default_grapher_sizes = getattr(settings, 'TIMESIDE_DEFAULT_GRAPHER_SIZES', ['346x130', ])
     auto_zoom = getattr(settings, 'TIMESIDE_AUTO_ZOOM', False)
 
@@ -155,9 +163,9 @@ class ItemView(ItemBaseMixin):
         access = get_item_access(item, request.user)
 
         if access == 'none':
-            mess = ugettext('Access not allowed')
-            title = ugettext('Item') + ' : ' + public_id + ' : ' + mess
-            description = ugettext('Please login or contact the website administator to get a private access.')
+            mess = gettext('Access not allowed')
+            title = gettext('Item') + ' : ' + public_id + ' : ' + mess
+            description = gettext('Please login or contact the website administator to get a private access.')
             messages.error(request, title)
             return render(request, 'telemeta/messages.html', {'description': description})
 
@@ -307,12 +315,14 @@ class ItemView(ItemBaseMixin):
 
     def list_export_extensions(self):
         "Return the recognized item export file extensions, as a list"
-        list = []
+        ext_list = []
         for encoder in self.encoders:
-            list.append(encoder.file_extension())
-        # FIXME: MP4
-        list.append('mp4')
-        return list
+            ext_list.append(encoder.file_extension())
+        if not ext_list:
+            ext_list = ['wav', 'mp3', 'ogg', 'flac']
+        if 'mp4' not in ext_list:
+            ext_list.append('mp4')
+        return ext_list
 
     def item_transcode(self, item, extension):
         for encoder in self.encoders:
@@ -401,9 +411,9 @@ class ItemView(ItemBaseMixin):
 
         if (not public_access == 'full' or not extension in settings.TELEMETA_STREAMING_FORMATS) and \
                 not (request.user.has_perm('telemeta.can_play_all_items') or request.user.is_superuser):
-            mess = ugettext('Access not allowed')
+            mess = gettext('Access not allowed')
             title = 'Item file : ' + public_id + '.' + extension + ' : ' + mess
-            description = ugettext('Please login or contact the website administator to get a private access.')
+            description = gettext('Please login or contact the website administator to get a private access.')
             messages.error(request, title)
             return render(request, 'telemeta/messages.html', {'description': description})
 
@@ -429,9 +439,9 @@ class ItemView(ItemBaseMixin):
                 data = json.dumps({'available': False})
                 return HttpResponse(data, content_type='application/json')
 
-            mess = ugettext('Transcoding in progress')
-            title = ugettext('Item') + ' : ' + public_id + ' : ' + mess
-            description = ugettext('The media transcoding is in progress. '
+            mess = gettext('Transcoding in progress')
+            title = gettext('Item') + ' : ' + public_id + ' : ' + mess
+            description = gettext('The media transcoding is in progress. '
                                    'Please wait for the trancoding process to complete.')
             messages.info(request, title)
             response = render(request, 'telemeta/messages.html', {'description': description})
@@ -625,7 +635,7 @@ class ItemEditView(ItemViewMixin, UpdateWithInlinesView):
             return RestrictedMediaItemForm
 
     def forms_valid(self, form, inlines):
-        messages.info(self.request, ugettext_lazy("You have successfully updated your item."))
+        messages.info(self.request, gettext_lazy("You have successfully updated your item."))
         item = form.save()
         self.code = item.code
         if form.files:
@@ -681,7 +691,7 @@ class ItemAddView(ItemViewMixin, CreateWithInlinesView):
         return model_to_dict(item)
 
     def forms_valid(self, form, inlines):
-        messages.info(self.request, ugettext_lazy("You have successfully added your item."))
+        messages.info(self.request, gettext_lazy("You have successfully added your item."))
         obj = form.save()
         obj.set_revision(self.request.user)
         return super(ItemAddView, self).forms_valid(form, inlines)
@@ -705,7 +715,7 @@ class ItemCopyView(ItemAddView):
         return model_to_dict(item)
 
     def forms_valid(self, form, inlines):
-        messages.info(self.request, ugettext_lazy("You have successfully updated your item."))
+        messages.info(self.request, gettext_lazy("You have successfully updated your item."))
         item = form.save()
         item.set_revision(self.request.user)
         if not MediaItemPerformance.objects.filter(media_item=item):
@@ -772,7 +782,7 @@ class ItemDetailView(ItemViewMixin, DetailView):
 
             source = item.get_source()[0]
 
-            if source:
+            if source and HAS_TIMESIDE:
 
                 decoder = timeside.core.get_processor('file_decoder')(source)
                 pipe = decoder
@@ -805,17 +815,23 @@ class ItemDetailView(ItemViewMixin, DetailView):
 
                 for grapher in graphers_sub:
                     grapher['graph'].watermark('timeside', opacity=.6, margin=(5, 5))
-                    f = open(grapher['path'], 'w')
+                    with open(grapher['path'], 'w'):
+                        pass
                     grapher['graph'].render(grapher['path'])
-                    f.close()
 
-                if os.path.exists(source):
-                    mime_type = mimetypes.guess_type(source)[0]
-                    analysis = MediaItemAnalysis(item=item, name='MIME type',
-                                                 analyzer_id='mime_type', unit='', value=mime_type)
-                    analysis.save()
-                    analysis = MediaItemAnalysis(item=item, name='Size',
-                                                 analyzer_id='size', unit='', value=item.size())
+            if source and os.path.exists(source):
+                audio_info = get_audio_metadata(source)
+                mime_type = audio_info['mime_type']
+                analysis = MediaItemAnalysis(item=item, name='MIME type',
+                                             analyzer_id='mime_type', unit='', value=mime_type)
+                analysis.save()
+                analysis = MediaItemAnalysis(item=item, name='Size',
+                                             analyzer_id='size', unit='', value=item.size())
+                analysis.save()
+                if audio_info['duration'] is not None:
+                    analysis = MediaItemAnalysis(item=item, name='Duration',
+                                                 analyzer_id='duration', unit='s',
+                                                 value=round(audio_info['duration'], 2))
                     analysis.save()
 
                 analysis = MediaItemAnalysis(item=item, name='Channels',
@@ -824,15 +840,15 @@ class ItemDetailView(ItemViewMixin, DetailView):
                 analysis.save()
                 analysis = MediaItemAnalysis(item=item, name='Samplerate',
                                              analyzer_id='samplerate', unit='Hz',
-                                             value=unicode(decoder.input_samplerate))
+                                             value=str(decoder.input_samplerate))
                 analysis.save()
                 analysis = MediaItemAnalysis(item=item, name='Resolution',
                                              analyzer_id='resolution', unit='bits',
-                                             value=unicode(decoder.input_width))
+                                             value=str(decoder.input_width))
                 analysis.save()
                 analysis = MediaItemAnalysis(item=item, name='Duration',
                                              analyzer_id='duration', unit='s',
-                                             value=unicode(datetime.timedelta(0, decoder.input_duration)))
+                                             value=str(datetime.timedelta(0, decoder.input_duration)))
                 analysis.save()
 
                 for analyzer in analyzers_sub:
@@ -842,7 +858,7 @@ class ItemDetailView(ItemViewMixin, DetailView):
                         if value.shape[0] == 1:
                             value = value[0]
                         analysis = MediaItemAnalysis(item=item, name=result.name,
-                                                     analyzer_id=result.id, unit=result.unit, value=unicode(value))
+                                                     analyzer_id=result.id, unit=result.unit, value=str(value))
                         analysis.save()
 
                 for encoder in encoders_sub:

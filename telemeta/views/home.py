@@ -23,7 +23,6 @@
 from django.views.generic.base import TemplateView
 
 from telemeta.views.core import *
-from saved_searches.models import SavedSearch
 from telemeta.views.enum import *
 
 class HomeIndexView(TemplateView):
@@ -48,7 +47,7 @@ class HomeIndexView(TemplateView):
             sound_pub_items = [sound_items[0], sound_items[1]]
 
         elif count > 2:
-            indexes = random.sample(range(count - 1), N)
+            indexes = random.sample(range(count), N)
             sound_pub_item = sound_items[indexes[0]]
             sound_pub_items = [sound_items[indexes[i]] for i in range(1, N)]
 
@@ -86,7 +85,7 @@ class HomeView(object):
             sound_pub_items = [sound_items[0], sound_items[1]]
 
         elif count > 2:
-            indexes = random.sample(range(count - 1), N)
+            indexes = random.sample(range(count), N)
             sound_pub_item = sound_items[indexes[0]]
             sound_pub_items = [sound_items[indexes[i]] for i in range(1, N)]
 
@@ -99,7 +98,7 @@ class HomeView(object):
     def lists(self, request, range_playlist):
         """Render the home page"""
 
-        if request.user.is_authenticated():
+        if request.user.is_authenticated:
             template = 'telemeta/lists.html'
             playlists = get_playlists(request)
             revisions = get_revisions(100)
@@ -110,9 +109,9 @@ class HomeView(object):
                                               'revisions': revisions, 'user_revisions': user_revisions, 'last_playlist': range_playlist})
         else:
             template = 'telemeta/messages.html'
-            mess = ugettext('Access not allowed')
-            title = ugettext('Lists') + ' : ' + mess
-            description = ugettext('Please login or contact the website administator to get a private access.')
+            mess = gettext('Access not allowed')
+            title = gettext('Lists') + ' : ' + mess
+            description = gettext('Please login or contact the website administator to get a private access.')
             messages.error(request, title)
             return render(request, template, {'description': description})
 
@@ -143,17 +142,17 @@ class HomeView(object):
         return redirect('telemeta-home')
 
     def complete_location(self, request, with_items=True):
-        input = request.REQUEST
+        params = request.GET if request.GET else request.POST
 
-        token = input['q']
-        limit = int(input['limit'])
+        token = params.get('q', '')
+        limit = int(params.get('limit', 20))
         if with_items:
             locations = MediaItem.objects.all().locations()
         else:
             locations = Location.objects.all()
 
         locations = locations.filter(name__istartswith=token).order_by('name')[:limit]
-        data = [unicode(l) + " (%d items)" % l.items().count() for l in locations]
+        data = [str(l) + " (%d items)" % l.items().count() for l in locations]
 
         return HttpResponse("\n".join(data))
 

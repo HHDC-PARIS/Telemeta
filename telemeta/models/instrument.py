@@ -22,7 +22,7 @@
 #          Guillaume Pellerin <yomguy@parisson.com>
 
 from telemeta.models.core import *
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 
 class Instrument(ModelCore):
@@ -34,7 +34,7 @@ class Instrument(ModelCore):
         db_table = 'instruments'
         ordering = ['name']
 
-    def __unicode__(self):
+    def __str__(self):
         return self.name
 
 class InstrumentAlias(ModelCore):
@@ -47,7 +47,7 @@ class InstrumentAlias(ModelCore):
         verbose_name_plural = _('instrument aliases')
         ordering = ['name']
 
-    def __unicode__(self):
+    def __str__(self):
         return self.name
 
 class InstrumentRelation(ModelCore):
@@ -61,7 +61,7 @@ class InstrumentRelation(ModelCore):
         db_table = 'instrument_relations'
         unique_together = (('instrument', 'parent_instrument'),)
 
-    def __unicode__(self):
+    def __str__(self):
         sep = ' > '
         return self.parent_instrument.name + sep + self.instrument.name
 
@@ -72,7 +72,7 @@ class InstrumentAliasRelation(ModelCore):
     instrument = ForeignKey('Instrument', related_name="relation",
                             verbose_name=_('instrument'))
 
-    def __unicode__(self):
+    def __str__(self):
         sep = ' : '
         return self.alias.name + sep + self.instrument.name
 

@@ -1,3 +1,4 @@
+from functools import cmp_to_key
 # -*- coding: utf-8 -*-
 # Copyright (C) 2007-2010 Samalyse SARL
 # Copyright (C) 2010-2011 Parisson SARL
@@ -119,21 +120,21 @@ class MediaItemQuerySet(CoreQuerySet):
 
             for country in countries:
                 for continent in country.continents():
-                    if not grouped.has_key(continent):
+                    if not continent in grouped:
                         grouped[continent] = []
 
                     grouped[continent].append(country)
 
             keys = grouped.keys()
-            keys.sort(self.__name_cmp)
+            keys.sort(key=cmp_to_key(self.__name_cmp))
             ordered = []
             for c in keys:
-                grouped[c].sort(self.__name_cmp)
+                grouped[c].sort(key=cmp_to_key(self.__name_cmp))
                 ordered.append({'continent': c, 'countries': grouped[c]})
 
             countries = ordered
         else:
-            countries.sort(self.__name_cmp)
+            countries.sort(key=cmp_to_key(self.__name_cmp))
 
         return countries
 
@@ -419,7 +420,7 @@ class LocationQuerySet(CoreQuerySet):
         for l in locations:
             flatname = unaccent(l.name).lower()
             flatname = re.sub('[^a-z]', '_', flatname)
-            while map.has_key(flatname):
+            while flatname in map:
                 flatname = '_' + flatname
             map[flatname] = l.id
 

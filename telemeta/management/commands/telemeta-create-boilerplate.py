@@ -45,7 +45,7 @@ class Command(BaseCommand):
         samples_dir = settings.MEDIA_ROOT + media_dir
         samples = generateSamples(samples_dir=samples_dir)
 
-        for sample in samples.iteritems():
+        for sample in samples.items():
             filename, path = sample
             title = os.path.splitext(filename)[0]
             path = media_dir + os.sep + filename

@@ -1,3 +1,4 @@
+from functools import cmp_to_key
 # -*- coding: utf-8 -*-
 # Copyright (C) 2010 Samalyse SARL
 # Copyright (C) 2010-2014 Parisson SARL
@@ -22,8 +23,7 @@
 #          Guillaume Pellerin <yomguy@parisson.com>
 
 
-from __future__ import division
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.core import *
 from telemeta.models.query import *
 from telemeta.models.identifier import *
@@ -123,7 +123,7 @@ class MediaCollection(MediaResource):
         ordering = ['code']
         verbose_name = _('collection')
 
-    def __unicode__(self):
+    def __str__(self):
         return self.code
 
     def save(self, force_insert=False, force_update=False, *args, **kwargs):
@@ -152,7 +152,7 @@ class MediaCollection(MediaResource):
             for country in item.location.countries():
                 if not country in countries:
                     countries.append(country)
-        countries.sort(self.__name_cmp)
+        countries.sort(key=cmp_to_key(self.__name_cmp))
         return countries
     countries.verbose_name = _("states / nations")
 
@@ -162,7 +162,7 @@ class MediaCollection(MediaResource):
         for item in self.items.filter(location__isnull=False):
             if not item.location in countries:
                 countries.append(item.location)
-        countries.sort(self.__name_cmp)
+        countries.sort(key=cmp_to_key(self.__name_cmp))
         return countries
     main_countries.verbose_name = _("states / nations")
 
@@ -175,7 +175,7 @@ class MediaCollection(MediaResource):
                 groups.append(item.ethnic_group)
 
         cmp = lambda a, b: unaccent_icmp(a.value, b.value)
-        groups.sort(cmp)
+        groups.sort(key=cmp_to_key(cmp))
 
         return groups
     ethnic_groups.verbose_name = _('populations / social groups')
@@ -219,11 +219,11 @@ class MediaCollection(MediaResource):
         metadata['ethnic_groups'] = ';'.join([group.value for group in self.ethnic_groups()])
         revision = self.get_revision()
         if revision:
-            metadata['last_modification_date'] = unicode(revision.time)
-        metadata['computed_duration'] = unicode(self.computed_duration())
-        metadata['computed_size'] = unicode(self.computed_size())
-        metadata['number_of_items'] = unicode(self.items.all().count())
-        metadata['approx_duration'] = unicode(self.approx_duration)
+            metadata['last_modification_date'] = str(revision.time)
+        metadata['computed_duration'] = str(self.computed_duration())
+        metadata['computed_size'] = str(self.computed_size())
+        metadata['number_of_items'] = str(self.items.all().count())
+        metadata['approx_duration'] = str(self.approx_duration)
 
         i = 0
         for media in self.related.all():
@@ -242,7 +242,7 @@ class MediaCollection(MediaResource):
             identifier = identifiers[0]
             metadata['identifier_id'] = identifier.identifier
             metadata['identifier_type'] = identifier.type
-            metadata['identifier_date'] = unicode(identifier.date_last)
+            metadata['identifier_date'] = str(identifier.date_last)
             metadata['identifier_note'] = identifier.notes
 
         # All IDs
@@ -250,7 +250,7 @@ class MediaCollection(MediaResource):
         # for indentifier in self.identifiers.all():
         #     metadata['identifier' + '_' + str(i)] = identifier.identifier
         #     metadata['identifier_type' + '_' + str(i)] = identifier.type
-        #     metadata['identifier_date_last' + '_' + str(i)] = unicode(identifier.date_last)
+        #     metadata['identifier_date_last' + '_' + str(i)] = str(identifier.date_last)
         #     metadata['identifier_notes' + '_' + str(i)] = identifier.notes
         #     i += 1
 

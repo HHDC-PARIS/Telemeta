@@ -23,7 +23,7 @@
 
 
 from django.db import models
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from telemeta.models.core import *
 from telemeta.models.system import *
 
@@ -73,7 +73,7 @@ class MediaBaseResource(MediaResource):
     code                  = models.CharField(_('code'), unique=True, max_length=250, validators=[is_valid_resource_code])
     public_access         = models.CharField(_('public access'), choices=PUBLIC_ACCESS_CHOICES, max_length=16, default="metadata")
 
-    def __unicode__(self):
+    def __str__(self):
         return self.code
 
     @property
@@ -125,13 +125,13 @@ class MediaRelated(MediaResource):
         else:
             return False
 
-    def __unicode__(self):
+    def __str__(self):
         if self.title and not re.match('^ *N *$', self.title):
             return self.title
         elif self.file:
-            return unicode(self.file.path.split(os.sep)[-1])
+            return str(self.file.path.split(os.sep)[-1])
         elif self.url:
-            return unicode(self.url.split('/')[-1])
+            return str(self.url.split('/')[-1])
         else:
             return '_'
 

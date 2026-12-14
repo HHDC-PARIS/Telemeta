@@ -20,7 +20,7 @@
 #          David LIPSZYC <davidlipszyc@gmail.com>
 
 from telemeta.models.core import *
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 
 class Enumeration(ModelCore):
@@ -29,7 +29,7 @@ class Enumeration(ModelCore):
     value = CharField(_('value'), required=True, unique=True)
     notes = TextField(_('notes'))
 
-    def __unicode__(self):
+    def __str__(self):
         return self.value
 
     class Meta(MetaCore):
@@ -50,7 +50,7 @@ class EnumerationProperty(ModelCore):
         verbose_name = _("enumeration property")
         verbose_name_plural = _("enumeration properties")
 
-    def __unicode__(self):
+    def __str__(self):
         return self.enumeration_name
 
 
@@ -151,7 +151,7 @@ class PublisherCollection(ModelCore):
     publisher = ForeignKey('Publisher', related_name="publisher_collections", verbose_name=_('publisher'))
     value     = CharField(_('value'), required=True)
 
-    def __unicode__(self):
+    def __str__(self):
         return self.value
 
     class Meta(MetaCore):

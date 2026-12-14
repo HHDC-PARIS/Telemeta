@@ -25,7 +25,7 @@ from telemeta.models import *
 from haystack.forms import *
 from haystack.query import SearchQuerySet, SQ
 from datetime import date
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 import operator
 from django.conf import settings
 

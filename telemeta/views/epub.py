@@ -22,9 +22,12 @@
 from telemeta.views.core import TelemetaBaseMixin
 from telemeta.models import Site
 from collections import OrderedDict
-from ebooklib import epub
+try:
+    from ebooklib import epub
+except ImportError:
+    epub = None
 from django.template.loader import render_to_string
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 import os
 

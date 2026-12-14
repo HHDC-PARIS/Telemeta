@@ -6,7 +6,7 @@ class EnumView(object):
     enu = []
 
     def __init__(self):
-        self.enu = self.__get_enumerations_list()
+        self.enu = []
 
     def __get_admin_context_vars(self):
         return {"enumerations": self.__get_enumerations_list()}
@@ -14,11 +14,11 @@ class EnumView(object):
     def enumerations(self, request):
         return render(request, 'telemeta/enumerations.html', self.__get_admin_context_vars())
 
-    def enumeration (self, request, enumeration_id):
-        atr = "";
+    def enumeration(self, request, enumeration_id):
+        atr = ""
 
         enumeration = self.__get_enumeration(enumeration_id)
-        if enumeration == None or enumeration.admin == "True":
+        if enumeration is None or getattr(enumeration, 'admin', None) == "True":
             raise Http404
         vars = self.__get_admin_context_vars()
         vars["enumeration_id"] = enumeration._meta.model_name
@@ -26,10 +26,10 @@ class EnumView(object):
         vars["enumeration_values"] = enumeration.objects.all()
         vars["enumeration_support"] = ""
         vars["enumeration_count"] = []
-        f = MediaCollection._meta.get_all_field_names()
+        f = [field.name for field in MediaCollection._meta.get_fields()]
         for field in f:
             if field in enumeration._meta.db_table.replace(" ", "_"):
-                atr = field;
+                atr = field
         if enumeration._meta.db_table.replace(" ", "_") == "context_keywords":
             vars["enumeration_support"] = "Item"
             vars["enumeration_count"] = self.__getCountKeyWord(vars["enumeration_values"])
@@ -43,22 +43,6 @@ class EnumView(object):
 
         return render(request, 'telemeta/enumeration.html', vars)
 
-
-    def set_enum_file(self, request):
-        from django.db.models import get_models
-        models = get_models(telemeta.models)
-        f = open("enumeration/enumeration.txt","r")
-        s = f.read()
-        tab = s.split('\n')
-        tab2 = []
-        for a in range(0, len(tab) - 1, 2):
-            tab2.append({"nom": tab[a], "admin": tab[a + 1]})
-        for model in models:
-            if issubclass(model, Enumeration):
-                for enu in tab2:
-                    if model._meta.model_name == enu["nom"]:
-                        model.admin = enu["admin"]
-
     def __get_enumerations_list(self):
         from django.apps import apps
         app = apps.get_app_config('telemeta')
@@ -66,25 +50,24 @@ class EnumView(object):
         enumerations = []
         for model in models:
             if issubclass(model, Enumeration):
-                enumeration_property = EnumerationProperty.objects.get(enumeration_name=model._meta.model_name)
-                if not enumeration_property.is_hidden and not enumeration_property.is_admin:
-                    enumerations.append({"name": model._meta.verbose_name,
+                enumeration_property = EnumerationProperty.objects.filter(
+                    enumeration_name=model._meta.model_name
+                ).first()
+                if enumeration_property is None or (
+                    not enumeration_property.is_hidden and not enumeration_property.is_admin
+                ):
+                    enumerations.append({"name": str(model._meta.verbose_name),
                                          "id": model._meta.model_name})
-        cmp = lambda obj1, obj2: unaccent_icmp(obj1['name'], obj2['name'])
-        enumerations.sort(cmp)
+        enumerations.sort(key=lambda obj: obj['name'].lower())
         return enumerations
 
     def __get_enumeration(self, id):
         from django.apps import apps
         app = apps.get_app_config('telemeta')
-        models = app.get_models()
-        enumerations = []
-        for model_name in models:
-            if model._meta.module_name == id:
-                break
-        if model._meta.module_name != id:
-            return None
-        return model
+        for model in app.get_models():
+            if model._meta.model_name == id:
+                return model
+        return None
 
     def __getCountColl(self, values, atr):
         c = []

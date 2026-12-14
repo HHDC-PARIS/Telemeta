@@ -85,7 +85,7 @@ class Command(BaseCommand):
         cleanup_dir(self.source_dir)
         chapters = os.listdir(self.source_dir)
         corpus_name = os.path.split(root_dir)[-1]
-        corpus_id = slugify(unicode(corpus_name))
+        corpus_id = slugify(str(corpus_name))
 
         cc = MediaCorpus.objects.filter(code=corpus_id)
         if cc:
@@ -115,7 +115,7 @@ class Command(BaseCommand):
                     print(metadata)
 
             collection_name = chapter
-            collection_id = corpus_id + '_' + slugify(unicode(collection_name))
+            collection_id = corpus_id + '_' + slugify(str(collection_name))
             collection_title = collection_name.replace('_', ' ') + ' - ' + chapter_title
             print(collection_title)
             cc = MediaCollection.objects.filter(code=collection_id, title=collection_title)
@@ -139,7 +139,7 @@ class Command(BaseCommand):
                 for media_file in files:
                     path = os.path.join(root, media_file)
                     print(path)
-                    new_media_file = slugify(unicode(media_file.decode('utf8')))
+                    new_media_file = slugify(str(media_file.decode('utf8')))
                     if new_media_file[-3] != '.':
                         new_media_file = new_media_file[:-3] + '.' + new_media_file[-3:]
                     print(new_media_file)
@@ -157,7 +157,7 @@ class Command(BaseCommand):
                         root_list = root.split(os.sep)
                         media_path = os.sep.join(root_list[-4:])  + os.sep + media_file
                         item_name = root_list[-1]
-                        item_id = collection_id + '_' + slugify(unicode(item_name))
+                        item_id = collection_id + '_' + slugify(str(item_name))
                         data = metadata[item_name]
                         item, c = MediaItem.objects.get_or_create(collection=collection, code=item_id)
                         item.old_code = item_name

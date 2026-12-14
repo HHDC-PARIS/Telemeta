@@ -22,7 +22,7 @@
 import re
 import mimetypes
 from django.contrib.auth.models import User
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from telemeta.models.core import *
 from telemeta.util.unaccent import unaccent_icmp
@@ -73,7 +73,7 @@ class Format(ModelCore):
         db_table = 'media_formats'
         verbose_name = _('format')
 
-    def __unicode__(self):
+    def __str__(self):
         if self.physical_format:
             return ' - '.join([self.physical_format.value, self.original_code,
                                self.item.public_id])

@@ -28,9 +28,9 @@ class LastestRevisionsFeed(Feed):
     organization = settings.TELEMETA_ORGANIZATION
     subjects = settings.TELEMETA_SUBJECTS
     tags = ['title', 'description', 'comment']
-    title = organization.decode('utf8') + ' - Telemeta - ' + ugettext('Last changes')
+    title = organization + ' - Telemeta - ' + gettext('Last changes')
     link = ""
-    description = ' '.join([subject.decode('utf-8') for subject in subjects])
+    description = ' '.join(subjects)
     n_items = 100
 
     def items(self):
@@ -47,16 +47,16 @@ class LastestRevisionsFeed(Feed):
     def item_description(self, r):
         revision = r['revision']
         element = r['element']
-        description = '<b>modified by ' + revision.user.username + ' on ' + unicode(revision.time) + '</b><br /><br />'
+        description = '<b>modified by ' + revision.user.username + ' on ' + str(revision.time) + '</b><br /><br />'
         dict = element.__dict__
         for tag in dict.keys():
             try:
                 value = dict[tag]
                 if value != '':
-                    description += tag + ' : ' + value + '<br />'
+                    description += tag + ' : ' + str(value) + '<br />'
             except:
                 continue
-        return description.encode('utf-8')
+        return description
 
     def item_link(self, r):
         revision = r['revision']
