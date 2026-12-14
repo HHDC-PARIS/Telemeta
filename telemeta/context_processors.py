@@ -1,5 +1,6 @@
+# -*- coding: utf-8 -*-
+"""Template context processors for Telemeta 2.0."""
 
-from telemeta.views.enum import *
+
 def menu(request):
-        EnumView().set_enum_file(request)
-        return {'menu': EnumView().enu}
+    return {'menu': []}
