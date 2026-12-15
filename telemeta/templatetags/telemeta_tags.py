@@ -463,3 +463,43 @@ def logo_url():
 @register.simple_tag
 def settings_value(name):
     return getattr(settings, name, "")
+
+
+@register.filter
+def cover_image(obj):
+    """Return an archival illustration URL for any Fonds, Corpus, Collection, Item, or Instrument."""
+    static_url = getattr(settings, 'STATIC_URL', '/static/')
+    base = static_url.rstrip('/') + '/telemeta/images/covers/'
+    if obj is None:
+        return base + 'fonds.jpg'
+
+    # Check if the object has an attached image in related media
+    try:
+        for rel in getattr(obj, 'related', []).all():
+            if rel.file and any(str(rel.file.name).lower().endswith(ext) for ext in ('.jpg', '.jpeg', '.png', '.webp')):
+                return rel.file.url
+    except Exception:
+        pass
+
+    cls_name = obj.__class__.__name__.lower()
+    if 'fonds' in cls_name:
+        return base + 'fonds.jpg'
+    if 'corpus' in cls_name:
+        return base + 'corpus.jpg'
+
+    text = ' '.join([
+        str(getattr(obj, 'code', '') or ''),
+        str(getattr(obj, 'title', '') or ''),
+        str(getattr(obj, 'name', '') or ''),
+        str(getattr(obj, 'location', '') or ''),
+    ]).lower()
+
+    if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle')):
+        return base + 'maqam.jpg'
+    if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'oiwake', 'sakura', 'hauta')):
+        return base + 'koto.jpg'
+    if any(k in text for k in ('chant', '1909', 'horachmim', 'europe', 'france', 'fr_', 'breton', 'gavotte', 'poland')):
+        return base + 'chant.jpg'
+    if any(k in text for k in ('mali', 'kora', 'africa', 'bamako', 'segou', 'duga')):
+        return base + 'kora.jpg'
+    return base + 'corpus.jpg'

@@ -43,6 +43,7 @@ dependencies = [
     "gunicorn>=22.0",
     "numpy>=1.26",
     "scipy>=1.13",
+    "soundfile>=0.12",
 ]
 
 [project.optional-dependencies]

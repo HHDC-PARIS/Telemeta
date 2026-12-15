@@ -229,21 +229,164 @@ class Command(BaseCommand):
                     },
                 )
 
+        # Real Open-License Wikimedia Commons Ethnomusicology Recordings
+        middle_east, _ = Location.objects.get_or_create(
+            name='Middle East', defaults={'type': Location.CONTINENT, 'complete_type': type_continent}
+        )
+        iraq, _ = Location.objects.get_or_create(
+            name='Iraq', defaults={'type': Location.COUNTRY, 'complete_type': type_country, 'latitude': 33.3152, 'longitude': 44.3661}
+        )
+        poland, _ = Location.objects.get_or_create(
+            name='Poland', defaults={'type': Location.COUNTRY, 'complete_type': type_country, 'latitude': 52.2297, 'longitude': 21.0122}
+        )
+        LocationRelation.objects.get_or_create(location=iraq, ancestor_location=middle_east)
+        LocationRelation.objects.get_or_create(location=poland, ancestor_location=europe)
+
+        oud, _ = Instrument.objects.get_or_create(name='Oud')
+        voice, _ = Instrument.objects.get_or_create(name='Traditional Voice')
+
+        col_maqam, _ = MediaCollection.objects.get_or_create(
+            code='COMMONS_MAQAM_1931_COL',
+            defaults={
+                'title': 'Historical Middle Eastern Maqam Recordings (1931)',
+                'creator': 'Wikimedia Commons Open Audio Archive',
+                'collector': 'Historical 78rpm Preservation',
+                'year_published': 1931,
+                'public_access': 'full',
+                'description': 'Public domain 1931 archival recordings illustrating classical microtonal Maqam Sika intonation and vocal ornamentation.',
+            },
+        )
+        col_chant, _ = MediaCollection.objects.get_or_create(
+            code='COMMONS_CHANT_1909_COL',
+            defaults={
+                'title': 'Early 20th-Century European Liturgical & Oral Chants (1909)',
+                'creator': 'Wikimedia Commons Open Audio Archive',
+                'collector': 'Early Acoustic Horn Archive',
+                'year_published': 1909,
+                'public_access': 'full',
+                'description': 'Public domain 1909 acoustic horn recordings documenting traditional melismatic cantorial singing.',
+            },
+        )
+
+        commons_items = [
+            {
+                'code': 'COMMONS_MAQAM_1931',
+                'title': 'Art-song Maqam Sika (1931 Archival Recording)',
+                'collection': col_maqam,
+                'location': iraq,
+                'collector': 'Wikimedia Commons (Public Domain, 1931)',
+                'date': datetime.date(1931, 1, 1),
+                'comment': 'Authentic 1931 Public Domain recording of classical Maqam Sika showcasing microtonal neutral thirds and oud accompaniment. Source: Wikimedia Commons (File:Art-song_Maqam_Sika_(1931).ogg).',
+                'instrument': oud,
+                'musicians': 'Traditional Ensemble (1931)',
+                'rel_path': os.path.join('items', 'commons', 'COMMONS_MAQAM_1931.ogg'),
+                'markers': [
+                    (4.0, 'Instrumental Taqsim Opening', 'Establishing Maqam Sika modal center and neutral third.'),
+                    (42.5, 'Vocal Melisma Entry', 'Expressive vocal ornamentation over modal drone.'),
+                    (118.0, 'Rhythmic Modulation', 'Transition in rhythmic cycle and upper register phrasing.'),
+                ],
+            },
+            {
+                'code': 'COMMONS_KOTO_001',
+                'title': 'Classical 13-String Koto Performance (Live Acoustic)',
+                'collection': col_japan,
+                'location': japan,
+                'collector': 'Wikimedia Commons (CC BY 3.0)',
+                'date': datetime.date(2008, 6, 15),
+                'comment': 'Authentic acoustic recording of a Japanese 13-string koto zither demonstrating plucked string harmonics and pitch-bending (oshide). Source: Wikimedia Commons (File:Koto_performance.ogg).',
+                'instrument': koto,
+                'musicians': 'Solo Koto Performer',
+                'rel_path': os.path.join('items', 'commons', 'COMMONS_KOTO_001.ogg'),
+                'markers': [
+                    (1.5, 'Plucked Attack Transients', 'Clear broadband string attacks visible in spectrogram.'),
+                    (12.0, 'Oshide Pitch Bend', 'Microtonal pitch inflection via left-hand string pressing.'),
+                    (22.5, 'Harmonic Decay Phrase', 'Sustained pentatonic overtones.'),
+                ],
+            },
+            {
+                'code': 'COMMONS_OIWAKE_1931',
+                'title': 'Matsumae Oiwake — Traditional Hokkaido Folk Song (1931)',
+                'collection': col_japan,
+                'location': japan,
+                'collector': 'Wikimedia Commons (Public Domain, 1931)',
+                'date': datetime.date(1931, 1, 1),
+                'comment': 'Authentic 1931 Public Domain recording of Matsumae Oiwake, a classic free-rhythm Japanese minyo vocal tradition with shakuhachi/shamisen inflection. Source: Wikimedia Commons (File:Matsumae--Oiwake_(1931).ogg).',
+                'instrument': voice,
+                'musicians': 'Traditional Minyo Vocalist (1931)',
+                'rel_path': os.path.join('items', 'commons', 'COMMONS_OIWAKE_1931.ogg'),
+                'markers': [
+                    (6.0, 'Free-Rhythm Vocal Call', 'Sustained vibrato and kobushi vocal ornamentation.'),
+                    (65.0, 'Mid-Song Melismatic Cadence', 'Descending pentatonic vocal contour.'),
+                ],
+            },
+            {
+                'code': 'COMMONS_CHANT_1909',
+                'title': 'Aw Horachmim — 1909 Historical Acoustic Vocal Chant',
+                'collection': col_chant,
+                'location': poland,
+                'collector': 'Wikimedia Commons (Public Domain, 1909)',
+                'date': datetime.date(1909, 1, 1),
+                'comment': 'Authentic 1909 Public Domain acoustic horn recording of traditional Eastern European cantorial chant. Source: Wikimedia Commons (File:Aw_horachmim_(1909).ogg).',
+                'instrument': voice,
+                'musicians': 'Historical Cantor (1909)',
+                'rel_path': os.path.join('items', 'commons', 'COMMONS_CHANT_1909.ogg'),
+                'markers': [
+                    (5.0, 'Opening Recitative', 'Solo acoustic vocal projection into recording horn.'),
+                    (58.0, 'Upper Register Climax', 'Dense harmonic partials visible in narrowband spectrogram.'),
+                ],
+            },
+        ]
+
+        for spec in commons_items:
+            abs_path = os.path.join(settings.MEDIA_ROOT, spec['rel_path'])
+            if not os.path.exists(abs_path):
+                continue
+            item, _ = MediaItem.objects.update_or_create(
+                code=spec['code'],
+                defaults={
+                    'title': spec['title'],
+                    'collection': spec['collection'],
+                    'location': spec['location'],
+                    'collector': spec['collector'],
+                    'recorded_from_date': spec['date'],
+                    'public_access': 'full',
+                    'comment': spec['comment'],
+                    'file': spec['rel_path'],
+                    'mimetype': 'audio/ogg',
+                },
+            )
+            MediaItemPerformance.objects.get_or_create(
+                media_item=item,
+                instrument=spec['instrument'],
+                defaults={'musicians': spec['musicians']},
+            )
+            for idx, (sec, title, desc) in enumerate(spec['markers'], start=1):
+                MediaItemMarker.objects.update_or_create(
+                    public_id=f"{spec['code']}_M{idx}",
+                    defaults={
+                        'item': item,
+                        'author': admin_user,
+                        'time': sec,
+                        'title': title,
+                        'description': desc,
+                    },
+                )
+
         corpus, _ = MediaCorpus.objects.get_or_create(
             code='CNRSMH_CORPUS_DEMO',
             defaults={
                 'title': 'World Traditional Music Fieldwork Corpus',
-                'descriptions': 'Comparative ethnomusicology corpus spanning West African kora, Japanese koto, and Breton modal traditions.',
+                'descriptions': 'Comparative ethnomusicology corpus spanning Middle Eastern Maqam, Japanese Koto & Minyo, European 1909 vocal chant, and West African Kora.',
                 'public_access': 'full',
             },
         )
-        corpus.children.set([col_mali, col_japan, col_france])
+        corpus.children.set([col_maqam, col_japan, col_chant, col_mali, col_france])
 
         fonds, _ = MediaFonds.objects.get_or_create(
             code='CNRSMH_FONDS_DEMO',
             defaults={
                 'title': 'HHDC Paris — Sound Archives Fonds',
-                'descriptions': 'Top-level archival fonds grouping comparative ethnomusicology corpora and field collections.',
+                'descriptions': 'Top-level archival fonds grouping comparative ethnomusicology corpora and open historical field collections.',
                 'public_access': 'full',
             },
         )

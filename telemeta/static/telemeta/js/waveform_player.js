@@ -32,12 +32,24 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function hzToNoteCents(freq) {
+    if (!freq || freq <= 20) return '';
+    var midiFloat = 69 + 12 * Math.log2(freq / 440);
+    var midiNear = Math.round(midiFloat);
+    var cents = Math.round((midiFloat - midiNear) * 100);
+    var note = NOTE_NAMES[((midiNear % 12) + 12) % 12];
+    var oct = Math.floor(midiNear / 12) - 1;
+    return note + oct + ' ' + (cents >= 0 ? '+' : '') + cents + '¢';
+  }
+
   function initWorkbench(root) {
     var itemCode = root.dataset.itemCode;
     var grapherBase = root.dataset.grapherBase; // /archives/items/<code>/grapher/
     var audio = root.querySelector('audio.tm-native-audio');
     var scrollWrap = root.querySelector('.tm-viz-scroll');
     var stage = root.querySelector('.tm-viz-stage');
+    var imgTopEl = root.querySelector('.tm-viz-img-top');
     var imgEl = root.querySelector('.tm-viz-img');
     var overlay = root.querySelector('.tm-viz-overlay');
     var hoverReadout = root.querySelector('.tm-hover-readout');
@@ -79,7 +91,7 @@
       markers = [];
     }
 
-    var currentGrapher = 'waveform_centroid';
+    var currentGrapher = 'dual_stacked';
     var zoom = 1;
     var knownDuration = 0;
     var nyquistHz = 11025;
@@ -101,16 +113,20 @@
       grapherBtns.forEach(function (b) {
         b.classList.toggle('tm-btn-primary', b.dataset.grapher === gid);
       });
-      if (imgEl && grapherBase) {
-        setStatus('Rendering ' + gid.replace('_', ' ') + '...');
-        imgEl.onload = function () {
-          setStatus('');
-          drawOverlay();
-        };
-        imgEl.onerror = function () {
-          setStatus('Grapher image unavailable');
-        };
-        imgEl.src = grapherBase + gid + '.png?w=1200&h=260';
+      if (!imgEl || !grapherBase) return;
+      setStatus('Rendering ' + gid.replace(/_/g, ' ') + '...');
+      imgEl.onload = function () { setStatus(''); drawOverlay(); };
+      imgEl.onerror = function () { setStatus('Grapher image unavailable'); };
+
+      if (gid === 'dual_stacked' && imgTopEl) {
+        imgTopEl.style.display = 'block';
+        imgTopEl.src = grapherBase + 'waveform_centroid.png?w=1200&h=150';
+        imgEl.style.height = '240px';
+        imgEl.src = grapherBase + 'spectrogram_log.png?w=1200&h=240';
+      } else {
+        if (imgTopEl) imgTopEl.style.display = 'none';
+        imgEl.style.height = '280px';
+        imgEl.src = grapherBase + gid + '.png?w=1200&h=280';
       }
     }
 
@@ -423,15 +439,17 @@
         var tSec = xRatio * dur;
         var txt = 'Cursor: ' + formatTime(tSec, true);
 
-        if (currentGrapher === 'spectrogram_log') {
-          var fLog = 50.0 * Math.pow(nyquistHz / 50.0, yRatio);
-          txt += ' · ' + (fLog >= 1000 ? (fLog / 1000).toFixed(2) + ' kHz' : Math.round(fLog) + ' Hz');
+        if (currentGrapher === 'spectrogram_log' || currentGrapher === 'spectrogram_broadband' || currentGrapher === 'spectrogram_praat' || currentGrapher === 'dual_stacked') {
+          var fLog = 50.0 * Math.pow(Math.min(nyquistHz, 11025) / 50.0, yRatio);
+          var fStr = fLog >= 1000 ? (fLog / 1000).toFixed(2) + ' kHz' : Math.round(fLog) + ' Hz';
+          txt += ' · ' + fStr + ' (' + hzToNoteCents(fLog) + ')';
         } else if (currentGrapher === 'spectrogram_linear') {
-          var fLin = yRatio * nyquistHz;
-          txt += ' · ' + (fLin >= 1000 ? (fLin / 1000).toFixed(2) + ' kHz' : Math.round(fLin) + ' Hz');
+          var fLin = yRatio * Math.min(nyquistHz, 11025);
+          var flStr = fLin >= 1000 ? (fLin / 1000).toFixed(2) + ' kHz' : Math.round(fLin) + ' Hz';
+          txt += ' · ' + flStr + ' (' + hzToNoteCents(fLin) + ')';
         } else if (currentGrapher === 'pitch_rms') {
           var fPitch = 65.0 * Math.pow(1200.0 / 65.0, yRatio);
-          txt += ' · ~' + Math.round(fPitch) + ' Hz';
+          txt += ' · ~' + Math.round(fPitch) + ' Hz (' + hzToNoteCents(fPitch) + ')';
         }
         hoverReadout.textContent = txt;
       });

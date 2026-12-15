@@ -42,6 +42,9 @@
   <div class="tm-grid">
     {% for item in featured_items %}
     <article class="tm-card">
+      <a href="{% url 'telemeta-item-detail' item.public_id %}">
+        <img class="tm-card-cover" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
+      </a>
       <div class="tm-meta">
         <span class="tm-badge tm-badge-accent">♪ {% trans "Audio" %}</span>
         <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
@@ -75,6 +78,9 @@
   <div class="tm-grid">
     {% for col in recent_collections %}
     <article class="tm-card">
+      <a href="{% url 'telemeta-collection-detail' col.public_id %}">
+        <img class="tm-card-cover" src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}">
+      </a>
       <div class="tm-meta">
         <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
         <span class="tm-badge">{{ col.items.count }} {% trans "items" %}</span>

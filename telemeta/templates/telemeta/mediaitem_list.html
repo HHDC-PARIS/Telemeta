@@ -1,5 +1,5 @@
 {% extends "telemeta/base.html" %}
-{% load i18n bootstrap_pagination %}
+{% load i18n bootstrap_pagination telemeta_tags %}
 
 {% block head_title %}{% trans "Items" %}{% endblock %}
 
@@ -12,6 +12,7 @@
   <div style="display:flex; gap:0.5rem;">
     <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-items' %}">{% trans "All" %}</a>
     <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-items-sound' %}">{% trans "With Sound" %}</a>
+    <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-item-upload' %}">＋ {% trans "Upload" %}</a>
   </div>
 </div>
 
@@ -19,7 +20,7 @@
 <table class="tm-table">
   <thead>
     <tr>
-      <th>{% trans "Title" %}</th>
+      <th>{% trans "Recording" %}</th>
       <th>{% trans "Code" %}</th>
       <th>{% trans "Collection" %}</th>
       <th>{% trans "Location" %}</th>
@@ -30,7 +31,12 @@
   <tbody>
     {% for item in object_list %}
     <tr>
-      <td><a href="{% url 'telemeta-item-detail' item.public_id %}"><strong>{{ item.title|default:item.public_id }}</strong></a></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <img src="{{ item|cover_image }}" alt="" style="width:52px; height:36px; object-fit:cover; border-radius:6px; border:1px solid var(--tm-border); flex-shrink:0;">
+          <a href="{% url 'telemeta-item-detail' item.public_id %}"><strong>{{ item.title|default:item.public_id }}</strong></a>
+        </div>
+      </td>
       <td><span class="tm-badge tm-badge-mono">{{ item.public_id }}</span></td>
       <td>
         {% if item.collection %}

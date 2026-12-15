@@ -28,9 +28,49 @@ class GeoView(object):
     """Provide Geo web UI methods"""
 
     def list_continents(self, request):
+        import json
         continents = MediaItem.objects.all().countries(group_by_continent=True)
-        return render(request, 'telemeta/geo_continents.html',
-                      {'continents': continents, 'gmap_key': getattr(settings, 'TELEMETA_GMAP_KEY', '')})
+
+        # Known ethnomusicology country coordinates fallback when Location.latitude/longitude are 0
+        default_coords = {
+            'france': (46.603354, 1.888334),
+            'mali': (17.570692, -3.996166),
+            'japan': (36.204824, 138.252924),
+            'iraq': (33.223191, 43.679291),
+            'poland': (51.919438, 19.145136),
+            'egypt': (26.820553, 30.802498),
+            'greece': (39.074208, 21.824312),
+            'senegal': (14.497401, -14.452362),
+            'morocco': (31.791702, -7.092620),
+            'india': (20.593684, 78.962880),
+            'brazil': (-14.235004, -51.925280),
+            'mexico': (23.634501, -102.552784),
+        }
+
+        map_markers = []
+        for group in continents:
+            cont = group['continent']
+            for country in group['countries']:
+                lat = float(country.latitude) if country.latitude else 0.0
+                lon = float(country.longitude) if country.longitude else 0.0
+                if lat == 0.0 and lon == 0.0:
+                    lat, lon = default_coords.get(country.name.lower(), (20.0, 10.0))
+                items_count = MediaItem.objects.filter(location=country).count()
+                map_markers.append({
+                    'name': country.name,
+                    'continent': cont.name,
+                    'lat': lat,
+                    'lon': lon,
+                    'items_count': items_count,
+                    'url': f'/geo/items/{cont.flatname()}/{country.flatname()}/',
+                    'search_url': f'/search/quick/item/?location={country.name}',
+                })
+
+        return render(request, 'telemeta/geo_continents.html', {
+            'continents': continents,
+            'map_markers_json': json.dumps(map_markers),
+            'gmap_key': getattr(settings, 'TELEMETA_GMAP_KEY', ''),
+        })
 
     def country_info(self, request, id):
         country = Location.objects.get(pk=id)

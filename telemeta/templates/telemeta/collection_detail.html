@@ -1,17 +1,20 @@
 {% extends "telemeta/base.html" %}
-{% load i18n %}
+{% load i18n telemeta_tags %}
 
 {% block head_title %}{{ collection.title|default:collection.public_id }}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1.25rem;">
-  <div class="tm-meta" style="margin-bottom:0.4rem;">
-    <a href="{% url 'telemeta-collections' %}">&larr; {% trans "Collections" %}</a>
-    <span>·</span>
-    <span class="tm-badge tm-badge-mono">{{ collection.public_id }}</span>
-    {% if collection.year_published %}<span class="tm-badge">{{ collection.year_published }}</span>{% endif %}
+<div style="margin-bottom:1.25rem; display:flex; align-items:center; gap:1rem;">
+  <img class="tm-detail-thumb" src="{{ collection|cover_image }}" alt="{{ collection.title|default:collection.public_id }}">
+  <div>
+    <div class="tm-meta" style="margin-bottom:0.35rem;">
+      <a href="{% url 'telemeta-collections' %}">&larr; {% trans "Collections" %}</a>
+      <span>·</span>
+      <span class="tm-badge tm-badge-mono">{{ collection.public_id }}</span>
+      {% if collection.year_published %}<span class="tm-badge">{{ collection.year_published }}</span>{% endif %}
+    </div>
+    <h1 style="margin:0; font-size:1.75rem; letter-spacing:-0.02em;">{{ collection.title|default:collection.public_id }}</h1>
   </div>
-  <h1 style="margin:0; font-size:1.75rem; letter-spacing:-0.02em;">{{ collection.title|default:collection.public_id }}</h1>
 </div>
 
 <div class="tm-detail-grid">

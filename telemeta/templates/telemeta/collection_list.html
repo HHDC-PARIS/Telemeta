@@ -1,5 +1,5 @@
 {% extends "telemeta/base.html" %}
-{% load i18n bootstrap_pagination %}
+{% load i18n bootstrap_pagination telemeta_tags %}
 
 {% block head_title %}{% trans "Collections" %}{% endblock %}
 
@@ -12,6 +12,7 @@
   <div style="display:flex; gap:0.5rem;">
     <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections' %}">{% trans "All" %}</a>
     <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections-sound' %}">{% trans "With Sound" %}</a>
+    <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-collection-create' %}">＋ {% trans "New Collection" %}</a>
   </div>
 </div>
 
@@ -19,6 +20,9 @@
 <div class="tm-grid">
   {% for col in object_list %}
   <article class="tm-card">
+    <a href="{% url 'telemeta-collection-detail' col.public_id %}">
+      <img class="tm-card-cover" src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}">
+    </a>
     <div class="tm-meta">
       <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
       <span class="tm-badge">{{ col.items.count }} {% trans "items" %}</span>

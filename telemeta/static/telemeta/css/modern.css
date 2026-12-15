@@ -245,6 +245,25 @@ a:hover { color: var(--tm-accent-hover); text-decoration: underline; }
   transform: translateY(-1px);
 }
 
+.tm-card-cover {
+  width: calc(100% + 2.5rem);
+  height: 156px;
+  margin: -1.25rem -1.25rem 0.5rem;
+  object-fit: cover;
+  border-radius: var(--tm-radius) var(--tm-radius) 0 0;
+  border-bottom: 1px solid var(--tm-border);
+  display: block;
+}
+
+.tm-detail-thumb {
+  width: 96px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--tm-border);
+  flex-shrink: 0;
+}
+
 .tm-card-title {
   margin: 0;
   font-size: 1.05rem;

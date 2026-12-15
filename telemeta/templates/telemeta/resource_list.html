@@ -1,5 +1,5 @@
 {% extends "telemeta/base.html" %}
-{% load i18n bootstrap_pagination %}
+{% load i18n bootstrap_pagination telemeta_tags %}
 
 {% block head_title %}{{ type|title }}{% endblock %}
 
@@ -12,6 +12,9 @@
 <div class="tm-grid">
   {% for obj in object_list %}
   <article class="tm-card">
+    <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">
+      <img class="tm-card-cover" src="{{ obj|cover_image }}" alt="{{ obj.title|default:obj.public_id }}">
+    </a>
     <div class="tm-meta"><span class="tm-badge tm-badge-mono">{{ obj.public_id }}</span></div>
     <h2 class="tm-card-title">
       <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
