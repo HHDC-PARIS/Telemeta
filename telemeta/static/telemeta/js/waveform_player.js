@@ -241,13 +241,17 @@
 
     function playAudio() {
       if (!audio) return;
+      if (audio.readyState === 0 || audio.error) {
+        audio.load();
+      }
       var p = audio.play();
       if (p && typeof p.then === 'function') {
         p.then(function () {
           setStatus('');
           if (!rafId) tick();
         }).catch(function (err) {
-          setStatus('Playback notice: ' + (err && err.message ? err.message : 'Click Play again to start audio'));
+          var code = audio.error ? ' (code ' + audio.error.code + ')' : '';
+          setStatus('Playback notice: ' + (err && err.message ? err.message : 'Click Play again to start audio') + code);
         });
       }
     }

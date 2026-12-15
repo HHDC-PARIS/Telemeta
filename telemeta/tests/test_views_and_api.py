@@ -155,6 +155,23 @@ class TestModernViewsAndApi(TestCase):
             self.assertEqual(range_resp['Accept-Ranges'], 'bytes')
             self.assertTrue(range_resp['Content-Range'].startswith('bytes 0-1023/'))
 
+            mp3_resp = self.client.get(
+                f'/archives/items/{self.item.code}/audio/?format=mp3',
+                HTTP_RANGE='bytes=0-1023',
+            )
+            self.assertEqual(mp3_resp.status_code, 206)
+            self.assertEqual(mp3_resp['Content-Type'], 'audio/mpeg')
+            self.assertEqual(mp3_resp['Accept-Ranges'], 'bytes')
+
+            head_resp = self.client.head(f'/archives/items/{self.item.code}/audio/?format=mp3')
+            self.assertEqual(head_resp.status_code, 200)
+            self.assertEqual(head_resp['Content-Type'], 'audio/mpeg')
+            self.assertEqual(head_resp['Accept-Ranges'], 'bytes')
+
+            wav_resp = self.client.get(f'/archives/items/{self.item.code}/audio/?format=wav')
+            self.assertEqual(wav_resp.status_code, 200)
+            self.assertEqual(wav_resp['Content-Type'], 'audio/wav')
+
             spec_resp = self.client.get(f'/archives/items/{self.item.code}/grapher/spectrogram_log.png?w=600&h=160')
             self.assertEqual(spec_resp.status_code, 200)
             self.assertEqual(spec_resp['Content-Type'], 'image/png')

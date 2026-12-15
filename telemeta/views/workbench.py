@@ -102,8 +102,35 @@ def collection_create(request):
     })
 
 
+def _get_transcoded_audio_path(src_path, item_code, target_format):
+    """Transcode and cache audio to universal browser format (mp3 or wav) via soundfile."""
+    from django.conf import settings
+    import soundfile as sf
+
+    ext = '.mp3' if target_format == 'mp3' else '.wav'
+    src_ext = os.path.splitext(src_path)[1].lower()
+    if src_ext == ext:
+        return src_path
+
+    cache_dir = os.path.join(getattr(settings, 'TELEMETA_CACHE_DIR', '/tmp/telemeta_cache'), 'audio')
+    os.makedirs(cache_dir, exist_ok=True)
+    safe_code = ''.join(c if c.isalnum() or c in ('-', '_') else '_' for c in str(item_code))
+    cache_path = os.path.join(cache_dir, f'{safe_code}{ext}')
+
+    src_mtime = os.path.getmtime(src_path)
+    if os.path.exists(cache_path) and os.path.getsize(cache_path) > 0 and os.path.getmtime(cache_path) >= src_mtime:
+        return cache_path
+
+    data, sr = sf.read(src_path, dtype='float32')
+    tmp_path = f'{cache_path}.tmp{ext}'
+    sf_format = 'MP3' if target_format == 'mp3' else 'WAV'
+    sf.write(tmp_path, data, sr, format=sf_format)
+    os.replace(tmp_path, cache_path)
+    return cache_path
+
+
 def stream_item_audio(request, public_id):
-    """Stream item audio with full HTTP Byte-Range (206 Partial Content) support for reliable seeking."""
+    """Stream item audio with cached MP3/WAV transcoding and full HTTP Byte-Range (206) support."""
     import mimetypes
     import re
     from django.http import Http404, HttpResponse, StreamingHttpResponse
@@ -116,10 +143,28 @@ def stream_item_audio(request, public_id):
     if not item.file or not os.path.exists(item.file.path):
         raise Http404
 
-    path = item.file.path
+    req_format = (request.GET.get('format') or '').strip().lower()
+    src_path = item.file.path
+
+    if req_format == 'mp3':
+        path = _get_transcoded_audio_path(src_path, item.code, 'mp3')
+        content_type = 'audio/mpeg'
+    elif req_format == 'wav':
+        path = _get_transcoded_audio_path(src_path, item.code, 'wav')
+        content_type = 'audio/wav'
+    else:
+        path = src_path
+        content_type = item.mimetype or mimetypes.guess_type(path)[0] or 'audio/wav'
+
     file_size = os.path.getsize(path)
-    content_type = item.mimetype or mimetypes.guess_type(path)[0] or 'audio/wav'
     range_header = request.META.get('HTTP_RANGE', '').strip()
+
+    if request.method == 'HEAD':
+        resp = HttpResponse(status=200, content_type=content_type)
+        resp['Content-Length'] = str(file_size)
+        resp['Accept-Ranges'] = 'bytes'
+        resp['Cache-Control'] = 'public, max-age=3600'
+        return resp
 
     def _file_iterator(file_path, offset, length, chunk_size=65536):
         with open(file_path, 'rb') as f:
@@ -149,11 +194,13 @@ def stream_item_audio(request, public_id):
             resp['Content-Length'] = str(length)
             resp['Content-Range'] = f'bytes {start}-{end}/{file_size}'
             resp['Accept-Ranges'] = 'bytes'
+            resp['Cache-Control'] = 'public, max-age=3600'
             return resp
 
     resp = StreamingHttpResponse(_file_iterator(path, 0, file_size), status=200, content_type=content_type)
     resp['Content-Length'] = str(file_size)
     resp['Accept-Ranges'] = 'bytes'
+    resp['Cache-Control'] = 'public, max-age=3600'
     return resp
 
 

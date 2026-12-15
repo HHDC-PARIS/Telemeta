@@ -104,10 +104,12 @@
     </div>
   </div>
 
-  <!-- Visible Native HTML5 Audio Element (HTTP Byte-Range streaming) -->
+  <!-- Visible Native HTML5 Audio Element (Universal MP3 + WAV + Original Byte-Range streaming) -->
   <div style="margin-top:0.85rem;">
-    <audio class="tm-native-audio" controls preload="metadata" style="width:100%; height:36px;"
-           src="{% url 'telemeta-item-audio-stream' item.public_id %}">
+    <audio class="tm-native-audio" controls preload="metadata" style="width:100%; height:36px;">
+      <source src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=mp3" type="audio/mpeg">
+      <source src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=wav" type="audio/wav">
+      <source src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=original">
       Your browser does not support HTML5 audio.
     </audio>
   </div>
