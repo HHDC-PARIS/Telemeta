@@ -4,7 +4,7 @@
 {% block head_title %}{{ collection.title|default:collection.public_id }}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1.25rem; display:flex; align-items:center; gap:1rem;">
+<div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem;">
   <img class="tm-detail-thumb" src="{{ collection|cover_image }}" alt="{{ collection.title|default:collection.public_id }}">
   <div>
     <div class="tm-meta" style="margin-bottom:0.35rem;">
@@ -13,7 +13,7 @@
       <span class="tm-badge tm-badge-mono">{{ collection.public_id }}</span>
       {% if collection.year_published %}<span class="tm-badge">{{ collection.year_published }}</span>{% endif %}
     </div>
-    <h1 style="margin:0; font-size:1.75rem; letter-spacing:-0.02em;">{{ collection.title|default:collection.public_id }}</h1>
+    <h1 class="tm-section-title" style="font-size:1.8rem;">{{ collection.title|default:collection.public_id }}</h1>
   </div>
 </div>
 
@@ -28,18 +28,25 @@
             <th>{% trans "Title" %}</th>
             <th>{% trans "Code" %}</th>
             <th>{% trans "Location" %}</th>
-            <th>{% trans "Audio" %}</th>
+            <th style="width:68px; text-align:center;">{% trans "Listen" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for item in collection.items.all %}
           <tr>
-            <td><a href="{% url 'telemeta-item-detail' item.public_id %}"><strong>{{ item.title|default:item.public_id }}</strong></a></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.7rem;">
+                <img src="{{ item|cover_image }}" alt="" style="width:46px; height:32px; object-fit:cover; border-radius:7px; border:1px solid var(--tm-border); flex-shrink:0;">
+                <a href="{% url 'telemeta-item-detail' item.public_id %}" style="color:var(--tm-ink); font-weight:600;">{{ item.title|default:item.public_id }}</a>
+              </div>
+            </td>
             <td><span class="tm-badge tm-badge-mono">{{ item.public_id }}</span></td>
             <td>{{ item.location|default:"—" }}</td>
-            <td>
+            <td style="text-align:center;">
               {% if item.file %}
-              <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-item-detail' item.public_id %}">▶ {% trans "Play" %}</a>
+              <a class="tm-icon-play" href="{% url 'telemeta-item-detail' item.public_id %}" title="{% trans 'Open Audio Workbench' %}" aria-label="Play {{ item.title|default:item.public_id }}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              </a>
               {% else %}
               <span class="tm-meta">—</span>
               {% endif %}
@@ -65,7 +72,7 @@
         {% if collection.public_access %}<dt>{% trans "Access" %}</dt><dd>{{ collection.public_access }}</dd>{% endif %}
       </dl>
       {% if collection.description %}
-      <p style="margin-top:1rem; font-size:0.9rem; color:var(--tm-ink-muted);">{{ collection.description }}</p>
+      <p style="margin-top:1rem; font-size:0.88rem; color:var(--tm-ink-muted);">{{ collection.description }}</p>
       {% endif %}
       <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
         <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collection-dublincore' collection.public_id %}">Dublin Core</a>

@@ -5,12 +5,16 @@
 
 {% block content %}
 <section class="tm-hero">
+  <div class="tm-hero-eyebrow">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h0"/></svg>
+    {% trans "Ethnomusicology Research Archive" %}
+  </div>
   <h1>{% trans "Open Web Audio Archive" %}</h1>
-  <p>{% trans "Explore field recordings, ethnomusicology collections, semantic annotations, and geographic soundscapes with an interactive HTML5 waveform player." %}</p>
+  <p>{% trans "Explore historic field recordings, ethnomusicology collections, Praat-grade spectrograms, microtonal analysis, and geographic soundscapes." %}</p>
   <form class="tm-hero-search" action="{% url 'haystack_search' %}" method="get">
-    <input type="search" name="q" placeholder="{% trans 'Search by title, collector, location, or code...' %}">
+    <input type="search" name="q" placeholder="{% trans 'Search by title, collector, instrument, or place...' %}">
     <button type="submit" class="tm-btn tm-btn-primary">{% trans "Search Archive" %}</button>
-    <a href="{% url 'telemeta-items' %}" class="tm-btn">{% trans "Browse Items" %}</a>
+    <a href="{% url 'telemeta-items' %}" class="tm-btn tm-btn-ghost-light">{% trans "Browse Items" %}</a>
   </form>
 </section>
 
@@ -34,34 +38,43 @@
 </section>
 
 {% if featured_items %}
-<section style="margin-bottom: 2.25rem;">
+<section style="margin-bottom: 2.75rem;">
   <div class="tm-section-header">
     <h2 class="tm-section-title">{% trans "Featured Sound Recordings" %}</h2>
-    <a href="{% url 'telemeta-items' %}">{% trans "View all items" %} &rarr;</a>
+    <a href="{% url 'telemeta-items' %}" style="font-size:0.88rem; font-weight:600;">{% trans "View all items" %} &rarr;</a>
   </div>
   <div class="tm-grid">
     {% for item in featured_items %}
     <article class="tm-card">
-      <a href="{% url 'telemeta-item-detail' item.public_id %}">
+      <a class="tm-card-media" href="{% url 'telemeta-item-detail' item.public_id %}" aria-label="Listen to {{ item.title|default:item.public_id }}">
         <img class="tm-card-cover" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
+        <span class="tm-card-badge-overlay">{{ item.public_id }}</span>
+        <span class="tm-card-play-fab" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </span>
       </a>
-      <div class="tm-meta">
-        <span class="tm-badge tm-badge-accent">♪ {% trans "Audio" %}</span>
-        <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
-      </div>
       <h3 class="tm-card-title">
         <a href="{% url 'telemeta-item-detail' item.public_id %}">{{ item.title|default:item.public_id }}</a>
       </h3>
       <div class="tm-meta">
-        {% if item.location %}<span>📍 {{ item.location }}</span>{% endif %}
+        {% if item.location %}
+          <span style="display:inline-flex; align-items:center; gap:0.25rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ item.location }}
+          </span>
+        {% endif %}
         {% if item.collector %}<span>· {{ item.collector }}</span>{% endif %}
         {% if item.recorded_from_date %}<span>· {{ item.recorded_from_date|date:"Y" }}</span>{% endif %}
       </div>
       {% if item.comment %}
-      <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted);">{{ item.comment|truncatewords:22 }}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--tm-ink-muted); line-height:1.55;">{{ item.comment|truncatewords:20 }}</p>
       {% endif %}
-      <div style="margin-top:auto; padding-top:0.5rem;">
-        <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-item-detail' item.public_id %}">▶ {% trans "Listen & Inspect" %}</a>
+      <div class="tm-card-footer">
+        <span class="tm-badge tm-badge-accent">{% trans "Audio Workbench" %}</span>
+        <a class="tm-card-link" href="{% url 'telemeta-item-detail' item.public_id %}">
+          {% trans "Inspect" %}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
       </div>
     </article>
     {% endfor %}
@@ -73,26 +86,24 @@
 <section>
   <div class="tm-section-header">
     <h2 class="tm-section-title">{% trans "Collections" %}</h2>
-    <a href="{% url 'telemeta-collections' %}">{% trans "View all collections" %} &rarr;</a>
+    <a href="{% url 'telemeta-collections' %}" style="font-size:0.88rem; font-weight:600;">{% trans "View all collections" %} &rarr;</a>
   </div>
   <div class="tm-grid">
     {% for col in recent_collections %}
     <article class="tm-card">
-      <a href="{% url 'telemeta-collection-detail' col.public_id %}">
+      <a class="tm-card-media" href="{% url 'telemeta-collection-detail' col.public_id %}">
         <img class="tm-card-cover" src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}">
+        <span class="tm-card-badge-overlay">{{ col.items.count }} {% trans "items" %}</span>
       </a>
-      <div class="tm-meta">
-        <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
-        <span class="tm-badge">{{ col.items.count }} {% trans "items" %}</span>
-      </div>
       <h3 class="tm-card-title">
         <a href="{% url 'telemeta-collection-detail' col.public_id %}">{{ col.title|default:col.public_id }}</a>
       </h3>
-      {% if col.collector or col.creator %}
-      <div class="tm-meta">{{ col.collector|default:col.creator }}</div>
-      {% endif %}
+      <div class="tm-meta">
+        <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
+        {% if col.collector or col.creator %}<span>{{ col.collector|default:col.creator }}</span>{% endif %}
+      </div>
       {% if col.description %}
-      <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted);">{{ col.description|truncatewords:24 }}</p>
+      <p style="margin:0; font-size:0.86rem; color:var(--tm-ink-muted); line-height:1.55;">{{ col.description|truncatewords:22 }}</p>
       {% endif %}
     </article>
     {% endfor %}

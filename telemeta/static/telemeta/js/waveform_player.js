@@ -141,7 +141,7 @@
     function updateLoopUi() {
       if (loopBtn) {
         loopBtn.classList.toggle('tm-btn-primary', loopEnabled);
-        loopBtn.textContent = loopEnabled ? '🔁 Loop ON' : '🔁 Loop OFF';
+        loopBtn.textContent = loopEnabled ? 'Loop ON' : 'Loop OFF';
       }
       if (loopReadout) {
         if (loopA !== null || loopB !== null) {
@@ -230,8 +230,67 @@
       drawOverlay();
     }
 
+    var ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
+    var ICON_PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+    var ICON_VOL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    var ICON_MUTE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+    var vuCanvas = root.querySelector('.tm-vu-meter');
+    var audioCtx = null;
+    var analyser = null;
+    var vuData = null;
+    var pendingPlay = null;
+    var wantPause = false;
+    var triedWavFallback = false;
+
+    function ensureAnalyser() {
+      if (analyser || !audio || !vuCanvas) return;
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+        var srcNode = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        srcNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        vuData = new Uint8Array(analyser.frequencyBinCount);
+      } catch (e) {
+        analyser = null;
+      }
+    }
+
+    function drawVuMeter() {
+      if (!vuCanvas) return;
+      var ctx = vuCanvas.getContext('2d');
+      var w = vuCanvas.width;
+      var h = vuCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+      var level = 0;
+      if (analyser && vuData && audio && !audio.paused) {
+        analyser.getByteTimeDomainData(vuData);
+        var sumSq = 0;
+        for (var i = 0; i < vuData.length; i++) {
+          var v = (vuData[i] - 128) / 128;
+          sumSq += v * v;
+        }
+        level = Math.min(1, Math.sqrt(sumSq / vuData.length) * 3.2);
+      }
+      var bars = 12;
+      var gap = 2;
+      var bw = (w - gap * (bars + 1)) / bars;
+      for (var b = 0; b < bars; b++) {
+        var active = (b + 1) / bars <= level;
+        ctx.fillStyle = active
+          ? (b > 9 ? '#ef4444' : b > 6 ? '#f59e0b' : '#38bdf8')
+          : 'rgba(255, 255, 255, 0.12)';
+        ctx.fillRect(gap + b * (bw + gap), 3, bw, h - 6);
+      }
+    }
+
     function tick() {
       updateTimeDisplay();
+      drawVuMeter();
       if (audio && !audio.paused) {
         rafId = window.requestAnimationFrame(tick);
       } else {
@@ -241,18 +300,41 @@
 
     function playAudio() {
       if (!audio) return;
-      if (audio.readyState === 0 || audio.error) {
-        audio.load();
+      wantPause = false;
+      ensureAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
       }
+      if (pendingPlay) return;
       var p = audio.play();
       if (p && typeof p.then === 'function') {
+        pendingPlay = p;
         p.then(function () {
+          pendingPlay = null;
+          if (wantPause) {
+            wantPause = false;
+            audio.pause();
+            return;
+          }
           setStatus('');
           if (!rafId) tick();
         }).catch(function (err) {
-          var code = audio.error ? ' (code ' + audio.error.code + ')' : '';
-          setStatus('Playback notice: ' + (err && err.message ? err.message : 'Click Play again to start audio') + code);
+          pendingPlay = null;
+          if (err && err.name === 'AbortError' && wantPause) {
+            wantPause = false;
+            return;
+          }
+          setStatus('Playback notice: ' + (err && err.message ? err.message : 'Unable to start audio'));
         });
+      }
+    }
+
+    function pauseAudio() {
+      if (!audio) return;
+      if (pendingPlay) {
+        wantPause = true;
+      } else {
+        audio.pause();
       }
     }
 
@@ -358,8 +440,8 @@
     // Transport bindings
     if (playBtn && audio) {
       playBtn.addEventListener('click', function () {
-        if (audio.paused) playAudio();
-        else audio.pause();
+        if (audio.paused && !pendingPlay) playAudio();
+        else pauseAudio();
       });
     }
     if (rewindBtn && audio) {
@@ -372,24 +454,48 @@
       fwdBtn.addEventListener('click', function () { audio.currentTime = Math.min(getDuration() || 0, audio.currentTime + 5); updateTimeDisplay(); });
     }
     if (audio) {
-      audio.addEventListener('play', function () { if (playBtn) playBtn.textContent = '❚❚'; if (!rafId) tick(); });
-      audio.addEventListener('pause', function () { if (playBtn) playBtn.textContent = '▶'; updateTimeDisplay(); });
-      audio.addEventListener('ended', function () { if (playBtn) playBtn.textContent = '▶'; updateTimeDisplay(); });
+      audio.addEventListener('play', function () {
+        if (playBtn) playBtn.innerHTML = ICON_PAUSE;
+        setStatus('');
+        if (!rafId) tick();
+      });
+      audio.addEventListener('pause', function () {
+        if (playBtn) playBtn.innerHTML = ICON_PLAY;
+        updateTimeDisplay();
+        drawVuMeter();
+      });
+      audio.addEventListener('ended', function () {
+        if (playBtn) playBtn.innerHTML = ICON_PLAY;
+        updateTimeDisplay();
+        drawVuMeter();
+      });
       audio.addEventListener('timeupdate', updateTimeDisplay);
       audio.addEventListener('loadedmetadata', updateTimeDisplay);
-      audio.addEventListener('error', function () { setStatus('Audio stream error — try Download WAV'); });
+      audio.addEventListener('error', function () {
+        if (!triedWavFallback && audio.dataset.fallbackWav) {
+          triedWavFallback = true;
+          audio.src = audio.dataset.fallbackWav;
+          audio.load();
+          return;
+        }
+        setStatus('Audio stream error — try Download');
+      });
     }
 
     if (speedSel && audio) {
       speedSel.addEventListener('change', function () { audio.playbackRate = parseFloat(speedSel.value) || 1.0; });
     }
     if (volRange && audio) {
-      volRange.addEventListener('input', function () { audio.volume = parseFloat(volRange.value); audio.muted = false; if (muteBtn) muteBtn.textContent = '🔊'; });
+      volRange.addEventListener('input', function () {
+        audio.volume = parseFloat(volRange.value);
+        audio.muted = false;
+        if (muteBtn) muteBtn.innerHTML = ICON_VOL;
+      });
     }
     if (muteBtn && audio) {
       muteBtn.addEventListener('click', function () {
         audio.muted = !audio.muted;
-        muteBtn.textContent = audio.muted ? '🔇' : '🔊';
+        muteBtn.innerHTML = audio.muted ? ICON_MUTE : ICON_VOL;
       });
     }
 
@@ -497,14 +603,14 @@
       });
     }
 
-    // Keyboard shortcuts (ignored when typing in inputs)
+    // Keyboard shortcuts (ignored when typing in inputs or focused on buttons)
     document.addEventListener('keydown', function (ev) {
       var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' || tag === 'a') return;
       if (ev.code === 'Space') {
         ev.preventDefault();
-        if (audio && audio.paused) playAudio();
-        else if (audio) audio.pause();
+        if (audio && audio.paused && !pendingPlay) playAudio();
+        else if (audio) pauseAudio();
       } else if (ev.code === 'ArrowLeft' && audio) {
         audio.currentTime = Math.max(0, audio.currentTime - 1);
         updateTimeDisplay();
@@ -518,6 +624,7 @@
     });
 
     renderMarkers();
+    drawVuMeter();
     loadGrapher(currentGrapher);
     loadDspAnalysis('GET');
     window.addEventListener('resize', drawOverlay);

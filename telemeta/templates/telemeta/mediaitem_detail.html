@@ -4,7 +4,7 @@
 {% block head_title %}{{ item.title|default:item.public_id }}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+<div style="margin-bottom:1.4rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
   <div style="display:flex; align-items:center; gap:1rem;">
     <img class="tm-detail-thumb" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
     <div>
@@ -17,11 +17,14 @@
         <span>·</span>
         <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
       </div>
-      <h1 style="margin:0; font-size:1.65rem; letter-spacing:-0.02em;">{{ item.title|default:item.public_id }}</h1>
+      <h1 class="tm-section-title" style="font-size:1.75rem;">{{ item.title|default:item.public_id }}</h1>
     </div>
   </div>
   <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-edit-modern' item.public_id %}">✎ {% trans "Edit Metadata" %}</a>
+    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-edit-modern' item.public_id %}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      {% trans "Edit Metadata" %}
+    </a>
   </div>
 </div>
 
@@ -32,46 +35,57 @@
          data-grapher-base="/archives/items/{{ item.public_id }}/grapher/"
          data-markers='[{% for m in item.markers.all %}{"public_id":"{{ m.public_id|escapejs }}","time":{{ m.time }},"title":"{{ m.title|escapejs }}","description":"{{ m.description|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'>
 
-  <!-- Grapher Switcher Bar -->
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
-    <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-      <button type="button" class="tm-btn tm-btn-sm tm-btn-primary" data-grapher="dual_stacked">{% trans "Stacked (Wave + Spec)" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="waveform_centroid">{% trans "Waveform Centroid" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="spectrogram_log">{% trans "Narrowband Spec" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="spectrogram_broadband">{% trans "Broadband Spec" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="spectrogram_praat">{% trans "Praat Grayscale" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="spectrogram_linear">{% trans "Linear Spec" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="waveform_simple">{% trans "Peak/RMS" %}</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-grapher="pitch_rms">{% trans "Pitch (F0) & RMS" %}</button>
+  <!-- Segmented Studio Grapher Switcher Bar -->
+  <div class="tm-workbench-toolbar">
+    <div class="tm-segmented" role="tablist" aria-label="Acoustic visualization mode">
+      <button type="button" class="tm-seg-btn tm-btn-primary" data-grapher="dual_stacked">{% trans "Stacked" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="waveform_centroid">{% trans "Centroid" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="spectrogram_log">{% trans "Narrowband" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="spectrogram_broadband">{% trans "Broadband" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="spectrogram_praat">{% trans "Praat" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="spectrogram_linear">{% trans "Linear" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="waveform_simple">{% trans "Peak/RMS" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="pitch_rms">{% trans "Pitch F0" %}</button>
     </div>
     <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-      <button type="button" class="tm-btn tm-btn-sm" data-run-dsp>↻ {% trans "Re-run DSP" %}</button>
-      <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-audio-stream' item.public_id %}" download>⬇ {% trans "Download" %}</a>
+      <button type="button" class="tm-ctrl-btn" data-run-dsp>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        {% trans "Re-run DSP" %}
+      </button>
+      <a class="tm-ctrl-btn" href="{% url 'telemeta-item-audio-stream' item.public_id %}?format=original" download>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        {% trans "Download" %}
+      </a>
     </div>
   </div>
 
   <!-- Zoomable High-Res Scientific Grapher + Interactive Canvas Overlay -->
-  <div class="tm-viz-scroll" style="overflow-x:auto; border:1px solid rgba(255,255,255,0.14); border-radius:10px; background:#0a0e1a; margin-bottom:0.65rem;">
+  <div class="tm-viz-scroll">
     <div class="tm-viz-stage" style="position:relative; width:100%;">
-      <img class="tm-viz-img-top" alt="Waveform visualization" style="display:block; width:100%; height:150px; object-fit:fill; user-select:none; border-bottom:1px solid rgba(255,255,255,0.12);">
+      <img class="tm-viz-img-top" alt="Waveform visualization" style="display:block; width:100%; height:150px; object-fit:fill; user-select:none; border-bottom:1px solid rgba(255,255,255,0.1);">
       <img class="tm-viz-img" alt="Spectrogram visualization" style="display:block; width:100%; height:240px; object-fit:fill; user-select:none;">
       <canvas class="tm-viz-overlay" style="position:absolute; inset:0; width:100%; height:100%; cursor:crosshair;"></canvas>
     </div>
   </div>
 
-  <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:#94a3b8; margin-bottom:0.85rem; flex-wrap:wrap; gap:0.5rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#94a3b8; margin-bottom:0.85rem; flex-wrap:wrap; gap:0.5rem;">
     <span class="tm-hover-readout" style="font-family:var(--tm-mono);">Hover over grapher for time &amp; frequency (Hz)</span>
     <span class="tm-player-status" style="color:#fb923c;"></span>
   </div>
 
-  <!-- Full Ethnomusicology Transport, Zoom & A-B Loop Bar -->
-  <div class="tm-player-controls" style="justify-content:space-between;">
-    <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-      <button type="button" class="tm-btn tm-btn-sm" data-action="rewind" title="Rewind to start">⏮</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="back5" title="Back 5 seconds">-5s</button>
-      <button type="button" class="tm-play-btn" data-action="play" aria-label="Play or pause">▶</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="fwd5" title="Forward 5 seconds">+5s</button>
-      <span class="tm-time" style="margin-left:0.35rem;">00:00.0 / 00:00.0</span>
+  <!-- Studio Transport, VU Level Meter, Zoom & A-B Loop Console -->
+  <div class="tm-player-controls">
+    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+      <button type="button" class="tm-ctrl-btn tm-ctrl-icon" data-action="rewind" title="Rewind to start" aria-label="Rewind">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button type="button" class="tm-ctrl-btn" data-action="back5" title="Back 5 seconds">−5s</button>
+      <button type="button" class="tm-play-btn" data-action="play" aria-label="Play or pause">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
+      <button type="button" class="tm-ctrl-btn" data-action="fwd5" title="Forward 5 seconds">+5s</button>
+      <span class="tm-time" style="margin-left:0.25rem;">00:00.0 / 00:00.0</span>
+      <canvas class="tm-vu-meter" width="64" height="18" title="Live audio output level"></canvas>
 
       <select class="tm-speed-select" aria-label="Playback speed" title="Playback speed">
         <option value="0.25">0.25×</option>
@@ -83,49 +97,50 @@
         <option value="2">2.0×</option>
       </select>
 
-      <button type="button" class="tm-btn tm-btn-sm" data-action="mute" title="Mute / Unmute">🔊</button>
-      <input type="range" class="tm-vol-range" min="0" max="1" step="0.05" value="1" style="width:76px; accent-color:#ea580c;" aria-label="Volume">
+      <button type="button" class="tm-ctrl-btn tm-ctrl-icon" data-action="mute" title="Mute / Unmute" aria-label="Mute">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+      <input type="range" class="tm-vol-range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
     </div>
 
     <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
-      <span style="font-size:0.78rem; color:#94a3b8;">Zoom:</span>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="zoom-out">−</button>
-      <span class="tm-zoom-label" style="font-family:var(--tm-mono); font-size:0.82rem; min-width:26px; text-align:center;">1×</span>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="zoom-in">＋</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="zoom-reset">Reset</button>
+      <span style="font-size:0.76rem; color:#94a3b8; margin-right:0.1rem;">Zoom</span>
+      <button type="button" class="tm-ctrl-btn tm-ctrl-icon" data-action="zoom-out" aria-label="Zoom out">−</button>
+      <span class="tm-zoom-label" style="font-family:var(--tm-mono); font-size:0.8rem; min-width:26px; text-align:center;">1×</span>
+      <button type="button" class="tm-ctrl-btn tm-ctrl-icon" data-action="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="tm-ctrl-btn" data-action="zoom-reset">Reset</button>
 
-      <span style="width:1px; height:20px; background:rgba(255,255,255,0.18); margin:0 0.25rem;"></span>
+      <span style="width:1px; height:20px; background:rgba(255,255,255,0.14); margin:0 0.25rem;"></span>
 
-      <button type="button" class="tm-btn tm-btn-sm" data-action="set-a" title="Set loop start A">Set A</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="set-b" title="Set loop end B">Set B</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="toggle-loop">🔁 Loop OFF</button>
-      <button type="button" class="tm-btn tm-btn-sm" data-action="clear-loop" title="Clear loop">Clear</button>
-      <span class="tm-loop-readout" style="font-family:var(--tm-mono); font-size:0.78rem; color:#38bdf8;"></span>
+      <button type="button" class="tm-ctrl-btn" data-action="set-a" title="Set loop start A">Set A</button>
+      <button type="button" class="tm-ctrl-btn" data-action="set-b" title="Set loop end B">Set B</button>
+      <button type="button" class="tm-ctrl-btn" data-action="toggle-loop">Loop OFF</button>
+      <button type="button" class="tm-ctrl-btn" data-action="clear-loop" title="Clear loop">Clear</button>
+      <span class="tm-loop-readout" style="font-family:var(--tm-mono); font-size:0.76rem; color:#38bdf8;"></span>
     </div>
   </div>
 
-  <!-- Visible Native HTML5 Audio Element (Universal MP3 + WAV + Original Byte-Range streaming) -->
+  <!-- Direct Universal MP3 HTML5 Audio Element with Automatic WAV Fallback -->
   <div style="margin-top:0.85rem;">
-    <audio class="tm-native-audio" controls preload="metadata" style="width:100%; height:36px;">
-      <source src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=mp3" type="audio/mpeg">
-      <source src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=wav" type="audio/wav">
-      <source src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=original">
+    <audio class="tm-native-audio" controls preload="auto"
+           src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=mp3"
+           data-fallback-wav="{% url 'telemeta-item-audio-stream' item.public_id %}?format=wav">
       Your browser does not support HTML5 audio.
     </audio>
   </div>
 
   <div class="tm-markers-list"></div>
 
-  <form data-add-marker-form style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid rgba(255,255,255,0.12); display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+  <form data-add-marker-form style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid rgba(255,255,255,0.08); display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
     <input type="number" step="0.1" min="0" name="time" value="0.0" data-marker-time-input
-           style="width:88px; padding:0.4rem 0.55rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff; font-family:var(--tm-mono);"
+           class="tm-studio-input" style="width:88px; font-family:var(--tm-mono);"
            aria-label="Marker time in seconds">
-    <button type="button" class="tm-btn tm-btn-sm" data-use-playhead title="Use current playhead time">⏱ Now</button>
+    <button type="button" class="tm-ctrl-btn" data-use-playhead title="Use current playhead time">Now</button>
     <input type="text" name="title" placeholder="{% trans 'Marker label (e.g. Vocal entry, Cadence...)' %}" required
-           style="flex:1; min-width:180px; padding:0.4rem 0.65rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff;">
+           class="tm-studio-input" style="flex:1; min-width:180px;">
     <input type="text" name="description" placeholder="{% trans 'Ethnomusicological note (optional)' %}"
-           style="flex:1; min-width:180px; padding:0.4rem 0.65rem; border-radius:6px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff;">
-    <button type="submit" class="tm-btn tm-btn-sm tm-btn-primary">＋ {% trans "Add Marker" %}</button>
+           class="tm-studio-input" style="flex:1; min-width:180px;">
+    <button type="submit" class="tm-btn tm-btn-sm tm-btn-primary">+ {% trans "Add Marker" %}</button>
   </form>
 </section>
 {% else %}
@@ -190,7 +205,7 @@
     <div class="tm-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
         <h3 style="margin:0;">{% trans "Timecoded Annotations" %}</h3>
-        <div style="display:flex; gap:0.3rem;">
+        <div style="display:flex; gap:0.35rem;">
           <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=eaf" title="Export ELAN .eaf">ELAN .eaf</a>
           <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=csv" title="Export CSV">CSV</a>
         </div>
