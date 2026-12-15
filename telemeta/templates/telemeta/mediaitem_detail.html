@@ -120,11 +120,11 @@
     </div>
   </div>
 
-  <!-- Direct Universal MP3 HTML5 Audio Element with Automatic WAV Fallback -->
+  <!-- HTML5 Audio Element (populated with local in-memory Blob URL via /api/ fetch) -->
   <div style="margin-top:0.85rem;">
     <audio class="tm-native-audio" controls preload="auto"
-           src="{% url 'telemeta-item-audio-stream' item.public_id %}?format=mp3"
-           data-fallback-wav="{% url 'telemeta-item-audio-stream' item.public_id %}?format=wav">
+           data-audio-url="/api/items/{{ item.code }}/audio/?format=mp3&amp;blob=1"
+           data-audio-wav-url="/api/items/{{ item.code }}/audio/?format=wav&amp;blob=1">
       Your browser does not support HTML5 audio.
     </audio>
   </div>

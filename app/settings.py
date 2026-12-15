@@ -105,6 +105,8 @@ MIDDLEWARE = [
 ]
 if not DEBUG:
     MIDDLEWARE.append('django.middleware.clickjacking.XFrameOptionsMiddleware')
+else:
+    SECURE_CROSS_ORIGIN_OPENER_POLICY = None
 
 ROOT_URLCONF = 'urls'
 WSGI_APPLICATION = 'wsgi.application'

@@ -231,10 +231,39 @@ def api_item_markers_export(request, code):
     return resp
 
 
+def api_item_audio(request, code):
+    """Serve cached MP3/WAV audio bytes via /api/ for reliable fetch()->Blob playback."""
+    import os
+    from django.http import Http404
+    from telemeta.views.workbench import _get_transcoded_audio_path
+
+    item = get_object_or_404(MediaItem, code=code)
+    if not item.file or not os.path.exists(item.file.path):
+        raise Http404
+
+    fmt = (request.GET.get('format') or 'mp3').strip().lower()
+    if fmt not in ('mp3', 'wav'):
+        fmt = 'mp3'
+    path = _get_transcoded_audio_path(item.file.path, item.code, fmt)
+    with open(path, 'rb') as f:
+        data = f.read()
+
+    if request.GET.get('blob') == '1':
+        ctype = 'application/octet-stream'
+    else:
+        ctype = 'audio/mpeg' if fmt == 'mp3' else 'audio/wav'
+
+    resp = HttpResponse(data, content_type=ctype)
+    resp['Content-Length'] = str(len(data))
+    resp['Cache-Control'] = 'public, max-age=3600'
+    return resp
+
+
 api_urlpatterns = [
     path('', api_root, name='api-root'),
     path('items/', MediaItemViewSet.as_view({'get': 'list'}), name='api-item-list'),
     path('items/<str:code>/', MediaItemViewSet.as_view({'get': 'retrieve'}), name='api-item-detail'),
+    path('items/<str:code>/audio/', api_item_audio, name='api-item-audio'),
     path('items/<str:code>/analysis/', api_item_analysis, name='api-item-analysis'),
     path('items/<str:code>/markers/', api_item_markers, name='api-item-markers'),
     path('items/<str:code>/markers/export/', api_item_markers_export, name='api-item-markers-export'),

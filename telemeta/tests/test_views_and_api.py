@@ -172,6 +172,11 @@ class TestModernViewsAndApi(TestCase):
             self.assertEqual(wav_resp.status_code, 200)
             self.assertEqual(wav_resp['Content-Type'], 'audio/wav')
 
+            api_blob_resp = self.client.get(f'/api/items/{self.item.code}/audio/?format=mp3&blob=1')
+            self.assertEqual(api_blob_resp.status_code, 200)
+            self.assertEqual(api_blob_resp['Content-Type'], 'application/octet-stream')
+            self.assertGreater(len(api_blob_resp.content), 1000)
+
             spec_resp = self.client.get(f'/archives/items/{self.item.code}/grapher/spectrogram_log.png?w=600&h=160')
             self.assertEqual(spec_resp.status_code, 200)
             self.assertEqual(spec_resp['Content-Type'], 'image/png')

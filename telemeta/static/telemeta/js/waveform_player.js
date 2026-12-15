@@ -298,14 +298,54 @@
       }
     }
 
-    function playAudio() {
-      if (!audio) return;
-      wantPause = false;
+    var audioBlobUrl = null;
+    var audioReadyPromise = null;
+
+    function fetchBlobSource(url, mimeType) {
+      return fetch(url, { credentials: 'same-origin' })
+        .then(function (resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.arrayBuffer();
+        })
+        .then(function (buf) {
+          if (audioBlobUrl) {
+            try { URL.revokeObjectURL(audioBlobUrl); } catch (e) {}
+          }
+          var blob = new Blob([buf], { type: mimeType });
+          audioBlobUrl = URL.createObjectURL(blob);
+          audio.src = audioBlobUrl;
+          audio.load();
+          setStatus('');
+          return true;
+        });
+    }
+
+    function loadAudioBlob() {
+      if (!audio) return Promise.resolve(false);
+      var mp3Url = audio.dataset.audioUrl;
+      var wavUrl = audio.dataset.audioWavUrl;
+      if (!mp3Url && !wavUrl) return Promise.resolve(true);
+      if (audioReadyPromise) return audioReadyPromise;
+      setStatus('Loading audio...');
+      audioReadyPromise = fetchBlobSource(mp3Url, 'audio/mpeg').catch(function () {
+        if (wavUrl) {
+          return fetchBlobSource(wavUrl, 'audio/wav');
+        }
+        throw new Error('Unable to fetch audio');
+      }).catch(function (err) {
+        audioReadyPromise = null;
+        setStatus('Audio load error: ' + (err && err.message ? err.message : 'unavailable'));
+        return false;
+      });
+      return audioReadyPromise;
+    }
+
+    function startAudioPlayback() {
+      if (!audio || pendingPlay) return;
       ensureAnalyser();
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(function () {});
       }
-      if (pendingPlay) return;
       var p = audio.play();
       if (p && typeof p.then === 'function') {
         pendingPlay = p;
@@ -327,6 +367,18 @@
           setStatus('Playback notice: ' + (err && err.message ? err.message : 'Unable to start audio'));
         });
       }
+    }
+
+    function playAudio() {
+      if (!audio) return;
+      wantPause = false;
+      if (!audioBlobUrl && (audio.dataset.audioUrl || audio.dataset.audioWavUrl)) {
+        loadAudioBlob().then(function (ok) {
+          if (ok && !wantPause) startAudioPlayback();
+        });
+        return;
+      }
+      startAudioPlayback();
     }
 
     function pauseAudio() {
@@ -625,6 +677,7 @@
 
     renderMarkers();
     drawVuMeter();
+    loadAudioBlob();
     loadGrapher(currentGrapher);
     loadDspAnalysis('GET');
     window.addEventListener('resize', drawOverlay);
