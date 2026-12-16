@@ -482,10 +482,11 @@ def cover_image(obj):
         pass
 
     cls_name = obj.__class__.__name__.lower()
+    v = '?v=11'
     if 'fonds' in cls_name:
-        return base + 'fonds.jpg'
+        return base + 'fonds.jpg' + v
     if 'corpus' in cls_name:
-        return base + 'corpus.jpg'
+        return base + 'corpus.jpg' + v
 
     text = ' '.join([
         str(getattr(obj, 'code', '') or ''),
@@ -495,11 +496,17 @@ def cover_image(obj):
     ]).lower()
 
     if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle')):
-        return base + 'maqam.jpg'
-    if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'oiwake', 'sakura', 'hauta')):
-        return base + 'koto.jpg'
-    if any(k in text for k in ('chant', '1909', 'horachmim', 'europe', 'france', 'fr_', 'breton', 'gavotte', 'poland')):
-        return base + 'chant.jpg'
-    if any(k in text for k in ('mali', 'kora', 'africa', 'bamako', 'segou', 'duga')):
-        return base + 'kora.jpg'
-    return base + 'corpus.jpg'
+        return base + 'maqam.jpg' + v
+    if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen')):
+        return base + 'oiwake.jpg' + v
+    if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
+        return base + 'koto.jpg' + v
+    if any(k in text for k in ('breton', 'gavotte', 'finistere', 'finistère', 'fest-noz', 'france', 'fr_')):
+        return base + 'breton.jpg' + v
+    if any(k in text for k in ('chant', '1909', 'horachmim', 'poland', 'liturgical', 'europe')):
+        return base + 'chant.jpg' + v
+    if any(k in text for k in ('griot', 'segou', 'mali_002')):
+        return base + 'griot.jpg' + v
+    if any(k in text for k in ('mali', 'kora', 'africa', 'bamako', 'duga')):
+        return base + 'kora.jpg' + v
+    return base + 'corpus.jpg' + v

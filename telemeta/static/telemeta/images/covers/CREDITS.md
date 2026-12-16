@@ -1,0 +1,11 @@
+# Authentic Archival Photograph Credits (Wikimedia Commons)
+
+- `fonds.jpg` — Fonds Marceau Gast — CNRS MédiHAL Field Recording Kit (CC0, Wikimedia Commons)
+- `corpus.jpg` — Traditional Musical Instruments Collection (CC BY-SA 4.0, Wikimedia Commons)
+- `maqam.jpg` — Traditional Arabic Oud Workshop, Damascus (CC BY 4.0, Wikimedia Commons)
+- `koto.jpg` — Playing the Japanese 13-String Koto (CC BY 2.0, Wikimedia Commons)
+- `oiwake.jpg` — Japanese Traditional Shamisen Player Outdoors, 1914 by Elstner Hilton (CC BY 2.0, Wikimedia Commons)
+- `chant.jpg` — Great Synagogue in Katowice, Poland, 1918–1939 (Public Domain, Wikimedia Commons)
+- `breton.jpg` — Fest-Noz Plabennec, Finistère, Brittany, 2016 (CC BY-SA 4.0, Wikimedia Commons)
+- `kora.jpg` — La kora, instrument rituel et mémoire vivante (CC BY-SA 4.0, Wikimedia Commons)
+- `griot.jpg` — Traditional Musicians of Mali (CC BY 4.0, Wikimedia Commons)
