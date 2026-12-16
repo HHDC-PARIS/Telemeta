@@ -497,10 +497,14 @@ def cover_image(obj):
 
     if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle')):
         return base + 'maqam.jpg' + v
-    if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen')):
+    if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen', 'nag-uta', 'ha-uta', 'urashima', 'umenimo')):
         return base + 'oiwake.jpg' + v
     if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
         return base + 'koto.jpg' + v
+    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012')):
+        return base + 'guinea.jpg' + v
+    if any(k in text for k in ('hungary', 'hongrie', 'csenki', '1964_013')):
+        return base + 'hungary.jpg' + v
     if any(k in text for k in ('breton', 'gavotte', 'finistere', 'finistère', 'fest-noz', 'france', 'fr_')):
         return base + 'breton.jpg' + v
     if any(k in text for k in ('chant', '1909', 'horachmim', 'poland', 'liturgical', 'europe')):
@@ -509,4 +513,6 @@ def cover_image(obj):
         return base + 'griot.jpg' + v
     if any(k in text for k in ('mali', 'kora', 'africa', 'bamako', 'duga')):
         return base + 'kora.jpg' + v
+    if 'crem' in text:
+        return base + 'fonds.jpg' + v
     return base + 'corpus.jpg' + v

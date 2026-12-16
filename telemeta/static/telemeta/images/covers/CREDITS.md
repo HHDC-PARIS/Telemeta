@@ -9,3 +9,5 @@
 - `breton.jpg` — Fest-Noz Plabennec, Finistère, Brittany, 2016 (CC BY-SA 4.0, Wikimedia Commons)
 - `kora.jpg` — La kora, instrument rituel et mémoire vivante (CC BY-SA 4.0, Wikimedia Commons)
 - `griot.jpg` — Traditional Musicians of Mali (CC BY 4.0, Wikimedia Commons)
+- `guinea.jpg` — File:Djembé Forla 09.jpg (CC BY-SA 4.0, Wikimedia Commons)
+- `hungary.jpg` — File:Cimbalom music concert performers in Stará Aréna, Ostrava 2025-05-01 05.jpg (CC BY-SA 4.0, Wikimedia Commons)
