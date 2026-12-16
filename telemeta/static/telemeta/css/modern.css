@@ -1,13 +1,20 @@
-/* Telemeta 2.0 — Modern Light Glass & Depth + Studio Audio Workbench */
+/* Telemeta 2.0 — 2026 Glossy Liquid Glass & Studio Audio Workbench */
+@view-transition { navigation: auto; }
+
+@keyframes tmFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 :root {
-  --tm-bg: #eef1f6;
+  --tm-bg: #eaeef5;
   --tm-bg-wash:
-    radial-gradient(ellipse 75% 55% at 15% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
-    radial-gradient(ellipse 65% 50% at 85% 5%, rgba(234, 88, 12, 0.10), transparent 58%),
-    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 65%);
-  --tm-surface: rgba(255, 255, 255, 0.84);
+    radial-gradient(ellipse 72% 52% at 12% -6%, rgba(56, 189, 248, 0.22), transparent 58%),
+    radial-gradient(ellipse 68% 52% at 88% 2%, rgba(234, 88, 12, 0.14), transparent 56%),
+    radial-gradient(ellipse 75% 58% at 50% 102%, rgba(99, 102, 241, 0.14), transparent 64%);
+  --tm-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
   --tm-surface-solid: #ffffff;
-  --tm-surface-alt: rgba(241, 245, 249, 0.85);
+  --tm-surface-alt: rgba(241, 245, 249, 0.78);
   --tm-border: rgba(15, 23, 42, 0.08);
   --tm-border-strong: rgba(15, 23, 42, 0.15);
   --tm-ink: #0f172a;
@@ -16,29 +23,34 @@
   --tm-accent: #c84b18;
   --tm-accent-bright: #e3612b;
   --tm-accent-hover: #a83c10;
-  --tm-accent-soft: rgba(200, 75, 24, 0.10);
+  --tm-accent-soft: rgba(200, 75, 24, 0.11);
   --tm-obsidian: #0c101a;
   --tm-obsidian-elevated: #141b2d;
-  --tm-radius: 18px;
+  --tm-radius: 20px;
   --tm-radius-sm: 12px;
   --tm-radius-pill: 999px;
+  --tm-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --tm-shadow-sm:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 2px 6px rgba(15, 23, 42, 0.05),
-    0 10px 24px rgba(15, 23, 42, 0.06);
+    inset 0 1px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(15, 23, 42, 0.05),
+    0 14px 32px rgba(15, 23, 42, 0.07);
   --tm-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 4px 12px rgba(15, 23, 42, 0.07),
-    0 20px 44px rgba(15, 23, 42, 0.10);
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 20px rgba(15, 23, 42, 0.08),
+    0 26px 54px rgba(15, 23, 42, 0.13);
   --tm-shadow-lg:
-    0 16px 48px rgba(15, 23, 42, 0.18),
-    0 4px 14px rgba(15, 23, 42, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 56px rgba(15, 23, 42, 0.22),
+    0 6px 18px rgba(15, 23, 42, 0.10);
   --tm-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --tm-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --tm-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -58,23 +70,25 @@ body {
 a {
   color: var(--tm-accent);
   text-decoration: none;
-  transition: color 0.16s ease;
+  transition: color 0.18s var(--tm-ease-spring), opacity 0.18s ease;
 }
 a:hover { color: var(--tm-accent-hover); }
 
 svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
-/* Frosted Light Glass Sticky Header */
+/* Glossy Liquid Glass Sticky Header */
 .tm-header {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.66) 100%);
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
   color: var(--tm-ink);
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 6px 28px rgba(15, 23, 42, 0.06);
 }
 
 .tm-header-inner {
@@ -804,10 +818,20 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 }
 
 /* Tables & Detail Layout */
+.tm-main {
+  animation: tmFadeUp 0.34s var(--tm-ease-spring) both;
+}
+
 .tm-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
   gap: 1.5rem;
+  align-items: start;
+}
+
+.tm-detail-grid > *,
+.tm-detail-grid aside {
+  min-width: 0;
 }
 
 @media (max-width: 860px) {
@@ -815,14 +839,63 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 }
 
 .tm-panel {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
   background: var(--tm-surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--tm-radius);
   padding: 1.45rem;
   box-shadow: var(--tm-shadow-sm);
   margin-bottom: 1.25rem;
+  transition: box-shadow 0.25s var(--tm-ease-spring), transform 0.25s var(--tm-ease-spring);
+}
+
+.tm-card {
+  position: relative;
+}
+
+.tm-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 42%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.7;
+  transition: opacity 0.28s var(--tm-ease-spring);
+}
+
+.tm-card:hover::before {
+  opacity: 1;
+}
+
+.tm-btn {
+  transition:
+    background 0.2s var(--tm-ease-spring),
+    border-color 0.2s var(--tm-ease-spring),
+    transform 0.18s var(--tm-ease-spring),
+    box-shadow 0.22s var(--tm-ease-spring);
+}
+
+.tm-btn:active {
+  transform: scale(0.97);
+}
+
+.tm-btn-primary {
+  background: linear-gradient(180deg, #ee733c 0%, #c84b18 52%, #b03d0f 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 6px 18px rgba(200, 75, 24, 0.28);
+}
+
+.tm-btn-primary:hover {
+  background: linear-gradient(180deg, #f47e49 0%, #d4541f 52%, #b84212 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    0 10px 24px rgba(200, 75, 24, 0.38);
 }
 
 .tm-facet-heading {
@@ -838,17 +911,18 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.34rem 0.55rem;
-  margin: 0 -0.55rem;
-  border-radius: 9px;
+  padding: 0.36rem 0.6rem;
+  margin: 0 -0.6rem;
+  border-radius: 10px;
   font-size: 0.86rem;
   color: var(--tm-ink);
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: background 0.18s var(--tm-ease-spring), color 0.18s var(--tm-ease-spring), transform 0.18s var(--tm-ease-spring);
 }
 
 .tm-facet-link:hover {
-  background: rgba(15, 23, 42, 0.05);
+  background: rgba(15, 23, 42, 0.055);
   color: var(--tm-accent);
+  transform: translateX(2px);
 }
 
 .tm-facet-link.is-active {
@@ -871,22 +945,46 @@ svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
 
 .tm-panel h2, .tm-panel h3 {
   font-family: var(--tm-display);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0 0 0.95rem;
-  font-size: 1.18rem;
+  font-size: 1.15rem;
   color: var(--tm-obsidian);
 }
 
 .tm-dl {
   display: grid;
-  grid-template-columns: 165px 1fr;
-  gap: 0.55rem 1rem;
+  grid-template-columns: minmax(90px, 130px) minmax(0, 1fr);
+  gap: 0.55rem 0.9rem;
   margin: 0;
-  font-size: 0.91rem;
+  font-size: 0.9rem;
 }
 
-.tm-dl dt { color: var(--tm-ink-subtle); font-weight: 500; }
-.tm-dl dd { margin: 0; color: var(--tm-ink); }
+aside .tm-dl {
+  grid-template-columns: minmax(76px, 94px) minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  font-size: 0.86rem;
+}
+
+.tm-dl dt {
+  color: var(--tm-ink-subtle);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.tm-dl dd {
+  margin: 0;
+  color: var(--tm-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tm-dl dd .tm-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 .tm-table {
   width: 100%;

@@ -1,141 +1,90 @@
 {% extends "telemeta/base.html" %}
-{% load i18n %}
-{% load telemeta_tags %}
+{% load i18n telemeta_tags %}
 
-{% block head_title %}{% trans type %}{{resource|prepend:' : '}} - {{ block.super }}{% endblock %}
-
-{% block extra_javascript %}
-<script src="{{ STATIC_URL }}telemeta/js/popupdiv.js" type="text/javascript"></script>
-<script src="{{ STATIC_URL }}telemeta/js/playlist.js" type="text/javascript"></script>
-<script>
-{% if user.is_authenticated %}
-jQuery(document).ready(function(){
-    var p = playlistUtils;
-
-    {% for playlist in playlists %}
-    p.addPlaylist('{{ playlist.playlist.title }}','{{playlist.playlist.public_id}}');
-    {% endfor %}
-
-    {% if resource %}
-    var anchor = jQuery('#_add_to_playlist');
-    if(anchor.length){
-        anchor.click(function(){
-            p.showAddResourceToPlaylist(anchor,'{{type}}','{{resource.id}}',gettrans('resource added to the selected playlist'));return false;
-            });
-            }
-    {% endif %}
-    });
-    {% endif %}
-    </script>
-{% endblock %}
-
-{% if resource %}
-
-{% block title %}
-    <img src="{{ STATIC_URL }}telemeta/images/{{ type }}.png" style="vertical-align:middle" />
-    {{ type|capitalize }} : {{ resource.title }}
-{% endblock %}
-
-{% block title_buttons %}
-<div class="fixedWidthAsPlayer">
-    {% if perms.telemeta.change_mediacorpus or perms.telemeta.change_mediafonds %}
-    <a href="{% url "telemeta-resource-edit" type resource.public_id %}">
-      <button type="button" class="btn btn-default">
-        <span class="glyphicon glyphicon-edit"></span> {% trans "Edit" %}
-      </button>
-    </a>
-    <a href="{% url "telemeta-resource-copy" type resource.public_id %}">
-      <button type="button" class="btn btn-default">
-        <span class="glyphicon glyphicon-copy"></span> {% trans "Copy" %}
-      </button>
-    </a>
-    {% endif %}
-    {% if user.is_authenticated %}
-    <a id="_add_to_playlist" href='#'>
-      <button type="button" class="btn btn-default">
-        <span class="glyphicon glyphicon-pushpin"></span> {% trans "List" %}
-      </button>
-    </a>
-    {% endif %}
-    {% if type == 'corpus' and user.is_superuser %}
-    <a id="_export_epub" href="{% url "telemeta-resource-password-epub" type resource.public_id %}">
-      <button type="button" class="btn btn-default">
-        <span class="glyphicon glyphicon-book"></span> {% trans "Epub" %}
-      </button>
-    </a>
-    {% endif %}
-</div>
-{% endblock %}
+{% block head_title %}{{ resource.title|default:resource.public_id }}{% endblock %}
 
 {% block content %}
-      {% block infos %}
-        <div class="intro">
-        </div>
+<div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+  <img class="tm-detail-thumb" src="{{ resource|cover_image }}" alt="{{ resource.title|default:resource.public_id }}">
+  <div style="min-width:0; flex:1;">
+    <div class="tm-meta" style="margin-bottom:0.35rem;">
+      <a href="/archives/{{ type }}/">&larr; {% trans type|title %}</a>
+      <span>·</span>
+      <span class="tm-badge tm-badge-mono">{{ resource.public_id }}</span>
+    </div>
+    <h1 class="tm-section-title" style="font-size:1.8rem;">{{ resource.title|default:resource.public_id }}</h1>
+  </div>
+</div>
 
-        <div class="infos">
-        {% block general_info %}
-            <dl class="listing">
-              {% for field in resource.get_fields %}
-               {% if "id" in field.name or "description" == field.name or "public_access" == field.name %}
-                {{ field.label_tag.as_hidden }}{{ field.as_hidden }}
-               {% elif field.get_internal_type == 'TextField' %}
-                 <dt>{% trans field.verbose_name|capitalize %}</dt>
-                 <dd>{{ resource|get_attr:field.name|html_line_break|safe }}</dd>
-               {% else %}
-                {% dl_field resource field.name %}
-               {% endif %}
-              {% endfor %}
-              {% dl_field resource "computed_duration" %}
-              {% for parent in parents %}
-              <dt>{% trans parent.element_type|capitalize %}</dt>
-              <dd><a href="{% url "telemeta-resource-detail" parent.element_type parent.public_id %}">{{ parent.title }}</a></dd>
-               {% endfor %}
-              {% if last_revision %}
-               <dt>{% trans "Last modification" %}</dt>
-               <dd>{{ last_revision.time }} {% if user.is_authenticated %}(<a href="{% url "telemeta-profile-detail" last_revision.user.username %}">{{last_revision.user.username}}</a>){% endif %}</dd>
-              {% endif %}
-            </dl>
-
-        {% endblock general_info %}
-
-        {% if related_media %}
-        <div class="extraInfos">
-            {% block related %}
-                {% include "telemeta/inc/resource_related.html" %}
-            {% endblock related %}
-        </div>
+<div class="tm-detail-grid">
+  <div>
+    <div class="tm-panel">
+      <h2>
+        {% if type == 'fonds' %}
+          {% trans "Corpus & Sub-Collections in this Fonds" %}
+        {% else %}
+          {% trans "Collections in this Corpus" %}
         {% endif %}
-
-        <div class="extraInfos">
-        <h4><img src="{{ STATIC_URL }}telemeta/images/item_title.png" style="vertical-align:middle" />{{resource.children_type|capitalize }} </h4>
-        {% with resource.children.all as children %}
-            {% include "telemeta/inc/children_list.html" %}
-        {% endwith %}
-        </div>
-
+        ({{ children|length }})
+      </h2>
+      {% if children %}
+      <div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+        {% for child in children %}
+        <article class="tm-card">
+          {% if type == 'fonds' %}
+          <a class="tm-card-media" href="{% url 'telemeta-resource-detail' 'corpus' child.public_id %}">
+            <img class="tm-card-cover" src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}">
+            <span class="tm-card-badge-overlay">{{ child.public_id }}</span>
+          </a>
+          <h3 class="tm-card-title">
+            <a href="{% url 'telemeta-resource-detail' 'corpus' child.public_id %}">{{ child.title|default:child.public_id }}</a>
+          </h3>
+          {% else %}
+          <a class="tm-card-media" href="{% url 'telemeta-collection-detail' child.public_id %}">
+            <img class="tm-card-cover" src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}">
+            <span class="tm-card-badge-overlay">{{ child.items.count }} {% trans "items" %}</span>
+          </a>
+          <h3 class="tm-card-title">
+            <a href="{% url 'telemeta-collection-detail' child.public_id %}">{{ child.title|default:child.public_id }}</a>
+          </h3>
+          {% endif %}
+          {% if child.descriptions or child.description %}
+          <p style="margin:0; font-size:0.85rem; color:var(--tm-ink-muted); line-height:1.5;">
+            {{ child.descriptions|default:child.description|truncatewords:20 }}
+          </p>
+          {% endif %}
+        </article>
+        {% endfor %}
       </div>
-    {% endblock infos %}
+      {% else %}
+      <p class="tm-meta">{% trans "No child entries linked yet." %}</p>
+      {% endif %}
+    </div>
+  </div>
 
-    {% block dublincore %}
-    <a href="{% url "telemeta-resource-dublincore" type resource.public_id %}" style="float:left;margin-top:0.5em;margin-bottom:1em">
-      <button type="button" class="btn btn-default">
-        <img src="{{ STATIC_URL}}telemeta/images/dublin_core.png" /> Dublin Core
-      </button>
-    </a>
-    {% endblock dublincore %}
-
-{% endblock content %}
-
-{% block delete %}
-{% if user.is_authenticated and perms.telemeta.delete_mediaresource %}
-    <a href="#" onclick="if(confirm(gettrans('delete the item permanently?'))){window.location.href='{% url "telemeta-resource-delete" type resource.public_id %}';};return false;" style="float:right;margin-top:0.5em;margin-bottom:1em">
-      <button type="button" class="btn btn-default">
-        <span class="glyphicon glyphicon-trash"></span> {% trans "Delete" %}
-      </button>
-    </a>
-{% endif %}
-{% endblock delete %}
-
-{% else %}
-    <p>{% trans "No such resource" %}</p>
-{% endif %}
+  <aside>
+    <div class="tm-panel">
+      <h3>{% trans type|title %} {% trans "Metadata" %}</h3>
+      <dl class="tm-dl">
+        <dt>{% trans "Code" %}</dt><dd><span class="tm-badge tm-badge-mono">{{ resource.code }}</span></dd>
+        {% if resource.descriptions %}<dt>{% trans "Description" %}</dt><dd>{{ resource.descriptions }}</dd>{% endif %}
+        {% if resource.recorded_from_year %}<dt>{% trans "Period" %}</dt><dd>{{ resource.recorded_from_year }}{% if resource.recorded_to_year %} – {{ resource.recorded_to_year }}{% endif %}</dd>{% endif %}
+        {% if resource.public_access %}<dt>{% trans "Access" %}</dt><dd>{{ resource.public_access }}</dd>{% endif %}
+      </dl>
+      {% if parents %}
+      <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--tm-border);">
+        <div class="tm-facet-heading">{% trans "Parent Fonds" %}</div>
+        <div style="display:flex; flex-direction:column; gap:0.35rem;">
+          {% for p in parents %}
+          <a href="{% url 'telemeta-resource-detail' 'fonds' p.public_id %}" style="font-weight:600; font-size:0.88rem;">{{ p.title|default:p.public_id }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-resource-dublincore' type resource.public_id %}">Dublin Core</a>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

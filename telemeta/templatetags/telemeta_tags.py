@@ -220,9 +220,9 @@ def dl_field(parser, token):
     return DescriptionListFieldNode(model, attr, join_with=join_with, show_empty=show_empty)
 
 @register.filter
-def prepend(str, prefix):
-    if str:
-        return prefix + str(str)
+def prepend(value, prefix):
+    if value:
+        return str(prefix) + str(value)
     return ''
 
 @register.simple_tag
