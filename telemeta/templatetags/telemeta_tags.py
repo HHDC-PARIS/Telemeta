@@ -495,9 +495,25 @@ def cover_image(obj):
         str(getattr(obj, 'location', '') or ''),
     ]).lower()
 
+    if any(k in text for k in ('damas', 'syria', 'syrie', 'muezzin')):
+        return base + 'damascus.jpg' + v
+    if any(k in text for k in ('tunisi', 'mezm', 'derwisch', 'maghreb')):
+        return base + 'tunisia.jpg' + v
     if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle')):
         return base + 'maqam.jpg' + v
-    if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen', 'nag-uta', 'ha-uta', 'urashima', 'umenimo')):
+    if any(k in text for k in ('china', 'chine', 'kun ch', 'hsi-pi', 'pang-ts', 'pipa', 'guqin')):
+        return base + 'china.jpg' + v
+    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang')):
+        return base + 'bali.jpg' + v
+    if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval')):
+        return base + 'india.jpg' + v
+    if any(k in text for k in ('spain', 'espagne', 'flamenco', 'granadina', 'fandanguillo', 'guajira', 'andalus')):
+        return base + 'spain.jpg' + v
+    if any(k in text for k in ('iran', 'persian', 'setar', 'santur')):
+        return base + 'iran.jpg' + v
+    if any(k in text for k in ('peru', 'ande', 'charango', 'quena')):
+        return base + 'andes.jpg' + v
+    if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen', 'nag-uta', 'ha-uta', 'urashima', 'umenimo', 'shinnai')):
         return base + 'oiwake.jpg' + v
     if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
         return base + 'koto.jpg' + v

@@ -89,6 +89,16 @@ class HomeView(object):
             sound_pub_item = sound_items[indexes[0]]
             sound_pub_items = [sound_items[indexes[i]] for i in range(1, N)]
 
+        crem_qs = sound_items.filter(code__startswith='CNRSMH_').select_related('collection', 'location').order_by('-id')
+        commons_qs = sound_items.exclude(code__startswith='CNRSMH_').select_related('collection', 'location').order_by('-id')
+        crem_list = list(crem_qs[:12])
+        commons_list = list(commons_qs[:10])
+        spotlight = (
+            sound_items.filter(code='CNRSMH_E_1932_006_008_006_02').select_related('collection', 'location').first()
+            or (crem_list[0] if crem_list else (commons_list[0] if commons_list else None))
+        )
+        quick_tracks = list(sound_items.select_related('collection', 'location').order_by('-id')[:12])
+
         context = {
             'page_content': pages.get_page_content(request, 'home', ignore_slash_issue=True),
             'sound_pub_items': sound_pub_items,
@@ -97,8 +107,12 @@ class HomeView(object):
             'items_count': MediaItem.objects.count(),
             'sound_items_count': count,
             'locations_count': Location.objects.count(),
-            'recent_collections': MediaCollection.objects.order_by('-id')[:6],
-            'featured_items': list(sound_items[:6]),
+            'spotlight_item': spotlight,
+            'crem_items': crem_list,
+            'commons_items': commons_list,
+            'recent_collections': list(MediaCollection.objects.order_by('-id')[:12]),
+            'featured_items': crem_list[:6] or quick_tracks[:6],
+            'quick_tracks': quick_tracks,
         }
         return HttpResponse(template.render(context, request))
 

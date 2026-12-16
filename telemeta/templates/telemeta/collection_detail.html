@@ -44,9 +44,16 @@
             <td>{{ item.location|default:"—" }}</td>
             <td style="text-align:center;">
               {% if item.file %}
-              <a class="tm-icon-play" href="{% url 'telemeta-item-detail' item.public_id %}" title="{% trans 'Open Audio Workbench' %}" aria-label="Play {{ item.title|default:item.public_id }}">
+              <button type="button" class="tm-icon-play"
+                      data-stream-play
+                      data-code="{{ item.code }}"
+                      data-title="{{ item.title|default:item.public_id }}"
+                      data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+                      data-cover="{{ item|cover_image }}"
+                      data-url="{% url 'telemeta-item-detail' item.public_id %}"
+                      title="{% trans 'Stream immediately' %}" aria-label="Play {{ item.title|default:item.public_id }}">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-              </a>
+              </button>
               {% else %}
               <span class="tm-meta">—</span>
               {% endif %}
