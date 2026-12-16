@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{% organization %}{% endblock %} — Telemeta</title>
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=9">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c84b18'/%3E%3Cpath d='M7 16v0M11 11v10M16 6v20M21 12v8M25 16v0' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=10">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -22,19 +23,19 @@
       </a>
 
       <nav class="tm-nav" aria-label="Main navigation">
-        <a href="{% url 'telemeta-home' %}">{% trans "Home" %}</a>
-        <a href="/archives/fonds/">{% trans "Fonds" %}</a>
-        <a href="/archives/corpus/">{% trans "Corpus" %}</a>
-        <a href="{% url 'telemeta-collections' %}">{% trans "Collections" %}</a>
-        <a href="{% url 'telemeta-items' %}">{% trans "Items" %}</a>
-        <a href="{% url 'telemeta-geo-continents' %}">{% trans "Geo Atlas" %}</a>
-        <a href="{% url 'haystack_search' %}">{% trans "Search" %}</a>
+        <a href="{% url 'telemeta-home' %}"{% if request.path == '/' %} class="active"{% endif %}>{% trans "Home" %}</a>
+        <a href="/archives/fonds/"{% if '/archives/fonds' in request.path %} class="active"{% endif %}>{% trans "Fonds" %}</a>
+        <a href="/archives/corpus/"{% if '/archives/corpus' in request.path %} class="active"{% endif %}>{% trans "Corpus" %}</a>
+        <a href="{% url 'telemeta-collections' %}"{% if '/archives/collections' in request.path %} class="active"{% endif %}>{% trans "Collections" %}</a>
+        <a href="{% url 'telemeta-items' %}"{% if '/archives/items' in request.path %} class="active"{% endif %}>{% trans "Items" %}</a>
+        <a href="{% url 'telemeta-geo-continents' %}"{% if '/geo' in request.path %} class="active"{% endif %}>{% trans "Geo Atlas" %}</a>
+        <a href="{% url 'haystack_search' %}"{% if '/search' in request.path %} class="active"{% endif %}>{% trans "Search" %}</a>
         <a href="{% url 'telemeta-item-upload' %}" class="tm-nav-cta">+ {% trans "Upload" %}</a>
-        <a href="/api/">API</a>
+        <a href="/api/"{% if '/api/' in request.path %} class="active"{% endif %}>API</a>
         {% if user.is_authenticated %}
           <a href="{% url 'telemeta-logout' %}">{% trans "Logout" %} ({{ user.username }})</a>
         {% else %}
-          <a href="{% url 'telemeta-login' %}">{% trans "Sign in" %}</a>
+          <a href="{% url 'telemeta-login' %}"{% if '/login' in request.path %} class="active"{% endif %}>{% trans "Sign in" %}</a>
         {% endif %}
       </nav>
 
@@ -66,6 +67,6 @@
     </div>
   </footer>
 
-  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=9"></script>
+  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=10"></script>
 </body>
 </html>

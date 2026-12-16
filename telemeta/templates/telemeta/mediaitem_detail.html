@@ -142,6 +142,12 @@
            class="tm-studio-input" style="flex:1; min-width:180px;">
     <button type="submit" class="tm-btn tm-btn-sm tm-btn-primary">+ {% trans "Add Marker" %}</button>
   </form>
+  <div style="margin-top:0.65rem; display:flex; gap:0.85rem; flex-wrap:wrap; font-size:0.74rem; color:#94a3b8;">
+    <span><kbd class="tm-kbd">Space</kbd> {% trans "Play / Pause" %}</span>
+    <span><kbd class="tm-kbd">←</kbd> <kbd class="tm-kbd">→</kbd> {% trans "Seek ±1s" %}</span>
+    <span><kbd class="tm-kbd">L</kbd> {% trans "Toggle A–B Loop" %}</span>
+    <span>{% trans "Click anywhere on waveform or spectrogram to seek" %}</span>
+  </div>
 </section>
 {% else %}
 <div class="tm-panel">

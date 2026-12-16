@@ -170,7 +170,12 @@
       ctx.clearRect(0, 0, width, height);
 
       var dur = getDuration();
-      var isSpec = (currentGrapher === 'spectrogram_log' || currentGrapher === 'spectrogram_linear');
+      var isSpec = (
+        currentGrapher === 'spectrogram_log' ||
+        currentGrapher === 'spectrogram_broadband' ||
+        currentGrapher === 'spectrogram_praat' ||
+        currentGrapher === 'spectrogram_linear'
+      );
       var plotWidth = isSpec ? width * (1152 / 1200) : width;
 
       // Draw A-B loop shaded region
@@ -205,7 +210,7 @@
         });
       }
 
-      // Draw playhead
+      // Draw playhead and auto-follow when zoomed in
       if (dur && audio) {
         var px = (audio.currentTime / dur) * plotWidth;
         ctx.strokeStyle = '#ffffff';
@@ -214,6 +219,14 @@
         ctx.moveTo(px, 0);
         ctx.lineTo(px, height);
         ctx.stroke();
+
+        if (zoom > 1 && scrollWrap && !audio.paused) {
+          var viewLeft = scrollWrap.scrollLeft;
+          var viewW = scrollWrap.clientWidth;
+          if (px < viewLeft + 40 || px > viewLeft + viewW - 60) {
+            scrollWrap.scrollLeft = Math.max(0, px - viewW * 0.3);
+          }
+        }
       }
     }
 

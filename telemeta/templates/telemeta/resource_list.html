@@ -5,22 +5,22 @@
 
 {% block content %}
 <div class="tm-section-header">
-  <h1 class="tm-section-title" style="font-size:1.65rem;">{% trans type|title %}</h1>
+  <h1 class="tm-section-title" style="font-size:1.75rem;">{% trans type|title %}</h1>
 </div>
 
 {% if object_list %}
 <div class="tm-grid">
   {% for obj in object_list %}
   <article class="tm-card">
-    <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">
+    <a class="tm-card-media" href="{% url 'telemeta-resource-detail' type obj.public_id %}">
       <img class="tm-card-cover" src="{{ obj|cover_image }}" alt="{{ obj.title|default:obj.public_id }}">
+      <span class="tm-card-badge-overlay">{{ obj.public_id }}</span>
     </a>
-    <div class="tm-meta"><span class="tm-badge tm-badge-mono">{{ obj.public_id }}</span></div>
     <h2 class="tm-card-title">
       <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
     </h2>
     {% if obj.descriptions %}
-    <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted);">{{ obj.descriptions|truncatewords:28 }}</p>
+    <p style="margin:0; font-size:0.86rem; color:var(--tm-ink-muted); line-height:1.55;">{{ obj.descriptions|truncatewords:26 }}</p>
     {% endif %}
   </article>
   {% endfor %}
