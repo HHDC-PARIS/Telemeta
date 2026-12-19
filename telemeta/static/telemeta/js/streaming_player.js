@@ -70,7 +70,7 @@
       document.querySelectorAll('[data-stream-play]').forEach(function (el) {
         var active = el.dataset.code === currentCode && isPlaying;
         el.classList.toggle('is-playing', active);
-        var card = el.closest('.tm-album-card, .tm-track-row, .tm-card');
+        var card = el.closest('.tm-poster-card, .tm-album-card, .tm-track-row, .tm-card');
         if (card) card.classList.toggle('is-playing', active);
       });
     }
@@ -129,7 +129,10 @@
       currentCode = track.code;
       currentIndex = queue.findIndex(function (t) { return t.code === track.code; });
       renderMeta(track);
+      document.body.classList.remove('tm-dock-hidden');
+      try { localStorage.setItem('tm_dock_hidden', '0'); } catch (e) {}
       dock.classList.add('is-active');
+      if (typeof renderQueue === 'function') renderQueue();
       if (statusEl) statusEl.textContent = 'Buffering…';
       pauseSafe();
 
@@ -246,7 +249,68 @@
       }
     });
 
+    var queueDrawer = document.getElementById('tm-queue-drawer');
+    var queueListEl = document.querySelector('[data-queue-list]');
+    var queueCountEl = document.querySelector('[data-queue-count]');
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderQueue() {
+      if (queueCountEl) queueCountEl.textContent = String(queue.length);
+      if (!queueListEl) return;
+      if (!queue.length) {
+        queueListEl.innerHTML = '<div style="padding:1.25rem; font-size:0.82rem; color:#94a3b8;">No playable tracks on this page yet.</div>';
+        return;
+      }
+      var html = '';
+      queue.forEach(function (t, i) {
+        var active = t.code === currentCode ? ' is-active' : '';
+        html += '<button type="button" class="tm-queue-item' + active + '" data-queue-idx="' + i + '">' +
+          '<img class="tm-queue-thumb" src="' + escapeHtml(t.cover) + '" alt="">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-size:0.83rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.title) + '</div>' +
+            '<div style="font-size:0.72rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.sub || t.code) + '</div>' +
+          '</div>' +
+          (t.code === currentCode ? '<span style="font-size:0.7rem; color:#fdba74; font-weight:700;">NOW</span>' : '') +
+        '</button>';
+      });
+      queueListEl.innerHTML = html;
+      queueListEl.querySelectorAll('[data-queue-idx]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.dataset.queueIdx, 10);
+          if (queue[idx]) loadAndPlay(queue[idx], true);
+        });
+      });
+    }
+
+    // Bind Player Dock Hide / Show toggle
+    try {
+      if (localStorage.getItem('tm_dock_hidden') === '1') {
+        document.body.classList.add('tm-dock-hidden');
+      }
+    } catch (e) {}
+
+    document.querySelectorAll('[data-dock-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var hidden = document.body.classList.toggle('tm-dock-hidden');
+        if (hidden && queueDrawer) queueDrawer.classList.remove('is-open');
+        try { localStorage.setItem('tm_dock_hidden', hidden ? '1' : '0'); } catch (e) {}
+      });
+    });
+
+    // Bind Playlist / Queue Viewer toggle
+    document.querySelectorAll('[data-queue-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buildQueue();
+        renderQueue();
+        if (queueDrawer) queueDrawer.classList.toggle('is-open');
+      });
+    });
+
     // Restore last played track metadata into the dock on page load (idle)
+    buildQueue();
     try {
       var saved = JSON.parse(sessionStorage.getItem('tm_last_track') || 'null');
       if (saved && saved.code) {
@@ -255,6 +319,7 @@
         dock.classList.add('is-active');
       }
     } catch (e) {}
+    renderQueue();
   });
 })();
 

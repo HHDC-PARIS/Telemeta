@@ -5,44 +5,42 @@
 
 {% block content %}
 {% if spotlight_items %}
-<!-- Featured Multi-Slide Editorial Spotlight Slider -->
+<!-- Full-Bleed Photo Featured Slider (Zero White Flash Cross-Fade) -->
 <section class="tm-hero-slider" data-hero-slider aria-label="Featured recordings">
   <div class="tm-hero-slides">
     {% for item in spotlight_items %}
     <div class="tm-hero-slide{% if forloop.first %} is-active{% endif %}" data-hero-slide>
-      <div class="tm-spotlight">
-        <div class="tm-spotlight-bg" style="background-image:url('{{ item|cover_image }}');"></div>
-        <img class="tm-spotlight-art" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
-        <div class="tm-spotlight-body">
-          <div class="tm-hero-eyebrow">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h0"/></svg>
-            {% trans "Featured CREM-CNRS Archive" %} · {{ forloop.counter }} / {{ spotlight_items|length }}
-          </div>
-          <h1 class="tm-spotlight-title">{{ item.title|default:item.public_id }}</h1>
-          <p class="tm-spotlight-sub">
-            {% if item.location %}{{ item.location }}{% endif %}
-            {% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}
-            {% if item.collector %} · {{ item.collector }}{% endif %}
-            — {% trans "Stream historic ethnomusicology recordings directly or open the Praat-grade acoustic workbench." %}
-          </p>
-          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="tm-btn tm-btn-primary"
-                    data-stream-play
-                    data-code="{{ item.code }}"
-                    data-title="{{ item.title|default:item.public_id }}"
-                    data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
-                    data-cover="{{ item|cover_image }}"
-                    data-url="{% url 'telemeta-item-detail' item.public_id %}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-              {% trans "Play Now" %}
-            </button>
-            <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-item-detail' item.public_id %}">
-              {% trans "Open Acoustic Workbench" %}
-            </a>
-            <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-geo-continents' %}">
-              {% trans "Explore World Map" %} ({{ locations_count|default:0 }})
-            </a>
-          </div>
+      <img class="tm-hero-photo" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
+      <div class="tm-hero-scrim"></div>
+      <div class="tm-hero-overlay">
+        <div class="tm-hero-eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h0"/></svg>
+          {% trans "Featured CREM-CNRS Archive" %} · {{ forloop.counter }} / {{ spotlight_items|length }}
+        </div>
+        <h1 class="tm-spotlight-title">{{ item.title|default:item.public_id }}</h1>
+        <p class="tm-spotlight-sub">
+          {% if item.location %}{{ item.location }}{% endif %}
+          {% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}
+          {% if item.collector %} · {{ item.collector }}{% endif %}
+          — {% trans "Stream historic ethnomusicology recordings directly or open the Praat-grade acoustic workbench." %}
+        </p>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="tm-btn tm-btn-primary"
+                  data-stream-play
+                  data-code="{{ item.code }}"
+                  data-title="{{ item.title|default:item.public_id }}"
+                  data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+                  data-cover="{{ item|cover_image }}"
+                  data-url="{% url 'telemeta-item-detail' item.public_id %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+            {% trans "Play Now" %}
+          </button>
+          <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-item-detail' item.public_id %}">
+            {% trans "Open Acoustic Workbench" %}
+          </a>
+          <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-geo-continents' %}">
+            {% trans "Explore World Map" %} ({{ locations_count|default:0 }})
+          </a>
         </div>
       </div>
     </div>
@@ -72,7 +70,7 @@
 {% endif %}
 
 {% if crem_items %}
-<!-- Shelf 1: CREM-CNRS — Musée de l'Homme -->
+<!-- Shelf 1: CREM-CNRS — Musée de l'Homme (Full-Bleed Borderless Cards) -->
 <section class="tm-shelf-section" data-shelf-wrap>
   <div class="tm-section-header">
     <div>
@@ -91,26 +89,26 @@
   </div>
   <div class="tm-shelf" data-shelf>
     {% for item in crem_items %}
-    <article class="tm-album-card">
-      <div class="tm-album-art-wrap">
-        <a href="{% url 'telemeta-item-detail' item.public_id %}">
-          <img class="tm-album-art" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" loading="lazy">
-        </a>
-        <button type="button" class="tm-album-play"
-                data-stream-play
-                data-code="{{ item.code }}"
-                data-title="{{ item.title|default:item.public_id }}"
-                data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
-                data-cover="{{ item|cover_image }}"
-                data-url="{% url 'telemeta-item-detail' item.public_id %}"
-                aria-label="Play {{ item.title|default:item.public_id }}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-      </div>
-      <a class="tm-album-title" href="{% url 'telemeta-item-detail' item.public_id %}">{{ item.title|default:item.public_id }}</a>
-      <div class="tm-album-sub">
-        {{ item.location|default:"Archive" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}
-      </div>
+    <article class="tm-poster-card">
+      <a class="tm-poster-link" href="{% url 'telemeta-item-detail' item.public_id %}">
+        <img class="tm-poster-img" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" loading="lazy">
+        <div class="tm-poster-scrim"></div>
+        {% if item.recorded_from_date %}<span class="tm-poster-pill">{{ item.recorded_from_date|date:"Y" }}</span>{% endif %}
+        <div class="tm-poster-caption">
+          <div class="tm-poster-title">{{ item.title|default:item.public_id }}</div>
+          <div class="tm-poster-sub">{{ item.location|default:"CREM-CNRS" }}</div>
+        </div>
+      </a>
+      <button type="button" class="tm-album-play"
+              data-stream-play
+              data-code="{{ item.code }}"
+              data-title="{{ item.title|default:item.public_id }}"
+              data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+              data-cover="{{ item|cover_image }}"
+              data-url="{% url 'telemeta-item-detail' item.public_id %}"
+              aria-label="Play {{ item.title|default:item.public_id }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
     </article>
     {% endfor %}
   </div>
@@ -118,7 +116,7 @@
 {% endif %}
 
 {% if recent_collections %}
-<!-- Shelf 2: Curated Collections (Scrollable Left / Right) -->
+<!-- Shelf 2: Curated Collections (Full-Bleed Borderless Cards, Scrollable Left / Right) -->
 <section class="tm-shelf-section" data-shelf-wrap>
   <div class="tm-section-header">
     <div>
@@ -137,13 +135,16 @@
   </div>
   <div class="tm-shelf" data-shelf>
     {% for col in recent_collections %}
-    <article class="tm-album-card">
-      <a class="tm-album-art-wrap" href="{% url 'telemeta-collection-detail' col.public_id %}">
-        <img class="tm-album-art" src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}" loading="lazy">
-        <span class="tm-card-badge-overlay">{{ col.items.count }} {% trans "tracks" %}</span>
+    <article class="tm-poster-card">
+      <a class="tm-poster-link" href="{% url 'telemeta-collection-detail' col.public_id %}">
+        <img class="tm-poster-img" src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}" loading="lazy">
+        <div class="tm-poster-scrim"></div>
+        <span class="tm-poster-pill">{{ col.items.count }} {% trans "tracks" %}</span>
+        <div class="tm-poster-caption">
+          <div class="tm-poster-title">{{ col.title|default:col.public_id }}</div>
+          <div class="tm-poster-sub">{{ col.collector|default:col.creator|default:col.public_id }}</div>
+        </div>
       </a>
-      <a class="tm-album-title" href="{% url 'telemeta-collection-detail' col.public_id %}">{{ col.title|default:col.public_id }}</a>
-      <div class="tm-album-sub">{{ col.collector|default:col.creator|default:col.public_id }}</div>
     </article>
     {% endfor %}
   </div>
@@ -151,7 +152,7 @@
 {% endif %}
 
 {% if commons_items %}
-<!-- Shelf 3: World Traditional Music (Wikimedia Commons & Field Tapes) -->
+<!-- Shelf 3: World Traditional Music (Full-Bleed Borderless Cards) -->
 <section class="tm-shelf-section" data-shelf-wrap>
   <div class="tm-section-header">
     <div>
@@ -169,24 +170,26 @@
   </div>
   <div class="tm-shelf" data-shelf>
     {% for item in commons_items %}
-    <article class="tm-album-card">
-      <div class="tm-album-art-wrap">
-        <a href="{% url 'telemeta-item-detail' item.public_id %}">
-          <img class="tm-album-art" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" loading="lazy">
-        </a>
-        <button type="button" class="tm-album-play"
-                data-stream-play
-                data-code="{{ item.code }}"
-                data-title="{{ item.title|default:item.public_id }}"
-                data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
-                data-cover="{{ item|cover_image }}"
-                data-url="{% url 'telemeta-item-detail' item.public_id %}"
-                aria-label="Play {{ item.title|default:item.public_id }}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-      </div>
-      <a class="tm-album-title" href="{% url 'telemeta-item-detail' item.public_id %}">{{ item.title|default:item.public_id }}</a>
-      <div class="tm-album-sub">{{ item.location|default:"World Archive" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}</div>
+    <article class="tm-poster-card">
+      <a class="tm-poster-link" href="{% url 'telemeta-item-detail' item.public_id %}">
+        <img class="tm-poster-img" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" loading="lazy">
+        <div class="tm-poster-scrim"></div>
+        {% if item.recorded_from_date %}<span class="tm-poster-pill">{{ item.recorded_from_date|date:"Y" }}</span>{% endif %}
+        <div class="tm-poster-caption">
+          <div class="tm-poster-title">{{ item.title|default:item.public_id }}</div>
+          <div class="tm-poster-sub">{{ item.location|default:"World Archive" }}</div>
+        </div>
+      </a>
+      <button type="button" class="tm-album-play"
+              data-stream-play
+              data-code="{{ item.code }}"
+              data-title="{{ item.title|default:item.public_id }}"
+              data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+              data-cover="{{ item|cover_image }}"
+              data-url="{% url 'telemeta-item-detail' item.public_id %}"
+              aria-label="Play {{ item.title|default:item.public_id }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
     </article>
     {% endfor %}
   </div>

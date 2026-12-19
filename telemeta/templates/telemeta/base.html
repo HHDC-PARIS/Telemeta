@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{% organization %}{% endblock %} — Telemeta</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c84b18'/%3E%3Cpath d='M7 16v0M11 11v10M16 6v20M21 12v8M25 16v0' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=14">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=15">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -109,11 +109,9 @@
           </form>
         </div>
         <div class="tm-topbar-chips">
-          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q=Gamelan">Gamelan</a>
-          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q=Raga">Raga</a>
-          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q=Maqam">Maqam</a>
-          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q=Flamenco">Flamenco</a>
-          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q=Koto">Koto</a>
+          {% for kw in quick_search_keywords %}
+          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q={{ kw|urlencode }}">{{ kw }}</a>
+          {% endfor %}
         </div>
       </header>
 
@@ -129,6 +127,28 @@
       </main>
     </div>
   </div>
+
+  <!-- Floating Restore Player Pill (shown when player dock is hidden) -->
+  <button type="button" class="tm-dock-restore" data-dock-toggle aria-label="Show audio player" title="Show Player">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+    <span>{% trans "Show Player" %}</span>
+  </button>
+
+  <!-- Slide-up Playlist / Queue Viewer Panel -->
+  <aside id="tm-queue-drawer" class="tm-queue-drawer" aria-label="Playback playlist queue">
+    <div class="tm-queue-header">
+      <div>
+        <strong style="font-size:0.9rem;">{% trans "Up Next — Playlist" %}</strong>
+        <span class="tm-queue-count" data-queue-count>0</span>
+      </div>
+      <button type="button" class="tm-dock-icon-btn" data-queue-toggle aria-label="Close playlist">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="tm-queue-list" data-queue-list>
+      <div style="padding:1.25rem; font-size:0.82rem; color:#94a3b8;">{% trans "Click Play on any recording to populate the playlist." %}</div>
+    </div>
+  </aside>
 
   <!-- Persistent Bottom Global Streaming Player Dock -->
   <div id="tm-stream-dock" class="tm-dock" role="region" aria-label="Now Playing">
@@ -161,6 +181,9 @@
 
     <div class="tm-dock-right">
       <span class="tm-dock-status" data-dock-status></span>
+      <button type="button" class="tm-dock-icon-btn" data-queue-toggle title="Show / Hide Playlist" aria-label="Playlist queue">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
       <button type="button" class="tm-dock-icon-btn" data-dock-mute title="Mute" aria-label="Mute">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
       </button>
@@ -168,10 +191,13 @@
       <a class="tm-btn tm-btn-sm" data-dock-workbench href="{% url 'telemeta-items' %}" style="display:none; white-space:nowrap;">
         {% trans "Workbench" %} →
       </a>
+      <button type="button" class="tm-dock-icon-btn" data-dock-toggle title="Hide Player" aria-label="Hide audio player">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
     </div>
   </div>
 
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=14"></script>
-  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=14"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=15"></script>
+  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=15"></script>
 </body>
 </html>
