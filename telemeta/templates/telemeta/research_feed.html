@@ -1,90 +1,110 @@
 {% extends "telemeta/base.html" %}
 {% load i18n %}
 
-{% block head_title %}{% trans "Live Research Feed & Reports" %}{% endblock %}
+{% block head_title %}{% trans "Field Feed" %}{% endblock %}
 
 {% block content %}
-<div class="tm-editorial-banner">
-  <div class="tm-hero-eyebrow">{% trans "Live Academic Aggregator" %}</div>
-  <h1 class="tm-editorial-title">{% trans "Ethnomusicology Live Feed & Research Reports" %}</h1>
-  <p class="tm-editorial-lead">
-    {% trans "Real-time scholarly dispatches, journal releases, archival discoveries, and conference calls aggregated live from the Society for Ethnomusicology (SEM), UCLA Ethnomusicology Review, Library of Congress American Folklife Center, and Sounding Out!." %}
-  </p>
-  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1rem;">
-    <a class="tm-btn tm-btn-sm {% if not selected_cat %}tm-btn-primary{% else %}tm-btn-ghost-light{% endif %}" href="/feed/">{% trans "All Dispatches" %} ({{ total_entries }})</a>
-    {% for cat in categories %}
-    <a class="tm-btn tm-btn-sm {% if selected_cat == cat %}tm-btn-primary{% else %}tm-btn-ghost-light{% endif %}" href="/feed/?category={{ cat|urlencode }}">{{ cat }}</a>
-    {% endfor %}
-    <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/feed/?refresh=1">↻ {% trans "Refresh Live Feeds" %}</a>
-  </div>
-</div>
-
-<!-- Research Landscape Snapshot -->
-<div class="tm-kpi-strip" style="margin-bottom:1.5rem;">
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Live Feed Articles" %}</div>
-    <div class="tm-kpi-val">{{ total_entries }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Connected Academic Feeds" %}</div>
-    <div class="tm-kpi-val">{{ sources|length }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Local Archive Items" %}</div>
-    <div class="tm-kpi-val">{{ archive_stats.items }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Countries Documented" %}</div>
-    <div class="tm-kpi-val">{{ archive_stats.countries }}</div>
-  </div>
-</div>
-
-<div class="tm-detail-grid">
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
   <div>
-    <h2 class="tm-section-title" style="margin-bottom:1rem;">{% trans "Latest Academic Dispatches" %}</h2>
-    <div style="display:flex; flex-direction:column; gap:0.9rem;">
-      {% for e in entries %}
-      <article class="tm-panel" style="margin-bottom:0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
-          <span class="tm-badge tm-badge-accent">{{ e.category }}</span>
-          <span style="font-size:0.78rem; color:var(--tm-ink-subtle); font-family:var(--tm-mono);">{{ e.source }}{% if e.date %} · {{ e.date }}{% endif %}</span>
-        </div>
-        <h3 style="margin:0 0 0.4rem; font-size:1.08rem;">
-          <a href="{{ e.link }}" target="_blank" rel="noopener" style="color:var(--tm-ink);">{{ e.title }} ↗</a>
-        </h3>
-        {% if e.summary %}
-        <p style="margin:0; font-size:0.87rem; color:var(--tm-ink-muted); line-height:1.58;">{{ e.summary }}</p>
-        {% endif %}
-      </article>
-      {% empty %}
-      <div class="tm-panel">{% trans "No live feed items available right now. Click Refresh Live Feeds to retry." %}</div>
-      {% endfor %}
+    <div class="tm-cb-eyebrow" style="margin-bottom:0.25rem;">{% trans "Live Academic Aggregator · Ethnomusicology Dispatches" %}</div>
+    <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+      <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans "FIELD FEED" %}</h1>
+      <span class="tm-cb-section-sub">· {{ total_entries }} {% trans "DISPATCHES" %} · {{ sources|length }} {% trans "FEEDS" %}</span>
     </div>
   </div>
+  <a class="tm-cb-btn-outline" href="/feed/?refresh=1">↻ {% trans "Refresh Live Feeds" %}</a>
+</div>
 
-  <aside>
-    <div class="tm-panel">
-      <h3>{% trans "Newsletters & Research Groups" %}</h3>
-      {% for name, org, desc, url in newsletters %}
-      <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
-        <a href="{{ url }}" target="_blank" rel="noopener"><strong>{{ name }}</strong> ↗</a>
-        <div style="font-size:0.75rem; color:var(--tm-accent); font-weight:600; margin-top:0.1rem;">{{ org }}</div>
-        <div style="font-size:0.81rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ desc }}</div>
+<!-- Inline KPI Strip -->
+<div class="tm-meta-ribbon" style="margin-bottom:1.35rem;">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Live Dispatches" %}</div>
+    <div class="tm-meta-ribbon-val" style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700;">{{ total_entries }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Connected Feeds" %}</div>
+    <div class="tm-meta-ribbon-val" style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700;">{{ sources|length }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Archive Recordings" %}</div>
+    <div class="tm-meta-ribbon-val" style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700;">{{ archive_stats.items }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Countries Documented" %}</div>
+    <div class="tm-meta-ribbon-val" style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700;">{{ archive_stats.countries }}</div>
+  </div>
+</div>
+
+<!-- Category Filter Pills -->
+<div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+  <a class="tm-cb-btn-outline{% if not selected_cat %} is-on{% endif %}" href="/feed/">{% trans "All Dispatches" %} ({{ total_entries }})</a>
+  {% for cat in categories %}
+  <a class="tm-cb-btn-outline{% if selected_cat == cat %} is-on{% endif %}" href="/feed/?category={{ cat|urlencode }}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<!-- Modern 3-Column Illustrated Editorial Grid -->
+{% if entries %}
+<div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap:1.25rem; margin-bottom:2rem;">
+  {% for e in entries %}
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <a href="{{ e.link }}" target="_blank" rel="noopener" class="tm-cb-card-media" style="height:168px; display:block;">
+      <img src="{{ e.image }}" alt="{{ e.title }}" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
+    </a>
+    <div class="tm-cb-card-body" style="display:flex; flex-direction:column; gap:0.55rem; flex:1; padding:1rem 1.15rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <span class="tm-badge tm-badge-accent">{{ e.category }}</span>
+        <span class="tm-mono tm-meta" style="font-size:0.68rem;">{{ e.source }}{% if e.date %} · {{ e.date }}{% endif %}</span>
       </div>
-      {% endfor %}
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.22rem; text-transform:uppercase; letter-spacing:0.02em; line-height:1.18;">
+        <a href="{{ e.link }}" target="_blank" rel="noopener" style="color:var(--tm-ink);">{{ e.title }} &#8599;</a>
+      </h2>
+      {% if e.summary %}
+      <p style="margin:0; font-size:0.82rem; color:var(--tm-ink-muted); line-height:1.52;">{{ e.summary|truncatewords:28 }}</p>
+      {% endif %}
+      <div style="margin-top:auto; padding-top:0.55rem; border-top:1px solid var(--tm-border);">
+        <a href="{{ e.link }}" target="_blank" rel="noopener" style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--tm-accent-bright);">{% trans "Read Dispatch" %} &#8599;</a>
+      </div>
     </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No live feed items available right now. Click Refresh Live Feeds to retry." %}</p></div>
+{% endif %}
 
-    <div class="tm-panel">
-      <h3>{% trans "2026 Field Research Report" %}</h3>
-      <p style="font-size:0.85rem; color:var(--tm-ink-muted); margin-top:0;">
-        {% trans "Current priorities across international ethnomusicology societies (SEM, ICTMD, SFE, BFE) emphasize:" %}
-      </p>
-      <ul style="margin:0; padding-left:1.1rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
-        <li><strong>Digital Repatriation & Co-Curation:</strong> Returning archival field tapes to source communities with ethical access controls.</li>
-        <li><strong>Computational MIR for Non-Western Scales:</strong> Microtonal F0 tracking for Maqam, Raga, and Gamelan corpora.</li>
-        <li><strong>Open Interoperability:</strong> OAI-PMH 2.0, Dublin Core, and ELAN (.eaf) time-aligned transcription exchange.</li>
-      </ul>
+<!-- Bottom Directory: Academic Societies & 2026 Report -->
+<div class="tm-grid" style="grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.25rem;">
+  <section class="tm-panel">
+    <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.28rem;">{% trans "Newsletters & Research Groups" %}</h2>
+    {% for name, org, desc, url in newsletters %}
+    <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
+      <a href="{{ url }}" target="_blank" rel="noopener" style="font-weight:700; color:var(--tm-ink);">{{ name }} &#8599;</a>
+      <div style="font-size:0.72rem; color:var(--tm-accent-bright); font-weight:600; margin-top:0.1rem;">{{ org }}</div>
+      <div style="font-size:0.8rem; color:var(--tm-ink-muted); margin-top:0.18rem;">{{ desc }}</div>
     </div>
-  </aside>
+    {% endfor %}
+  </section>
+
+  <section class="tm-panel">
+    <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.28rem;">{% trans "2026 Field Research Report" %}</h2>
+    <p style="font-size:0.86rem; color:var(--tm-ink-muted); margin-top:0;">
+      {% trans "Current priorities across international ethnomusicology societies (SEM, ICTMD, SFE, BFE) emphasize:" %}
+    </p>
+    <div style="display:flex; flex-direction:column; gap:0.85rem;">
+      <div style="border-left:2px solid var(--tm-accent); padding-left:0.9rem;">
+        <strong style="color:var(--tm-ink); font-size:0.88rem;">Digital Repatriation &amp; Co-Curation</strong>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted);">Returning archival field tapes to source communities with ethical access controls.</div>
+      </div>
+      <div style="border-left:2px solid var(--tm-accent); padding-left:0.9rem;">
+        <strong style="color:var(--tm-ink); font-size:0.88rem;">Computational MIR for Non-Western Scales</strong>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted);">Microtonal F0 tracking for Maqam, Raga, and Gamelan corpora.</div>
+      </div>
+      <div style="border-left:2px solid var(--tm-accent); padding-left:0.9rem;">
+        <strong style="color:var(--tm-ink); font-size:0.88rem;">Open Interoperability</strong>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted);">OAI-PMH 2.0, Dublin Core, and ELAN (.eaf) time-aligned transcription exchange.</div>
+      </div>
+    </div>
+  </section>
 </div>
 {% endblock %}

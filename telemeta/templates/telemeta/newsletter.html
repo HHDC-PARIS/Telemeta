@@ -1,101 +1,193 @@
 {% extends "telemeta/base.html" %}
-{% load i18n %}
+{% load i18n telemeta_tags %}
 
 {% block head_title %}{% trans "Telemeta Newsletter" %}{% endblock %}
 
 {% block content %}
 <div class="tm-editorial-banner">
-  <div class="tm-hero-eyebrow">{% trans "Members-Only Dispatch" %}</div>
+  <div class="tm-hero-eyebrow">{% trans "Members-Only Dispatch · Editable Model" %}</div>
   <h1 class="tm-editorial-title">{% trans "Telemeta Ethnomusicology Newsletter" %}</h1>
   <p class="tm-editorial-lead">
-    {% trans "Stay informed with curated weekly ethnomusicology digests, monthly archival fieldwork reports, and instant alerts when new CREM-CNRS and world sound recordings enter the archive." %}
+    {% trans "Preview the live dispatch email layout, modify the reusable newsletter model, and manage member subscription preferences." %}
   </p>
 </div>
 
-<div class="tm-detail-grid">
-  <div>
-    {% if user.is_authenticated %}
-    <div class="tm-panel">
-      <h2>{% trans "Manage Your Member Subscriptions" %}</h2>
-      <p style="font-size:0.88rem; color:var(--tm-ink-muted); margin-top:0;">
-        {% trans "Signed in as" %} <strong>{{ user.username }}</strong>{% if sub.email %} · <code>{{ sub.email }}</code>{% endif %}.
-        {% trans "Choose which Telemeta dispatches you want to receive, or unsubscribe anytime." %}
-      </p>
-      <form method="post" action="/newsletter/">
-        {% csrf_token %}
-        <div class="tm-field">
-          <label for="nl_email">{% trans "Delivery Email Address" %}</label>
-          <input id="nl_email" type="email" name="email" value="{{ sub.email }}" placeholder="researcher@institution.edu" required>
-        </div>
+<div class="tm-ui-tabs" data-ui-tabs="newsletter" style="margin-bottom:1.5rem;">
+  <button type="button" class="tm-ui-tab is-active" data-tab-btn="preview">{% trans "Live Issue Preview" %}</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="editor">{% trans "Modify Newsletter Model" %}</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="subs">{% trans "Subscriptions & Metrics" %} ({{ subscriber_count }})</button>
+</div>
 
-        <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.15rem 0;">
-          <label class="tm-nl-option">
-            <input type="checkbox" name="weekly" value="1"{% if sub.weekly %} checked{% endif %}>
-            <div>
-              <strong>{% trans "Weekly Ethnomusicology Digest" %}</strong>
-              <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Every Monday: top live dispatches from SEM, ICTMD, UCLA Review, and Library of Congress Folklife." %}</div>
-            </div>
-          </label>
-          <label class="tm-nl-option">
-            <input type="checkbox" name="monthly" value="1"{% if sub.monthly %} checked{% endif %}>
-            <div>
-              <strong>{% trans "Monthly Archival & Fieldwork Report" %}</strong>
-              <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Deep-dive essays on organology, microtonal MIR studies, and digital repatriation initiatives." %}</div>
-            </div>
-          </label>
-          <label class="tm-nl-option">
-            <input type="checkbox" name="new_content" value="1"{% if sub.new_content %} checked{% endif %}>
-            <div>
-              <strong>{% trans "New Recordings & Collections Alerts" %}</strong>
-              <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Immediate notification whenever new CREM-CNRS, Wikimedia Commons, or member field tapes are ingested." %}</div>
-            </div>
-          </label>
+<!-- Tab 1: Live Email Dispatch Preview -->
+<section class="tm-tab-pane is-active" data-tab-pane="preview">
+  <div style="max-width:760px; margin:0 auto; background:var(--tm-surface); border:1px solid var(--tm-border-strong); overflow:hidden;">
+    <div style="position:relative; height:210px; overflow:hidden; background:#0b0f17;">
+      <img src="{{ nl_template.banner_cover }}" alt="{{ nl_template.subject }}" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,12,17,0.22) 0%, rgba(10,12,17,0.94) 100%);"></div>
+      <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:1.5rem 1.8rem;">
+        <div class="tm-mono" style="font-size:0.7rem; color:var(--tm-accent-bright); letter-spacing:0.12em; text-transform:uppercase;">
+          TELEMETA 2.0 · {{ nl_template.issue_number }}
         </div>
-
-        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-          <button type="submit" name="action" value="save" class="tm-btn tm-btn-primary">{% trans "Save Subscription Preferences" %}</button>
-          <button type="submit" name="action" value="unsubscribe_all" class="tm-btn">{% trans "Unsubscribe from All" %}</button>
-        </div>
-      </form>
-    </div>
-    {% else %}
-    <div class="tm-panel">
-      <h2>{% trans "Members-Only Subscription" %}</h2>
-      <p style="font-size:0.9rem; color:var(--tm-ink-muted); margin-top:0;">
-        {% trans "The Telemeta Weekly Digest, Monthly Fieldwork Report, and New Content Alerts are available exclusively to registered Telemeta members." %}
-      </p>
-      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-        <a class="tm-btn tm-btn-primary" href="/members/?next=/newsletter/">{% trans "Become a Member" %}</a>
-        <a class="tm-btn" href="{% url 'telemeta-login' %}?next=/newsletter/">{% trans "Sign in" %}</a>
+        <h2 style="margin:0.25rem 0 0.25rem; font-family:var(--tm-display); font-size:1.85rem; text-transform:uppercase; color:#ffffff; line-height:1.08;">
+          {{ nl_template.subject }}
+        </h2>
+        <div style="font-size:0.84rem; color:rgba(226,232,240,0.88);">{{ nl_template.subtitle }}</div>
       </div>
     </div>
-    {% endif %}
 
-    <div class="tm-panel">
-      <h2>{% trans "Latest Issue Preview — Archive Highlights" %}</h2>
-      <div style="display:flex; flex-direction:column; gap:0.65rem;">
-        {% for item in latest_items %}
-        <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border); display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
-          <div style="min-width:0;">
-            <a href="{% url 'telemeta-item-detail' item.public_id %}" style="font-weight:650;">{{ item.title|default:item.public_id }}</a>
-            <div style="font-size:0.79rem; color:var(--tm-ink-muted);">{{ item.location|default:"Archive" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %} · {{ item.collector|default:item.code|truncatewords:6 }}</div>
+    <div style="padding:1.65rem 1.8rem; display:flex; flex-direction:column; gap:1.35rem;">
+      <p style="margin:0; font-size:0.95rem; line-height:1.72; color:var(--tm-ink);">{{ nl_template.editorial_intro }}</p>
+
+      <div>
+        <div class="tm-meta-ribbon-label" style="margin-bottom:0.75rem;">{% trans "Featured Archive Recordings" %}</div>
+        <div style="display:flex; flex-direction:column; gap:0.65rem;">
+          {% for item in latest_items %}
+          <div style="display:flex; align-items:center; gap:0.9rem; padding:0.6rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border);">
+            <img src="{{ item|cover_image }}" alt="" style="width:76px; height:48px; object-fit:cover; flex-shrink:0;" loading="lazy">
+            <div style="min-width:0; flex:1;">
+              <a href="{% url 'telemeta-item-detail' item.public_id %}" style="font-weight:700; font-size:0.88rem; color:var(--tm-ink); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ item.title|default:item.public_id }}</a>
+              <div class="tm-meta" style="font-size:0.74rem;">{{ item.location|default:"Archive" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}</div>
+            </div>
+            <a class="tm-cb-btn-outline" style="padding:0.3rem 0.65rem; font-size:0.66rem;" href="{% url 'telemeta-item-detail' item.public_id %}">{% trans "Listen" %}</a>
           </div>
-          <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-detail' item.public_id %}">{% trans "Open" %}</a>
+          {% endfor %}
         </div>
-        {% endfor %}
+      </div>
+
+      {% if nl_template.spotlight_note %}
+      <div style="border-left:3px solid var(--tm-accent-bright); padding:0.75rem 1rem; background:var(--tm-surface-alt);">
+        <div class="tm-meta-ribbon-label" style="margin-bottom:0.25rem;">{% trans "Acoustic Spotlight" %}</div>
+        <p style="margin:0; font-size:0.88rem; line-height:1.6; color:var(--tm-ink-muted);">{{ nl_template.spotlight_note }}</p>
+      </div>
+      {% endif %}
+
+      <div style="padding-top:1rem; border-top:1px solid var(--tm-border); font-size:0.82rem; color:var(--tm-ink-muted); line-height:1.6;">
+        {{ nl_template.closing_note }}
       </div>
     </div>
   </div>
+</section>
 
-  <aside>
-    <div class="tm-panel">
-      <h3>{% trans "Newsletter Metrics" %}</h3>
-      <dl class="tm-dl">
-        <dt>{% trans "Subscribers" %}</dt><dd><strong>{{ subscriber_count }}</strong></dd>
-        <dt>{% trans "Catalog Size" %}</dt><dd><strong>{{ items_count }}</strong> {% trans "recordings" %}</dd>
-        <dt>{% trans "Cadence" %}</dt><dd>Weekly · Monthly · Instant</dd>
-      </dl>
+<!-- Tab 2: Editable Newsletter Model -->
+<section class="tm-tab-pane" data-tab-pane="editor">
+  <div class="tm-panel" style="max-width:780px;">
+    <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.35rem;">{% trans "Modify Reusable Newsletter Model" %}</h2>
+    {% if user.is_authenticated %}
+    <form method="post" action="/newsletter/" data-no-pjax>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_template">
+      <div class="tm-grid tm-grid-2" style="gap:0.85rem;">
+        <div class="tm-field">
+          <label for="nl_issue">{% trans "Issue Number & Date" %}</label>
+          <input id="nl_issue" type="text" name="issue_number" value="{{ nl_template.issue_number }}">
+        </div>
+        <div class="tm-field">
+          <label for="nl_cover">{% trans "Banner Cover Image" %}</label>
+          <select id="nl_cover" name="banner_cover">
+            {% for url, label in cover_choices %}
+            <option value="{{ url }}"{% if nl_template.banner_cover == url %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="tm-field">
+        <label for="nl_subject">{% trans "Dispatch Headline / Subject" %}</label>
+        <input id="nl_subject" type="text" name="subject" value="{{ nl_template.subject }}">
+      </div>
+      <div class="tm-field">
+        <label for="nl_subtitle">{% trans "Subtitle / Masthead" %}</label>
+        <input id="nl_subtitle" type="text" name="subtitle" value="{{ nl_template.subtitle }}">
+      </div>
+      <div class="tm-field">
+        <label for="nl_intro">{% trans "Editorial Introduction" %}</label>
+        <textarea id="nl_intro" name="editorial_intro" rows="4">{{ nl_template.editorial_intro }}</textarea>
+      </div>
+      <div class="tm-field">
+        <label for="nl_spotlight">{% trans "Acoustic / Research Spotlight Note" %}</label>
+        <textarea id="nl_spotlight" name="spotlight_note" rows="3">{{ nl_template.spotlight_note }}</textarea>
+      </div>
+      <div class="tm-field">
+        <label for="nl_closing">{% trans "Closing Note & Call to Action" %}</label>
+        <textarea id="nl_closing" name="closing_note" rows="3">{{ nl_template.closing_note }}</textarea>
+      </div>
+      <button type="submit" class="tm-cb-btn-white">{% trans "Save Newsletter Model" %}</button>
+    </form>
+    {% else %}
+    <p class="tm-meta">{% trans "Sign in as a member or super-admin (e.g. sidy_seye) to edit and save the newsletter model." %}</p>
+    <a class="tm-cb-btn-white" href="/members/?next=/newsletter/">{% trans "Sign In" %}</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Tab 3: Subscriptions & Metrics -->
+<section class="tm-tab-pane" data-tab-pane="subs">
+  <div class="tm-meta-ribbon" style="margin-bottom:1.5rem;">
+    <div class="tm-meta-ribbon-item">
+      <div class="tm-meta-ribbon-label">{% trans "Active Subscribers" %}</div>
+      <div class="tm-meta-ribbon-val" style="font-family:var(--tm-display); font-size:1.5rem; font-weight:700;">{{ subscriber_count }}</div>
     </div>
-  </aside>
-</div>
+    <div class="tm-meta-ribbon-item">
+      <div class="tm-meta-ribbon-label">{% trans "Catalog Size" %}</div>
+      <div class="tm-meta-ribbon-val" style="font-family:var(--tm-display); font-size:1.5rem; font-weight:700;">{{ items_count }} {% trans "recordings" %}</div>
+    </div>
+    <div class="tm-meta-ribbon-item">
+      <div class="tm-meta-ribbon-label">{% trans "Cadence" %}</div>
+      <div class="tm-meta-ribbon-val">Weekly · Monthly · Instant</div>
+    </div>
+  </div>
+
+  {% if user.is_authenticated %}
+  <div class="tm-panel" style="max-width:720px;">
+    <h2 style="margin-top:0;">{% trans "Manage Your Member Subscriptions" %}</h2>
+    <p style="font-size:0.88rem; color:var(--tm-ink-muted); margin-top:0;">
+      {% trans "Signed in as" %} <strong>{{ user.username }}</strong>{% if sub.email %} · <code>{{ sub.email }}</code>{% endif %}.
+    </p>
+    <form method="post" action="/newsletter/" data-no-pjax>
+      {% csrf_token %}
+      <div class="tm-field">
+        <label for="nl_email">{% trans "Delivery Email Address" %}</label>
+        <input id="nl_email" type="email" name="email" value="{{ sub.email }}" placeholder="researcher@institution.edu" required>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.15rem 0;">
+        <label class="tm-nl-option">
+          <input type="checkbox" name="weekly" value="1"{% if sub.weekly %} checked{% endif %}>
+          <div>
+            <strong>{% trans "Weekly Ethnomusicology Digest" %}</strong>
+            <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Every Monday: top live dispatches from SEM, ICTMD, UCLA Review, and Library of Congress Folklife." %}</div>
+          </div>
+        </label>
+        <label class="tm-nl-option">
+          <input type="checkbox" name="monthly" value="1"{% if sub.monthly %} checked{% endif %}>
+          <div>
+            <strong>{% trans "Monthly Archival & Fieldwork Report" %}</strong>
+            <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Deep-dive essays on organology, microtonal MIR studies, and digital repatriation initiatives." %}</div>
+          </div>
+        </label>
+        <label class="tm-nl-option">
+          <input type="checkbox" name="new_content" value="1"{% if sub.new_content %} checked{% endif %}>
+          <div>
+            <strong>{% trans "New Recordings & Collections Alerts" %}</strong>
+            <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Immediate notification whenever new CREM-CNRS, Wikimedia Commons, or member field tapes are ingested." %}</div>
+          </div>
+        </label>
+      </div>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <button type="submit" name="action" value="save" class="tm-cb-btn-white">{% trans "Save Subscription Preferences" %}</button>
+        <button type="submit" name="action" value="unsubscribe_all" class="tm-cb-btn-outline">{% trans "Unsubscribe from All" %}</button>
+      </div>
+    </form>
+  </div>
+  {% else %}
+  <div class="tm-panel" style="max-width:620px;">
+    <h2 style="margin-top:0;">{% trans "Members-Only Subscription" %}</h2>
+    <p style="font-size:0.9rem; color:var(--tm-ink-muted); margin-top:0;">
+      {% trans "The Telemeta Weekly Digest, Monthly Fieldwork Report, and New Content Alerts are available exclusively to registered Telemeta members." %}
+    </p>
+    <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+      <a class="tm-cb-btn-white" href="/members/?next=/newsletter/">{% trans "Become a Member" %}</a>
+      <a class="tm-cb-btn-outline" href="{% url 'telemeta-login' %}?next=/newsletter/">{% trans "Sign in" %}</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

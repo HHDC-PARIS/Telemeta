@@ -1,25 +1,64 @@
 {% extends "telemeta/base.html" %}
 {% load i18n %}
+
 {% block head_title %}{% trans "Acoustic Taxonomy" %}{% endblock %}
+
 {% block content %}
-<div class="tm-editorial-banner">
-  <div class="tm-hero-eyebrow">{% trans "Hornbostel–Sachs Classification" %}</div>
-  <h1 class="tm-editorial-title">{% trans "Acoustic Taxonomy" %}</h1>
-  <p class="tm-editorial-lead">{% trans "The archive's instruments ordered by how they produce sound. Browse the full instrument list or jump to the classes below." %}
-    <a href="{% url 'telemeta-instruments' %}">{% trans "All instruments" %} ({{ total }})</a></p>
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
+  <div>
+    <div class="tm-cb-eyebrow" style="margin-bottom:0.25rem;">{% trans "Hornbostel–Sachs Classification" %}</div>
+    <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+      <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans "ACOUSTIC TAXONOMY" %}</h1>
+      <span class="tm-cb-section-sub">· {{ total }} {% trans "INSTRUMENTS IN 5 ACOUSTIC CLASSES" %}</span>
+    </div>
+  </div>
+  <a class="tm-cb-btn-white" href="{% url 'telemeta-instruments' %}">{% trans "All Instruments" %} &rarr;</a>
 </div>
-<div class="tm-grid">
+
+<div style="display:flex; flex-direction:column; gap:1.85rem;">
   {% for c in classes %}
-  <section class="tm-panel">
-    <h2 style="margin-top:0;"><span class="tm-mono" style="color:var(--tm-accent);">{{ c.code }}</span> · {{ c.title }}
-      <span class="tm-meta" style="font-size:.8rem;">({{ c.count }})</span></h2>
-    <p class="tm-meta">{{ c.blurb }}</p>
-    {% for g in c.groups %}
-    <h3 style="margin:1rem 0 .35rem;"><span class="tm-mono">{{ g.code }}</span> {{ g.title }}</h3>
-    {% if g.instruments %}
-    <div class="tm-chip-row">{% for n in g.instruments %}<span class="tm-badge">{{ n }}</span> {% endfor %}</div>
-    {% else %}<div class="tm-meta" style="font-size:.8rem;">{% trans "No instruments recorded yet in this group." %}</div>{% endif %}
-    {% endfor %}
+  <section style="background:var(--tm-surface); border:1px solid var(--tm-border-strong); overflow:hidden;">
+    <!-- Visual Class Photo Header Banner -->
+    <div style="position:relative; height:150px; overflow:hidden; background:#0b0f17;">
+      <img src="{{ c.image }}" alt="{{ c.title }}" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy">
+      <div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(10,12,17,0.92) 0%, rgba(10,12,17,0.72) 55%, rgba(10,12,17,0.28) 100%);"></div>
+      <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 1.5rem;">
+        <div class="tm-mono" style="font-size:0.7rem; color:var(--tm-accent-bright); letter-spacing:0.12em; text-transform:uppercase;">
+          {% trans "CLASS" %} {{ c.code }} · {{ c.count }} {% trans "INSTRUMENTS" %}
+        </div>
+        <h2 style="margin:0.2rem 0 0.35rem; font-family:var(--tm-display); font-size:2rem; text-transform:uppercase; letter-spacing:0.03em; color:#ffffff; line-height:1.05;">
+          {{ c.title }}
+        </h2>
+        <p style="margin:0; font-size:0.86rem; color:rgba(226,232,240,0.88); max-width:620px;">{{ c.blurb }}</p>
+      </div>
+    </div>
+
+    <!-- Subgroups with Thumbnail Illustrations & Historical Notes -->
+    <div style="padding:1.25rem 1.4rem; display:flex; flex-direction:column; gap:1.35rem;">
+      {% for g in c.groups %}
+      <div>
+        <h3 style="margin:0 0 0.75rem; font-family:var(--tm-display); font-size:1.18rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--tm-accent-bright); border-bottom:1px solid var(--tm-border); padding-bottom:0.35rem;">
+          <span class="tm-mono" style="margin-right:0.35rem;">{{ g.code }}</span> {{ g.title }}
+        </h3>
+        {% if g.instruments %}
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.85rem;">
+          {% for inst in g.instruments %}
+          <div style="display:flex; gap:0.75rem; padding:0.7rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border);">
+            <img src="{{ inst.meta.image }}" alt="{{ inst.name }}" style="width:68px; height:68px; object-fit:cover; flex-shrink:0; display:block;" loading="lazy">
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.86rem; color:var(--tm-ink); margin-bottom:0.2rem;">{{ inst.name }}</div>
+              <div style="font-size:0.72rem; color:var(--tm-accent-bright); margin-bottom:0.2rem;">{{ inst.meta.creation }}</div>
+              <div style="font-size:0.74rem; color:var(--tm-ink-muted); line-height:1.4;">{{ inst.meta.original_use }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="tm-meta" style="font-size:0.8rem;">{% trans "No instruments recorded yet in this group." %}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
   </section>
   {% endfor %}
 </div>

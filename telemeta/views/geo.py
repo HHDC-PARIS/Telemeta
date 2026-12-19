@@ -70,6 +70,10 @@ class GeoView(object):
             'ethiopia': (9.145000, 40.489673),
             'nepal': (28.394857, 84.124008),
             'bolivia': (-16.290154, -63.588653),
+            'canada': (56.130366, -106.346771),
+            'united states': (37.090240, -95.712891),
+            'ukraine': (48.379433, 31.165580),
+            'germany': (51.165691, 10.451526),
         }
 
         map_markers = []
@@ -81,11 +85,19 @@ class GeoView(object):
                 if lat == 0.0 and lon == 0.0:
                     lat, lon = default_coords.get(country.name.lower(), (20.0, 10.0))
                 items_count = MediaItem.objects.filter(location=country).count()
+                svg_x = round((lon + 180.0) / 360.0 * 1000.0, 1)
+                svg_y = round((90.0 - lat) / 180.0 * 500.0, 1)
+                radius = min(13, max(5, 4 + (items_count // 4)))
+                label_y = round(svg_y + 18.0, 1) if country.name.lower() == 'hungary' else round(svg_y - 11.0, 1)
                 map_markers.append({
                     'name': country.name,
                     'continent': cont.name,
                     'lat': lat,
                     'lon': lon,
+                    'svg_x': svg_x,
+                    'svg_y': svg_y,
+                    'label_y': label_y,
+                    'radius': radius,
                     'items_count': items_count,
                     'url': f'/geo/items/{cont.flatname()}/{country.flatname()}/',
                     'search_url': f'/search/quick/item/?location={country.name}',
@@ -93,7 +105,10 @@ class GeoView(object):
 
         return render(request, 'telemeta/geo_continents.html', {
             'continents': continents,
+            'map_markers': map_markers,
             'map_markers_json': json.dumps(map_markers),
+            'total_countries': len(map_markers),
+            'total_geo_items': MediaItem.objects.filter(location__isnull=False).count(),
             'gmap_key': getattr(settings, 'TELEMETA_GMAP_KEY', ''),
         })
 

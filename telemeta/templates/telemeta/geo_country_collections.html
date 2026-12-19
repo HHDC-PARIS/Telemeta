@@ -1,29 +1,44 @@
 {% extends "telemeta/base.html" %}
-{% load i18n %}
-{% load telemeta_tags %}
-{% load bootstrap_pagination %}
+{% load i18n telemeta_tags bootstrap_pagination %}
 
-{% block head_title %}{{ country }} - {% trans "Geographic Navigator" %} - {{ block.super }}{% endblock %}
-
-{% block title %}
-
-<div class='row'>
- <div class="col-md-6">
-  <img src="{{ STATIC_URL }}telemeta/images/world_red.png" alt="geo-country" style="vertical-align:middle" /> <a href="{% url "telemeta-geo-continents" %}">{% trans "World" %}</a> /
-  <a href="{% url "telemeta-geo-countries" continent.flatname %}">{{ continent }}</a> / {{ country }} ({{ page_obj.start_index }} - {{ page_obj.end_index }} / {{ count }})
- </div>
-<div class="col-md-6">
-{% bootstrap_paginate page_obj range=10 show_first_last="True" %}
-</div>
-<div class="col-md-0">&nbsp;</div>
-</div>
-
-{% endblock title %}
+{% block head_title %}{{ country }} — {% trans "Collections" %}{% endblock %}
 
 {% block content %}
-{% with object_list as collections %}
-<div class="fullpage">
-{% include "telemeta/inc/collection_list.html" %}
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
+  <div>
+    <div class="tm-cb-eyebrow" style="margin-bottom:0.25rem;">
+      <a href="{% url 'telemeta-geo-continents' %}" style="color:inherit;">{% trans "Geo Atlas" %}</a> /
+      <a href="{% url 'telemeta-geo-countries' continent.flatname %}" style="color:inherit;">{{ continent }}</a>
+    </div>
+    <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+      <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{{ country|upper }}</h1>
+      <span class="tm-cb-section-sub">· {{ count }} {% trans "COLLECTIONS" %}</span>
+    </div>
+  </div>
+  <a class="tm-cb-btn-outline" href="{% url 'telemeta-geo-country-items' continent.flatname country.flatname %}">{% trans "View Recordings" %} &rarr;</a>
 </div>
-{% endwith %}
+
+{% if object_list %}
+<div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap:1.15rem;">
+  {% for col in object_list %}
+  <article class="tm-cb-card">
+    <a href="{% url 'telemeta-collection-detail' col.public_id %}" class="tm-cb-card-link">
+      <div class="tm-cb-card-media">
+        <img src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}" loading="lazy">
+      </div>
+      <div class="tm-cb-card-body">
+        <div class="tm-cb-card-title">
+          <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
+          <span>{{ col.title|default:col.public_id }}</span>
+        </div>
+        <div class="tm-cb-card-sub">{{ col.items.count }} {% trans "Recordings" %}{% if col.year_published %} · {{ col.year_published }}{% endif %}</div>
+      </div>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% bootstrap_paginate page_obj %}
+{% else %}
+<div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No collections found for this country." %}</p></div>
+{% endif %}
 {% endblock %}

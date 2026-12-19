@@ -36,6 +36,8 @@ def _login_gate(request):
 
 
 def acoustic_taxonomy_view(request):
+    from telemeta.data.instruments_encyclopedia import HS_CLASS_IMAGES, get_instrument_meta
+
     names = list(Instrument.objects.values_list('name', flat=True))
     low = [n.lower() for n in names]
     classes = []
@@ -43,9 +45,16 @@ def acoustic_taxonomy_view(request):
         out = []
         for gcode, gtitle, keywords in groups:
             matched = sorted({names[i] for i, n in enumerate(low) if any(k in n for k in keywords)})
-            out.append({'code': gcode, 'title': gtitle, 'keywords': keywords, 'instruments': matched})
-        classes.append({'code': code, 'title': title, 'blurb': blurb, 'groups': out,
-                        'count': sum(len(g['instruments']) for g in out)})
+            enriched = [{'name': n, 'meta': get_instrument_meta(n)} for n in matched]
+            out.append({'code': gcode, 'title': gtitle, 'keywords': keywords, 'instruments': enriched})
+        classes.append({
+            'code': code,
+            'title': title,
+            'blurb': blurb,
+            'image': HS_CLASS_IMAGES.get(code, '/static/telemeta/images/covers/corpus.jpg'),
+            'groups': out,
+            'count': sum(len(g['instruments']) for g in out),
+        })
     return render(request, 'telemeta/acoustic_taxonomy.html', {'classes': classes, 'total': len(names)})
 
 

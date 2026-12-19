@@ -1,38 +1,52 @@
 {% extends "telemeta/base.html" %}
-{% load telemeta_tags %}
-{% load i18n %}
+{% load telemeta_tags i18n %}
 
-{% block head_title %}{{ continent }} - {% trans "Geographic Navigator" %} - {{ block.super }}{% endblock %}
-
-{% block title %}
- <img src="{{ STATIC_URL }}telemeta/images/world_red.png" alt="geo-countries" style="vertical-align:middle" /> <a href="{% url "telemeta-geo-continents" %}">{% trans "World" %}</a> / {{ continent }}
-{% endblock title %}
+{% block head_title %}{{ continent }} — {% trans "Geo Atlas" %}{% endblock %}
 
 {% block content %}
-<table class="listing">
-    <tr>
-        <th>{% trans "Country" %}</th>
-        <th>{% trans "Number of collections" %}</th>
-        <th>{% trans "Number of items" %}</th>
-    </tr>
-    {% for country in countries %}
-    <tr>
-    <td>{{ country }}</td>
-    <td>
-    {% with country.collections.count as num %}
-    <a href="{% url "telemeta-geo-country-collections" continent.flatname country.flatname %}">
-    {% blocktrans count num as counter %}1 collection{% plural %}{{ counter }} collections{% endblocktrans %}
-    </a>
-    {% endwith %}
-    </td>
-    <td>
-    {% with country.items.count as num %}
-    <a href="{% url "telemeta-geo-country-items" continent.flatname country.flatname %}">
-    {% blocktrans count num as counter %}1 item{% plural %}{{ counter }} items {% endblocktrans %}
-    </a>
-    {% endwith %}
-    </td>
-    </tr>
-{% endfor %}
-</table>
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
+  <div>
+    <div class="tm-cb-eyebrow" style="margin-bottom:0.25rem;">
+      <a href="{% url 'telemeta-geo-continents' %}" style="color:inherit;">&larr; {% trans "Geo Atlas" %}</a> · {% trans "CONTINENT" %}
+    </div>
+    <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+      <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{{ continent|upper }}</h1>
+      <span class="tm-cb-section-sub">· {{ countries|length }} {% trans "COUNTRIES INDEXED" %}</span>
+    </div>
+  </div>
+</div>
+
+{% if countries %}
+<div class="tm-tracklist tm-cb-items">
+  <div class="tm-track-row tm-track-head" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);">
+    <span>{% trans "Country" %}</span>
+    <span>{% trans "Collections" %}</span>
+    <span style="text-align:right;">{% trans "Recordings" %}</span>
+  </div>
+  {% for country in countries %}
+  <div class="tm-track-row" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);">
+    <div style="display:flex; align-items:center; gap:0.65rem; min-width:0;">
+      <span class="tm-cb-idx" style="font-size:0.9rem; flex-shrink:0;">{{ forloop.counter|stringformat:"02d" }} /</span>
+      <a href="{% url 'telemeta-geo-country-items' continent.flatname country.flatname %}" style="font-weight:650; font-size:0.96rem; color:var(--tm-ink);">{{ country }}</a>
+    </div>
+    <div>
+      {% with country.collections.count as num %}
+      <a class="tm-cb-btn-outline" style="padding:0.32rem 0.7rem; font-size:0.68rem;" href="{% url 'telemeta-geo-country-collections' continent.flatname country.flatname %}">
+        {% blocktrans count num as counter %}1 collection{% plural %}{{ counter }} collections{% endblocktrans %}
+      </a>
+      {% endwith %}
+    </div>
+    <div style="text-align:right;">
+      {% with country.items.count as num %}
+      <a class="tm-cb-btn-white" style="padding:0.32rem 0.75rem; font-size:0.68rem;" href="{% url 'telemeta-geo-country-items' continent.flatname country.flatname %}">
+        {% blocktrans count num as counter %}1 item{% plural %}{{ counter }} items{% endblocktrans %} &rarr;
+      </a>
+      {% endwith %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No countries indexed under this continent yet." %}</p></div>
+{% endif %}
 {% endblock %}

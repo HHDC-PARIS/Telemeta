@@ -1,36 +1,106 @@
 {% extends "telemeta/base.html" %}
 {% load i18n static %}
 
-{% block head_title %}{% trans "Geographic Atlas" %}{% endblock %}
-
-{% block extra_stylesheets %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-{% endblock %}
+{% block head_title %}{% trans "Geo Atlas" %}{% endblock %}
 
 {% block content %}
-<div class="tm-section-header">
-  <div>
-    <h1 class="tm-section-title" style="font-size:1.65rem;">{% trans "Geographic Sound Atlas" %}</h1>
-    <div class="tm-meta" style="margin-top:0.25rem;">{% trans "Explore ethnomusicology field recordings by continent and country" %}</div>
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
+  <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
+    <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans "GEO ATLAS" %}</h1>
+    <span class="tm-cb-section-sub">· {{ total_countries }} {% trans "COUNTRIES" %} · {{ total_geo_items }} {% trans "GEOLOCATED RECORDINGS" %}</span>
   </div>
 </div>
 
-<!-- Interactive Leaflet World Map -->
-<div class="tm-panel" style="padding:0; overflow:hidden; margin-bottom:1.75rem;">
-  <div id="tm-geo-map" style="width:100%; height:440px; background:#0f172a;"></div>
-</div>
+<!-- Zero-CDN Interactive Concept B SVG World Map -->
+<section class="tm-panel" style="padding:0; overflow:hidden; margin-bottom:1.85rem; background:#0b0f17; border:1px solid var(--tm-border-strong);">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding:0.7rem 1.1rem; border-bottom:1px solid var(--tm-border); flex-wrap:wrap; gap:0.5rem;">
+    <span class="tm-mono" style="font-size:0.68rem; color:var(--tm-accent-bright); letter-spacing:0.1em; text-transform:uppercase;">{% trans "Interactive World Sound Map · Equirectangular Projection" %}</span>
+    <span class="tm-meta" style="font-size:0.74rem;">{% trans "Click any gold pin to explore recordings from that country" %}</span>
+  </div>
+  <svg viewBox="0 0 1000 500" role="img" aria-label="{% trans 'World map of archive field recordings' %}"
+       style="width:100%; height:auto; display:block; background:radial-gradient(ellipse at 50% 42%, #131a28 0%, #090d14 100%);">
+    <!-- Subtle Lat/Lon Graticule -->
+    <g stroke="rgba(255,255,255,0.05)" stroke-width="0.6">
+      <line x1="0" y1="100" x2="1000" y2="100"/><line x1="0" y1="175" x2="1000" y2="175"/>
+      <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(239,185,84,0.14)" stroke-dasharray="4 4"/>
+      <line x1="0" y1="325" x2="1000" y2="325"/><line x1="0" y1="400" x2="1000" y2="400"/>
+      <line x1="166" y1="0" x2="166" y2="500"/><line x1="333" y1="0" x2="333" y2="500"/>
+      <line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255,255,255,0.08)"/>
+      <line x1="666" y1="0" x2="666" y2="500"/><line x1="833" y1="0" x2="833" y2="500"/>
+    </g>
 
+    <!-- Stylized Continent Landmasses (accurate equirectangular silhouette) -->
+    <g fill="#192130" stroke="#2d3b54" stroke-width="1" stroke-linejoin="round">
+      <!-- North America -->
+      <path d="M56,92 L95,62 L145,56 L220,66 L295,88 L322,115 L312,135 L278,150 L256,178 L236,204 L216,216 L195,214 L182,194 L160,180 L146,158 L112,140 L84,122 L64,108 Z"/>
+      <!-- Greenland -->
+      <path d="M352,26 L418,22 L438,48 L412,78 L374,80 L356,56 Z"/>
+      <!-- Central America & Caribbean -->
+      <path d="M236,204 L258,214 L274,230 L264,236 L248,224 L232,212 Z"/>
+      <!-- South America -->
+      <path d="M276,232 L322,232 L364,254 L394,284 L392,318 L368,358 L342,398 L314,432 L298,426 L290,382 L276,338 L266,296 L264,256 Z"/>
+      <!-- Europe -->
+      <path d="M466,86 L496,68 L534,62 L572,68 L592,90 L578,118 L556,132 L532,140 L512,148 L492,144 L478,132 L470,118 Z"/>
+      <!-- UK & Ireland -->
+      <path d="M468,94 L478,92 L482,108 L470,112 Z"/>
+      <!-- Africa -->
+      <path d="M454,158 L498,152 L548,158 L592,174 L614,202 L608,238 L592,266 L584,306 L562,344 L540,356 L518,342 L506,304 L492,266 L464,242 L448,214 L446,184 Z"/>
+      <!-- Madagascar -->
+      <path d="M618,298 L630,296 L628,332 L614,334 Z"/>
+      <!-- Asia -->
+      <path d="M580,68 L660,54 L760,56 L868,72 L916,96 L898,128 L866,144 L848,176 L822,196 L798,212 L772,226 L750,248 L730,242 L722,216 L696,216 L682,194 L646,188 L624,174 L604,156 L584,132 Z"/>
+      <!-- India peninsula -->
+      <path d="M694,190 L724,194 L718,242 L704,250 L692,224 Z"/>
+      <!-- Japan -->
+      <path d="M862,130 L876,128 L882,150 L870,162 L860,150 Z"/>
+      <!-- Maritime SE Asia / Indonesia / Flores -->
+      <path d="M768,242 L808,248 L802,260 L768,256 Z"/>
+      <path d="M808,266 L856,268 L854,278 L808,276 Z"/>
+      <path d="M846,232 L868,236 L866,252 L846,248 Z"/>
+      <!-- Australia -->
+      <path d="M808,312 L868,302 L918,322 L928,362 L900,390 L852,386 L812,366 L802,336 Z"/>
+      <!-- New Zealand -->
+      <path d="M948,386 L962,382 L958,412 L942,414 Z"/>
+    </g>
+
+    <!-- Clickable Gold Country Pins -->
+    {% for m in map_markers %}
+    <a href="{{ m.url }}" style="cursor:pointer;">
+      <title>{{ m.name }} ({{ m.continent }}) — {{ m.items_count }} recording{% if m.items_count != 1 %}s{% endif %}</title>
+      <circle cx="{{ m.svg_x }}" cy="{{ m.svg_y }}" r="{{ m.radius|add:5 }}" fill="rgba(239,185,84,0.18)"/>
+      <circle cx="{{ m.svg_x }}" cy="{{ m.svg_y }}" r="{{ m.radius }}" fill="#efb954" stroke="#0a0c11" stroke-width="1.5"/>
+      <text x="{{ m.svg_x }}" y="{{ m.label_y }}" text-anchor="middle" fill="#f8fafc"
+            font-family="Inter, sans-serif" font-size="9.5" font-weight="600"
+            style="paint-order:stroke; stroke:#090d14; stroke-width:3px;">{{ m.name }}</text>
+    </a>
+    {% endfor %}
+  </svg>
+</section>
+
+<!-- Continent Cards -->
 {% if continents %}
-<div class="tm-grid">
+<div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:1.1rem;">
   {% for group in continents %}
-  <article class="tm-card">
-    <h2 class="tm-card-title">
-      <a href="{% url 'telemeta-geo-countries' group.continent.flatname %}">{{ group.continent.name }}</a>
-    </h2>
-    <div class="tm-meta" style="gap:0.45rem;">
+  <article class="tm-panel" style="display:flex; flex-direction:column; gap:0.85rem;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem; border-bottom:1px solid var(--tm-border); padding-bottom:0.55rem;">
+      <h2 style="margin:0; font-family:var(--tm-display); text-transform:uppercase; font-size:1.45rem; letter-spacing:0.04em;">
+        <span class="tm-cb-idx" style="font-size:0.95rem; margin-right:0.35rem;">{{ forloop.counter|stringformat:"02d" }} /</span>
+        <a href="{% url 'telemeta-geo-countries' group.continent.flatname %}" style="color:var(--tm-ink);">{{ group.continent.name }}</a>
+      </h2>
+      <span class="tm-mono tm-meta" style="font-size:0.7rem;">{{ group.countries|length }} {% trans "countries" %}</span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
       {% for country in group.countries %}
-      <a class="tm-badge tm-badge-accent" href="{% url 'telemeta-geo-country-items' group.continent.flatname country.flatname %}">📍 {{ country.name }}</a>
+      <a class="tm-badge" href="{% url 'telemeta-geo-country-items' group.continent.flatname country.flatname %}"
+         style="padding:0.3rem 0.6rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink); font-size:0.76rem;">
+        {{ country.name }}
+      </a>
       {% endfor %}
+    </div>
+    <div style="margin-top:auto; padding-top:0.4rem;">
+      <a href="{% url 'telemeta-geo-countries' group.continent.flatname %}" style="font-size:0.74rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--tm-accent-bright);">
+        {% trans "Browse Countries" %} &rarr;
+      </a>
     </div>
   </article>
   {% endfor %}
@@ -38,47 +108,4 @@
 {% else %}
 <div class="tm-panel">{% trans "No geographic locations indexed yet." %}</div>
 {% endif %}
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>
-(function () {
-  var markers = {{ map_markers_json|default:"[]"|safe }};
-  var mapEl = document.getElementById('tm-geo-map');
-  if (!mapEl) return;
-
-  if (typeof L !== 'undefined') {
-    var map = L.map('tm-geo-map', { scrollWheelZoom: false }).setView([25, 20], 2);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 18
-    }).addTo(map);
-
-    var bounds = [];
-    markers.forEach(function (m) {
-      var marker = L.circleMarker([m.lat, m.lon], {
-        radius: Math.min(18, 8 + m.items_count * 2),
-        fillColor: '#ea580c',
-        color: '#ffffff',
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.9
-      }).addTo(map);
-      marker.bindPopup(
-        '<div style="font-family:sans-serif; min-width:160px;">' +
-        '<strong>' + m.name + '</strong> <span style="color:#64748b;">(' + m.continent + ')</span><br>' +
-        '<div style="margin:6px 0;">' + m.items_count + ' recording(s)</div>' +
-        '<a href="' + m.search_url + '" style="color:#c2410c; font-weight:600;">Browse recordings &rarr;</a>' +
-        '</div>'
-      );
-      bounds.push([m.lat, m.lon]);
-    });
-    if (bounds.length > 1) {
-      map.fitBounds(bounds, { padding: [45, 45], maxZoom: 5 });
-    }
-  } else {
-    // Graceful inline fallback if CDN is blocked
-    mapEl.innerHTML = '<div style="padding:2rem; color:#cbd5e1; text-align:center;">Interactive map tiles require network access; use the country cards below to browse recordings by region.</div>';
-  }
-})();
-</script>
 {% endblock %}

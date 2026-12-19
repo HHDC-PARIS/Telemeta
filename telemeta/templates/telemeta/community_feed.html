@@ -10,213 +10,248 @@
   <p class="tm-editorial-lead">
     {% trans "Share fieldwork notes, microtonal & spectrogram findings, transcription questions, and playable archival recordings directly with ethnomusicologists and sound archivists worldwide." %}
   </p>
-  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1rem;">
+  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1.1rem;">
     <a class="tm-btn tm-btn-sm tm-btn-primary" href="/workspaces/">{% trans "Collaborative Workspaces" %}</a>
     <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/members/directory/">{% trans "Scholar Directory" %} ({{ total_members }})</a>
     <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/messages/">{% trans "Direct Messages" %}</a>
+    {% if user.is_authenticated %}
+    <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/members/profile/{{ user.username }}/">{% trans "My Profile" %}</a>
+    {% endif %}
   </div>
 </div>
 
-<div class="tm-kpi-strip" style="margin-bottom:1.5rem;">
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Active Scholars" %}</div>
-    <div class="tm-kpi-val">{{ total_members }}</div>
+<!-- Full-width Studio Metrics Ribbon -->
+<div class="tm-meta-ribbon">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Active Scholars" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ total_members }}</div>
   </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Research Posts" %}</div>
-    <div class="tm-kpi-val">{{ total_posts }}</div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Research Dispatches" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ total_posts }}</div>
   </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Shared Workspaces" %}</div>
-    <div class="tm-kpi-val">{{ total_workspaces }}</div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Shared Workspaces" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ total_workspaces }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Stream Mode" %}</div>
+    <div class="tm-meta-ribbon-val">{% if active_category %}{{ active_category|title }}{% else %}{% trans "All Disciplines" %}{% endif %}</div>
   </div>
 </div>
 
-<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.85fr) minmax(260px, 0.95fr);">
-  <div>
-    <!-- Category Filter Strip -->
-    <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:1rem;">
-      <a class="tm-btn tm-btn-sm {% if not active_category %}tm-btn-primary{% endif %}" href="/community/">{% trans "All Topics" %}</a>
-      {% for key, label in categories %}
-      <a class="tm-btn tm-btn-sm {% if active_category == key %}tm-btn-primary{% endif %}" href="/community/?category={{ key }}">{{ label }}</a>
-      {% endfor %}
+<!-- Active Scholars Spotlight Strip -->
+{% if featured_profiles %}
+<section style="margin-bottom:1.75rem;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.75rem;">
+    <div style="font-family:var(--tm-display); font-size:1.05rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--tm-ink);">
+      {% trans "Scholars on Telemeta" %}
     </div>
-
-    <!-- Post Composer -->
-    <div class="tm-panel" style="margin-bottom:1.25rem;">
-      <h2 style="margin-top:0; font-size:1.1rem;">{% trans "Publish Fieldwork Note or Acoustic Finding" %}</h2>
-      {% if user.is_authenticated %}
-      <form method="post" action="/community/">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="create_post">
-        <div class="tm-grid tm-grid-2" style="gap:0.75rem;">
-          <div class="tm-field">
-            <label>{% trans "Title" %}</label>
-            <input type="text" name="title" required placeholder="e.g. Neutral third (355¢) stability in Damascus Hijazi chant...">
-          </div>
-          <div class="tm-field">
-            <label>{% trans "Category" %}</label>
-            <select name="category">
-              {% for key, label in categories %}
-              <option value="{{ key }}">{{ label }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-        <div class="tm-field">
-          <label>{% trans "Research Note / Discussion" %}</label>
-          <textarea name="body" rows="3" required placeholder="Share observations, spectrogram readings, bibliographic references, or open questions..."></textarea>
-        </div>
-        <div class="tm-grid tm-grid-2" style="gap:0.75rem;">
-          <div class="tm-field">
-            <label>{% trans "Attach Playable Archive Recording (Optional)" %}</label>
-            <select name="linked_item_code">
-              <option value="">— None —</option>
-              {% for it in sample_items %}
-              <option value="{{ it.code }}">{{ it.title|default:it.code|truncatechars:62 }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="tm-field">
-            <label>{% trans "Attach Collection (Optional)" %}</label>
-            <select name="linked_collection_code">
-              <option value="">— None —</option>
-              {% for col in sample_collections %}
-              <option value="{{ col.code }}">{{ col.title|default:col.code|truncatechars:56 }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="tm-btn tm-btn-primary">{% trans "Publish to Research Network" %}</button>
-      </form>
+    <a href="/members/directory/" style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em;">{% trans "Full Directory →" %}</a>
+  </div>
+  <div class="tm-slim-scroll" style="display:flex; gap:0.85rem; overflow-x:auto; padding-bottom:0.5rem;">
+    {% for prof in featured_profiles %}
+    <a href="/members/profile/{{ prof.user.username }}/"
+       style="display:flex; align-items:center; gap:0.7rem; padding:0.65rem 0.95rem; background:var(--tm-surface); border:1px solid var(--tm-border); min-width:225px; flex-shrink:0; text-decoration:none; color:inherit;">
+      {% if prof.avatar_url %}
+      <img src="{{ prof.avatar_url }}" alt="{{ prof }}"
+           style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--tm-accent); flex-shrink:0;">
       {% else %}
-      <p class="tm-meta" style="margin-bottom:0.85rem;">{% trans "Sign in as a Telemeta member to publish research notes, attach recordings, like findings, and join discussions." %}</p>
-      <a class="tm-btn tm-btn-sm tm-btn-primary" href="/members/">{% trans "Sign In or Register" %}</a>
-      {% endif %}
-    </div>
-
-    <!-- Posts Stream -->
-    {% for post in posts %}
-    <article class="tm-panel" style="margin-bottom:1.1rem;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.6rem;">
-        <div>
-          <span class="tm-badge tm-badge-accent">{{ post.get_category_display }}</span>
-          <a href="/members/profile/{{ post.author.username }}/" style="margin-left:0.5rem; font-weight:700; color:var(--tm-ink);">
-            {% if post.author.researcher_profile %}{{ post.author.researcher_profile.display_name|default:post.author.username }}{% else %}{{ post.author.username }}{% endif %}
-          </a>
-          {% if post.author.researcher_profile and post.author.researcher_profile.institution %}
-          <span class="tm-meta" style="font-size:0.8rem;">· {{ post.author.researcher_profile.institution }}</span>
-          {% endif %}
-        </div>
-        <span class="tm-meta" style="font-size:0.76rem;">{{ post.created_at|date:"M j, Y · H:i" }}</span>
-      </div>
-
-      <h3 style="margin:0.2rem 0 0.5rem; font-size:1.15rem;">{{ post.title }}</h3>
-      <p style="margin:0 0 0.85rem; line-height:1.65; white-space:pre-line;">{{ post.body }}</p>
-
-      {% if post.linked_item %}
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.85rem; padding:0.7rem 0.9rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border); margin-bottom:0.85rem;">
-        <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
-          <img src="{{ post.linked_item|cover_image }}" alt="" style="width:68px; height:44px; object-fit:cover; border-radius:0; flex-shrink:0;">
-          <div style="min-width:0;">
-            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--tm-accent-bright); font-weight:700;">Attached Recording</div>
-            <a href="{% url 'telemeta-item-detail' post.linked_item.public_id %}" style="font-weight:650; color:var(--tm-ink);">{{ post.linked_item.title|default:post.linked_item.public_id }}</a>
-          </div>
-        </div>
-        {% if post.linked_item.file %}
-        <button type="button" class="tm-icon-play"
-                data-stream-play
-                data-code="{{ post.linked_item.code }}"
-                data-title="{{ post.linked_item.title|default:post.linked_item.public_id }}"
-                data-sub="{{ post.linked_item.location|default:'' }}"
-                data-cover="{{ post.linked_item|cover_image }}"
-                data-url="{% url 'telemeta-item-detail' post.linked_item.public_id %}"
-                title="Stream recording">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-        {% endif %}
+      <div style="width:40px; height:40px; border-radius:50%; background:var(--tm-accent-soft); border:1px solid var(--tm-accent); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem; flex-shrink:0;">
+        {{ prof.initials }}
       </div>
       {% endif %}
-
-      {% if post.linked_collection %}
-      <div style="padding:0.55rem 0.85rem; background:var(--tm-surface-alt); border-left:3px solid var(--tm-accent); margin-bottom:0.85rem; font-size:0.86rem;">
-        Collection: <a href="{% url 'telemeta-collection-detail' post.linked_collection.public_id %}" style="font-weight:650;">{{ post.linked_collection.title|default:post.linked_collection.public_id }}</a>
+      <div style="min-width:0;">
+        <div style="font-weight:650; font-size:0.86rem; color:var(--tm-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ prof }}</div>
+        <div class="tm-meta" style="font-size:0.72rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ prof.institution|default:prof.academic_title }}</div>
       </div>
-      {% endif %}
-
-      <!-- Likes & Comments -->
-      <div style="display:flex; align-items:center; gap:0.75rem; padding-top:0.65rem; border-top:1px solid var(--tm-border);">
-        <form method="post" action="/community/" style="margin:0;">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="toggle_like">
-          <input type="hidden" name="post_id" value="{{ post.id }}">
-          <button type="submit" class="tm-btn tm-btn-sm">
-            ▲ {% trans "Endorse" %} ({{ post.likes.count }})
-          </button>
-        </form>
-        <span class="tm-meta" style="font-size:0.82rem;">{{ post.comments.count }} {% trans "comments" %}</span>
-        <a class="tm-meta" style="font-size:0.82rem; margin-left:auto;" href="/messages/?to={{ post.author.username }}">{% trans "Message author →" %}</a>
-      </div>
-
-      {% if post.comments.all %}
-      <div style="margin-top:0.85rem; padding-left:0.9rem; border-left:2px solid var(--tm-border-strong); display:grid; gap:0.55rem;">
-        {% for c in post.comments.all %}
-        <div style="font-size:0.86rem;">
-          <a href="/members/profile/{{ c.author.username }}/" style="font-weight:650; color:var(--tm-ink);">{{ c.author.username }}</a>
-          <span class="tm-meta" style="font-size:0.74rem; margin-left:0.35rem;">{{ c.created_at|date:"M j, H:i" }}</span>
-          <div style="margin-top:0.15rem; color:var(--tm-ink-muted);">{{ c.body }}</div>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-
-      {% if user.is_authenticated %}
-      <form method="post" action="/community/" style="display:flex; gap:0.5rem; margin-top:0.75rem;">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="add_comment">
-        <input type="hidden" name="post_id" value="{{ post.id }}">
-        <input type="text" name="comment_body" required placeholder="Add a scholarly comment..." style="flex:1; padding:0.45rem 0.65rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink);">
-        <button type="submit" class="tm-btn tm-btn-sm">{% trans "Reply" %}</button>
-      </form>
-      {% endif %}
-    </article>
-    {% empty %}
-    <div class="tm-panel">{% trans "No posts in this category yet." %}</div>
+    </a>
     {% endfor %}
   </div>
+</section>
+{% endif %}
 
-  <!-- Right Sidebar: Featured Scholars & Quick Links -->
-  <aside>
-    <div class="tm-panel" style="margin-bottom:1rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-        <h3 style="margin:0; font-size:1rem;">{% trans "Scholars on Telemeta" %}</h3>
-        <a href="/members/directory/" style="font-size:0.8rem;">{% trans "All →" %}</a>
-      </div>
-      <div style="display:grid; gap:0.75rem;">
-        {% for prof in featured_profiles %}
-        <div style="display:flex; align-items:center; gap:0.65rem; padding-bottom:0.65rem; border-bottom:1px solid var(--tm-border);">
-          <div style="width:38px; height:38px; background:var(--tm-accent-soft); border:1px solid var(--tm-accent); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem; flex-shrink:0;">
-            {{ prof.initials }}
-          </div>
-          <div style="min-width:0; flex:1;">
-            <a href="/members/profile/{{ prof.user.username }}/" style="font-weight:650; color:var(--tm-ink); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ prof }}</a>
-            <div class="tm-meta" style="font-size:0.75rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ prof.institution|default:prof.academic_title }}</div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-
+<!-- Collapsible Studio Composer Drawer -->
+<details class="tm-studio-drawer">
+  <summary>{% trans "Publish Research Note or Acoustic Finding" %}</summary>
+  <div class="tm-studio-drawer-body">
     {% if user.is_authenticated %}
-    <div class="tm-panel">
-      <h3 style="margin-top:0; font-size:1rem;">{% trans "Your Research Profile" %}</h3>
-      <div style="display:flex; flex-direction:column; gap:0.45rem;">
-        <a class="tm-btn tm-btn-sm" href="/members/profile/{{ user.username }}/">{% trans "View My Profile" %}</a>
-        <a class="tm-btn tm-btn-sm" href="/members/profile/edit/">{% trans "Edit Academic Profile" %}</a>
-        <a class="tm-btn tm-btn-sm" href="/messages/">{% trans "Open Messaging Inbox" %}</a>
+    <form method="post" action="/community/">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_post">
+      <div class="tm-grid tm-grid-2" style="gap:0.85rem;">
+        <div class="tm-field">
+          <label>{% trans "Title" %}</label>
+          <input type="text" name="title" required placeholder="e.g. Neutral third (355¢) stability in Damascus Hijazi chant...">
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Category" %}</label>
+          <select name="category">
+            {% for key, label in categories %}
+            <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
       </div>
+      <div class="tm-field">
+        <label>{% trans "Research Note / Discussion" %}</label>
+        <textarea name="body" rows="3" required placeholder="Share observations, spectrogram readings, bibliographic references, or open questions..."></textarea>
+      </div>
+      <div class="tm-grid tm-grid-2" style="gap:0.85rem;">
+        <div class="tm-field">
+          <label>{% trans "Attach Playable Archive Recording (Optional)" %}</label>
+          <select name="linked_item_code">
+            <option value="">— {% trans "None" %} —</option>
+            {% for it in sample_items %}
+            <option value="{{ it.code }}">{{ it.title|default:it.code|truncatechars:62 }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Attach Collection (Optional)" %}</label>
+          <select name="linked_collection_code">
+            <option value="">— {% trans "None" %} —</option>
+            {% for col in sample_collections %}
+            <option value="{{ col.code }}">{{ col.title|default:col.code|truncatechars:56 }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="tm-btn tm-btn-primary">{% trans "Publish to Research Network" %}</button>
+    </form>
+    {% else %}
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+      <p class="tm-meta" style="margin:0;">{% trans "Sign in as a Telemeta member to publish research notes, attach recordings, endorse findings, and join discussions." %}</p>
+      <a class="tm-btn tm-btn-sm tm-btn-primary" href="/members/">{% trans "Sign In or Register" %}</a>
     </div>
     {% endif %}
-  </aside>
+  </div>
+</details>
+
+<!-- Topic Filter Bar -->
+<div style="display:flex; gap:0.4rem; flex-wrap:wrap; padding-bottom:1rem; margin-bottom:0.5rem; border-bottom:1px solid var(--tm-border-strong);">
+  <a class="tm-btn tm-btn-sm {% if not active_category %}tm-btn-primary{% endif %}" href="/community/">{% trans "All Topics" %}</a>
+  {% for key, label in categories %}
+  <a class="tm-btn tm-btn-sm {% if active_category == key %}tm-btn-primary{% endif %}" href="/community/?category={{ key }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<!-- Full-Width Editorial Research Stream -->
+<div>
+  {% for post in posts %}
+  <article style="padding:1.6rem 0; border-bottom:1px solid var(--tm-border);">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.85rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+      <div style="display:flex; align-items:center; gap:0.7rem; min-width:0;">
+        {% if post.author.researcher_profile and post.author.researcher_profile.avatar_url %}
+        <img src="{{ post.author.researcher_profile.avatar_url }}" alt="{{ post.author.username }}"
+             style="width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--tm-accent); flex-shrink:0;">
+        {% else %}
+        <div style="width:38px; height:38px; border-radius:50%; background:var(--tm-accent-soft); border:1px solid var(--tm-accent); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.78rem; flex-shrink:0;">
+          {% if post.author.researcher_profile %}{{ post.author.researcher_profile.initials }}{% else %}{{ post.author.username|slice:":2"|upper }}{% endif %}
+        </div>
+        {% endif %}
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <a href="/members/profile/{{ post.author.username }}/" style="font-weight:700; color:var(--tm-ink); font-size:0.9rem;">
+              {% if post.author.researcher_profile %}{{ post.author.researcher_profile.display_name|default:post.author.username }}{% else %}{{ post.author.username }}{% endif %}
+            </a>
+            <span class="tm-badge tm-badge-accent">{{ post.get_category_display }}</span>
+          </div>
+          <div class="tm-meta" style="font-size:0.74rem;">
+            {% if post.author.researcher_profile and post.author.researcher_profile.institution %}{{ post.author.researcher_profile.institution }} · {% endif %}
+            <span class="tm-mono">{{ post.created_at|date:"M j, Y · H:i" }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="tm-mono" style="font-size:0.72rem; color:var(--tm-ink-dim); letter-spacing:0.08em;">
+        #{{ forloop.counter|stringformat:"02d" }}
+      </div>
+    </div>
+
+    <h2 style="margin:0 0 0.55rem; font-family:var(--tm-display); font-size:1.55rem; font-weight:700; text-transform:uppercase; letter-spacing:0.02em; line-height:1.12; color:var(--tm-ink);">
+      {{ post.title }}
+    </h2>
+    <p style="margin:0 0 1rem; line-height:1.68; max-width:78ch; color:var(--tm-ink-muted); white-space:pre-line;">{{ post.body }}</p>
+
+    {% if post.linked_item %}
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.7rem 0.95rem; max-width:720px; background:var(--tm-surface); border:1px solid var(--tm-border-strong); margin-bottom:0.95rem;">
+      <div style="display:flex; align-items:center; gap:0.85rem; min-width:0;">
+        <img src="{{ post.linked_item|cover_image }}" alt="{{ post.linked_item.title|default:post.linked_item.public_id }}"
+             style="width:92px; height:56px; object-fit:cover; border-radius:0; flex-shrink:0;">
+        <div style="min-width:0;">
+          <div class="tm-mono" style="font-size:0.64rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--tm-accent-bright);">
+            {% trans "Attached Recording" %} · {{ post.linked_item.code }}
+          </div>
+          <a href="{% url 'telemeta-item-detail' post.linked_item.public_id %}" style="font-weight:650; font-size:0.9rem; color:var(--tm-ink); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            {{ post.linked_item.title|default:post.linked_item.public_id }}
+          </a>
+          {% if post.linked_item.location %}
+          <div class="tm-meta" style="font-size:0.74rem;">{{ post.linked_item.location }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% if post.linked_item.file %}
+      <button type="button" class="tm-icon-play"
+              data-stream-play
+              data-code="{{ post.linked_item.code }}"
+              data-title="{{ post.linked_item.title|default:post.linked_item.public_id }}"
+              data-sub="{{ post.linked_item.location|default:'' }}"
+              data-cover="{{ post.linked_item|cover_image }}"
+              data-url="{% url 'telemeta-item-detail' post.linked_item.public_id %}"
+              title="Stream recording">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if post.linked_collection %}
+    <div style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.45rem 0.85rem; background:var(--tm-surface); border-left:2px solid var(--tm-accent); margin-bottom:0.95rem; font-size:0.84rem;">
+      <span class="tm-mono" style="font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--tm-accent-bright);">{% trans "Collection" %}</span>
+      <a href="{% url 'telemeta-collection-detail' post.linked_collection.public_id %}" style="font-weight:650;">{{ post.linked_collection.title|default:post.linked_collection.public_id }}</a>
+    </div>
+    {% endif %}
+
+    <!-- Actions Bar -->
+    <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+      <form method="post" action="/community/" style="margin:0;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_like">
+        <input type="hidden" name="post_id" value="{{ post.id }}">
+        <button type="submit" class="tm-btn tm-btn-sm">
+          ▲ {% trans "Endorse" %} <span class="tm-mono" style="margin-left:0.25rem;">{{ post.likes.count }}</span>
+        </button>
+      </form>
+      <span class="tm-meta tm-mono" style="font-size:0.78rem;">{{ post.comments.count }} {% trans "comments" %}</span>
+      <a class="tm-meta" style="font-size:0.78rem; margin-left:auto; text-transform:uppercase; letter-spacing:0.06em;" href="/messages/?to={{ post.author.username }}">{% trans "Message author →" %}</a>
+    </div>
+
+    {% if post.comments.all %}
+    <div style="margin-top:1rem; padding-left:1rem; border-left:2px solid var(--tm-border-strong); display:grid; gap:0.6rem; max-width:72ch;">
+      {% for c in post.comments.all %}
+      <div style="font-size:0.85rem;">
+        <a href="/members/profile/{{ c.author.username }}/" style="font-weight:650; color:var(--tm-ink);">{{ c.author.username }}</a>
+        <span class="tm-meta tm-mono" style="font-size:0.72rem; margin-left:0.4rem;">{{ c.created_at|date:"M j, H:i" }}</span>
+        <div style="margin-top:0.15rem; color:var(--tm-ink-muted); line-height:1.5;">{{ c.body }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <form method="post" action="/community/" style="display:flex; gap:0.5rem; margin-top:0.9rem; max-width:640px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_comment">
+      <input type="hidden" name="post_id" value="{{ post.id }}">
+      <input type="text" name="comment_body" required placeholder="Add a scholarly comment..." style="flex:1; padding:0.48rem 0.7rem; background:var(--tm-surface); border:1px solid var(--tm-border-strong); color:var(--tm-ink); font-size:0.84rem;">
+      <button type="submit" class="tm-btn tm-btn-sm">{% trans "Reply" %}</button>
+    </form>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div style="padding:2.5rem 1rem; text-align:center; color:var(--tm-ink-muted); border-bottom:1px solid var(--tm-border);">
+    {% trans "No research dispatches in this category yet." %}
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}

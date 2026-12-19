@@ -32,67 +32,77 @@
   </div>
 </section>
 
-<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.75fr) minmax(260px, 0.85fr);">
-  <div>
-    <div class="tm-section-header tm-cb-section-head">
-      <div style="display:flex; align-items:baseline; gap:0.55rem; flex-wrap:wrap;">
-        <h2 class="tm-cb-section-title" style="font-size:1.35rem;">
-          {% if type == 'fonds' %}{% trans "CORPUS & SUB-COLLECTIONS IN THIS FONDS" %}{% else %}{% trans "COLLECTIONS IN THIS CORPUS" %}{% endif %}
-        </h2>
-        <span class="tm-cb-section-sub">· ({{ children|length }})</span>
-      </div>
-    </div>
-    {% if children %}
-    <div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:1.1rem;">
-      {% for child in children %}
-      <article class="tm-cb-card">
-        <a href="{% if type == 'fonds' %}{% url 'telemeta-resource-detail' 'corpus' child.public_id %}{% else %}{% url 'telemeta-collection-detail' child.public_id %}{% endif %}" class="tm-cb-card-link">
-          <div class="tm-cb-card-media">
-            <img src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}" loading="lazy">
-          </div>
-          <div class="tm-cb-card-body">
-            <div class="tm-cb-card-title">
-              <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
-              <span>{{ child.title|default:child.public_id }}</span>
-            </div>
-            <div class="tm-cb-card-sub" style="margin-top:0.2rem;">
-              {% if type == 'fonds' %}<span class="tm-mono">{{ child.public_id }}</span>{% else %}{{ child.items.count }} {% trans "Recordings" %}{% endif %}
-            </div>
-            {% if child.descriptions or child.description %}
-            <p style="margin:0.4rem 0 0; font-size:0.78rem; color:var(--tm-ink-muted); line-height:1.45;">
-              {{ child.descriptions|default:child.description|truncatewords:18 }}
-            </p>
-            {% endif %}
-          </div>
-        </a>
-      </article>
+<!-- Full-width Horizontal Metadata Ribbon -->
+<section class="tm-meta-ribbon" aria-label="{% trans type|title %} {% trans 'Metadata' %}">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Archival Code" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono">{{ resource.code }}</div>
+  </div>
+  {% if resource.recorded_from_year %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Period" %}</div>
+    <div class="tm-meta-ribbon-val">{{ resource.recorded_from_year }}{% if resource.recorded_to_year %} – {{ resource.recorded_to_year }}{% endif %}</div>
+  </div>
+  {% endif %}
+  {% if resource.public_access %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Access" %}</div>
+    <div class="tm-meta-ribbon-val" style="text-transform:uppercase;">{{ resource.public_access }}</div>
+  </div>
+  {% endif %}
+  {% if parents %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Parent Fonds" %}</div>
+    <div class="tm-meta-ribbon-val">
+      {% for p in parents %}
+      <a href="{% url 'telemeta-resource-detail' 'fonds' p.public_id %}" style="font-weight:600;">{{ p.title|default:p.public_id }}</a>{% if not forloop.last %}, {% endif %}
       {% endfor %}
     </div>
-    {% else %}
-    <div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No child entries linked yet." %}</p></div>
-    {% endif %}
   </div>
+  {% endif %}
+  {% if resource.descriptions %}
+  <div class="tm-meta-ribbon-desc">{{ resource.descriptions }}</div>
+  {% endif %}
+</section>
 
-  <aside>
-    <div class="tm-panel">
-      <h3 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.2rem;">{% trans type|title %} {% trans "Metadata" %}</h3>
-      <dl class="tm-dl">
-        <dt>{% trans "Code" %}</dt><dd><span class="tm-mono">{{ resource.code }}</span></dd>
-        {% if resource.descriptions %}<dt>{% trans "Description" %}</dt><dd>{{ resource.descriptions }}</dd>{% endif %}
-        {% if resource.recorded_from_year %}<dt>{% trans "Period" %}</dt><dd>{{ resource.recorded_from_year }}{% if resource.recorded_to_year %} – {{ resource.recorded_to_year }}{% endif %}</dd>{% endif %}
-        {% if resource.public_access %}<dt>{% trans "Access" %}</dt><dd>{{ resource.public_access }}</dd>{% endif %}
-      </dl>
-      {% if parents %}
-      <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--tm-border);">
-        <div class="tm-facet-heading">{% trans "Parent Fonds" %}</div>
-        <div style="display:flex; flex-direction:column; gap:0.35rem;">
-          {% for p in parents %}
-          <a href="{% url 'telemeta-resource-detail' 'fonds' p.public_id %}" style="font-weight:600; font-size:0.88rem;">{{ p.title|default:p.public_id }}</a>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
+<!-- Full-width 3-Column Concept B Child Cards -->
+<section>
+  <div class="tm-section-header tm-cb-section-head">
+    <div style="display:flex; align-items:baseline; gap:0.55rem; flex-wrap:wrap;">
+      <h2 class="tm-cb-section-title" style="font-size:1.45rem;">
+        {% if type == 'fonds' %}{% trans "CORPUS & SUB-COLLECTIONS IN THIS FONDS" %}{% else %}{% trans "COLLECTIONS IN THIS CORPUS" %}{% endif %}
+      </h2>
+      <span class="tm-cb-section-sub">· ({{ children|length }})</span>
     </div>
-  </aside>
-</div>
+  </div>
+  {% if children %}
+  <div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:1.15rem;">
+    {% for child in children %}
+    <article class="tm-cb-card">
+      <a href="{% if type == 'fonds' %}{% url 'telemeta-resource-detail' 'corpus' child.public_id %}{% else %}{% url 'telemeta-collection-detail' child.public_id %}{% endif %}" class="tm-cb-card-link">
+        <div class="tm-cb-card-media">
+          <img src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}" loading="lazy">
+        </div>
+        <div class="tm-cb-card-body">
+          <div class="tm-cb-card-title">
+            <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
+            <span>{{ child.title|default:child.public_id }}</span>
+          </div>
+          <div class="tm-cb-card-sub" style="margin-top:0.2rem;">
+            {% if type == 'fonds' %}<span class="tm-mono">{{ child.public_id }}</span>{% else %}{{ child.items.count }} {% trans "Recordings" %}{% endif %}
+          </div>
+          {% if child.descriptions or child.description %}
+          <p style="margin:0.4rem 0 0; font-size:0.78rem; color:var(--tm-ink-muted); line-height:1.45;">
+            {{ child.descriptions|default:child.description|truncatewords:18 }}
+          </p>
+          {% endif %}
+        </div>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No child entries linked yet." %}</p></div>
+  {% endif %}
+</section>
 {% endblock %}

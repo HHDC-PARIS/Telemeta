@@ -1,82 +1,168 @@
 {% extends "telemeta/base.html" %}
 {% load i18n %}
 
-{% block head_title %}{% trans "Using Telemeta & Methodology" %}{% endblock %}
+{% block head_title %}{% trans "Using Telemeta" %}{% endblock %}
 
 {% block content %}
-<div class="tm-editorial-banner">
-  <div class="tm-hero-eyebrow">{% trans "Archival Methodology & User Manual" %}</div>
-  <h1 class="tm-editorial-title">{% trans "Using Telemeta 2.0" %}</h1>
-  <p class="tm-editorial-lead">
-    {% trans "Why Telemeta was created by CREM-CNRS & Parisson, how its archival hierarchy works, and how to use the acoustic workbench, semantic markers, OAI-PMH exports, and Members-Only access." %}
-  </p>
-</div>
+<!-- Split Editorial Hero: Why Telemeta 2.0 -->
+<section class="tm-cb-hero tm-item-hero" style="margin-bottom:1.75rem;">
+  <div class="tm-hero-slides" style="min-height:350px;">
+    <div class="tm-hero-slide is-active">
+      <img class="tm-cb-hero-photo" src="/static/telemeta/images/covers/fonds.jpg" alt="CREM-CNRS Field Recording Kit">
+      <div class="tm-cb-hero-scrim"></div>
+      <div class="tm-cb-hero-overlay" style="padding:2.5rem 2.2rem 2.5rem 2.75rem;">
+        <div class="tm-cb-eyebrow">{% trans "WHY & HOW TO USE TELEMETA 2.0" %}</div>
+        <h1 class="tm-cb-hero-title">{% trans "Using Telemeta 2.0" %}</h1>
+        <p class="tm-cb-hero-desc">
+          {% trans "Conceived by Parisson and CREM-CNRS (Musée de l'Homme, Paris) to rescue endangered wax cylinders, 78 rpm discs, and field tapes. Telemeta 2.0 unites streaming discovery, Praat-grade spectrograms, timecoded ELAN annotation, and open scholarly collaboration." %}
+        </p>
+        <div class="tm-cb-meta-pills">
+          <span>{{ items_count }} {% trans "RECORDINGS" %}</span>
+          <span>{{ collections_count }} {% trans "COLLECTIONS" %}</span>
+          <span>PYTHON 3.12 · DJANGO 5.2</span>
+          <span>OAI-PMH · DUBLIN CORE</span>
+        </div>
+        <div class="tm-cb-hero-actions">
+          <a class="tm-cb-btn-white" href="{% url 'telemeta-items' %}">{% trans "Browse Archive" %}</a>
+          <a class="tm-cb-btn-outline" href="/geo/">{% trans "Open Geo Atlas" %}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<div class="tm-grid" style="margin-bottom:1.5rem;">
-  <article class="tm-panel" style="margin-bottom:0;">
-    <span class="tm-badge tm-badge-accent">01 · Origin & Mission</span>
-    <h2 style="margin-top:0.55rem;">{% trans "Why Telemeta Was Created" %}</h2>
-    <p style="font-size:0.88rem; color:var(--tm-ink-muted);">
-      Telemeta was originally conceived in 2006 by <strong>Parisson</strong> and the <strong>CREM-CNRS (Centre de Recherche en Ethnomusicologie — Musée de l'Homme, Paris)</strong> to solve a critical crisis: tens of thousands of endangered wax cylinders, 78 rpm shellac discs, and magnetic field tapes were trapped in vaults without collaborative online access, scientific acoustic visualization, or time-aligned annotation.
-    </p>
-    <p style="font-size:0.88rem; color:var(--tm-ink-muted); margin-bottom:0;">
-      <strong>Telemeta 2.0</strong> modernizes this mission on Python 3.12 & Django 5.2 LTS — combining instant streaming discovery with Praat/Sonic Visualiser-grade spectrograms, microtonal pitch tracking, and open OAI-PMH interoperability.
-    </p>
+<!-- Inline SVG Architecture Diagram: Archival Hierarchy -->
+<section class="tm-panel" style="margin-bottom:1.85rem; padding:1.4rem 1.5rem;">
+  <div class="tm-meta-ribbon-label" style="margin-bottom:0.85rem;">{% trans "Why This Structure? · Telemeta 2.0 Archival Hierarchy" %}</div>
+  <svg viewBox="0 0 920 120" style="width:100%; height:auto; display:block;" role="img" aria-label="Fonds to Corpus to Collection to Item to MIR Lab diagram">
+    <g font-family="Inter, sans-serif">
+      <rect x="8" y="20" width="150" height="74" fill="#161b26" stroke="#efb954" stroke-width="1.5"/>
+      <text x="83" y="47" fill="#efb954" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">01 · FONDS</text>
+      <text x="83" y="68" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Institution /</text>
+      <text x="83" y="83" fill="#aeb9cc" font-size="11" text-anchor="middle">Collector Archive</text>
+
+      <line x1="158" y1="57" x2="196" y2="57" stroke="#efb954" stroke-width="1.5"/>
+      <polygon points="196,52 206,57 196,62" fill="#efb954"/>
+
+      <rect x="206" y="20" width="144" height="74" fill="#161b26" stroke="#334155" stroke-width="1.5"/>
+      <text x="278" y="47" fill="#efb954" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">02 · CORPUS</text>
+      <text x="278" y="68" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Thematic or</text>
+      <text x="278" y="83" fill="#aeb9cc" font-size="11" text-anchor="middle">Regional Group</text>
+
+      <line x1="350" y1="57" x2="388" y2="57" stroke="#efb954" stroke-width="1.5"/>
+      <polygon points="388,52 398,57 388,62" fill="#efb954"/>
+
+      <rect x="398" y="20" width="146" height="74" fill="#161b26" stroke="#334155" stroke-width="1.5"/>
+      <text x="471" y="47" fill="#efb954" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">03 · COLLECTION</text>
+      <text x="471" y="68" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Field Mission</text>
+      <text x="471" y="83" fill="#aeb9cc" font-size="11" text-anchor="middle">or Album Edition</text>
+
+      <line x1="544" y1="57" x2="582" y2="57" stroke="#efb954" stroke-width="1.5"/>
+      <polygon points="582,52 592,57 582,62" fill="#efb954"/>
+
+      <rect x="592" y="20" width="140" height="74" fill="#161b26" stroke="#334155" stroke-width="1.5"/>
+      <text x="662" y="47" fill="#efb954" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">04 · ITEM</text>
+      <text x="662" y="68" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Playable Field</text>
+      <text x="662" y="83" fill="#aeb9cc" font-size="11" text-anchor="middle">Recording</text>
+
+      <line x1="732" y1="57" x2="770" y2="57" stroke="#efb954" stroke-width="1.5"/>
+      <polygon points="770,52 780,57 770,62" fill="#efb954"/>
+
+      <rect x="780" y="20" width="132" height="74" fill="#1b2232" stroke="#efb954" stroke-width="1.5"/>
+      <text x="846" y="47" fill="#efb954" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.5">05 · MIR LAB</text>
+      <text x="846" y="68" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">Spectrograms &amp;</text>
+      <text x="846" y="83" fill="#aeb9cc" font-size="11" text-anchor="middle">ELAN Markers</text>
+    </g>
+  </svg>
+</section>
+
+<!-- 6 Illustrated Step-by-Step Guides -->
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:1.35rem;">
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <div class="tm-cb-card-media" style="height:155px;"><img src="/static/telemeta/images/covers/bali.jpg" alt="Streaming Discovery" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="tm-cb-card-body" style="padding:1.2rem; display:flex; flex-direction:column; gap:0.6rem; flex:1;">
+      <div class="tm-cb-idx">STEP 01 / DISCOVERY &amp; STREAMING</div>
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.38rem; text-transform:uppercase;">{% trans "Find, Play & Queue Recordings" %}</h2>
+      <ol style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
+        <li>Use <strong>Search</strong> (top of Library or top bar) to query titles, instruments, collectors, or regions.</li>
+        <li>Click any circular <strong>Play</strong> button to stream immediately inside the compact bottom dock while browsing.</li>
+        <li>Open <strong>Playlist</strong> for cover vignettes &amp; queue jumping, or click <strong>Hide</strong> to reduce to the mini-player.</li>
+      </ol>
+      <div style="margin-top:auto; padding-top:0.5rem;"><a class="tm-cb-btn-outline" href="{% url 'telemeta-items' %}">{% trans "Open Items" %} &rarr;</a></div>
+    </div>
   </article>
 
-  <article class="tm-panel" style="margin-bottom:0;">
-    <span class="tm-badge tm-badge-accent">02 · Archival Hierarchy</span>
-    <h2 style="margin-top:0.55rem;">{% trans "Fonds → Corpus → Collection → Item" %}</h2>
-    <dl class="tm-dl">
-      <dt>Fonds</dt><dd>Top-level institutional or collector archive (e.g., <em>HHDC Paris — Sound Archives Fonds</em>).</dd>
-      <dt>Corpus</dt><dd>Thematic or geographic grouping of multiple collections.</dd>
-      <dt>Collection</dt><dd>A coherent field mission, LP/78 rpm publication, or thematic set of recordings.</dd>
-      <dt>Item</dt><dd>An individual playable recording with waveform/spectrograms, MIR descriptors, and timecoded annotations.</dd>
-    </dl>
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <div class="tm-cb-card-media" style="height:155px;"><img src="/static/telemeta/images/covers/maqam.jpg" alt="Acoustic MIR Workbench" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="tm-cb-card-body" style="padding:1.2rem; display:flex; flex-direction:column; gap:0.6rem; flex:1;">
+      <div class="tm-cb-idx">STEP 02 / ACOUSTIC MIR WORKBENCH</div>
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.38rem; text-transform:uppercase;">{% trans "Inspect Spectrograms & Microtonal Scales" %}</h2>
+      <ol style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
+        <li>Open any recording detail page to launch the <strong>Praat-grade Acoustic Workbench</strong>.</li>
+        <li>Switch modes: <em>Stacked</em>, <em>Narrowband</em>, <em>Broadband</em>, <em>Pitch F0</em>, <em>Scale (cents)</em>, <em>Onsets/IOI</em>, or <em>LTAS/Formants</em>.</li>
+        <li>Tune Max Freq (4 kHz / 8 kHz / Nyquist), dB dynamic range, windowing, and A4 reference (440 / 432 / 415 Hz).</li>
+      </ol>
+      <div style="margin-top:auto; padding-top:0.5rem;"><a class="tm-cb-btn-outline" href="/archives/items/CNRSMH_E_1932_006_063_001_01/">{% trans "Try Workbench" %} &rarr;</a></div>
+    </div>
   </article>
 
-  <article class="tm-panel" style="margin-bottom:0;">
-    <span class="tm-badge tm-badge-accent">03 · Acoustic Workbench</span>
-    <h2 style="margin-top:0.55rem;">{% trans "Spectrograms, Pitch & Markers" %}</h2>
-    <ul style="margin:0; padding-left:1.1rem; font-size:0.87rem; color:var(--tm-ink-muted); line-height:1.65;">
-      <li><strong>Narrowband (~46 ms)</strong> for harmonic partials & microtonal pitch (Maqam / Raga).</li>
-      <li><strong>Broadband (~8 ms)</strong> for percussive attacks & onsets (Gamelan / African polyrhythm).</li>
-      <li><strong>Praat Grayscale</strong> for publication-ready acoustic phonetics figures.</li>
-      <li><strong>A–B Loop & 0.25×–2.0× Speed</strong> for precision transcription.</li>
-      <li><strong>ELAN (.eaf) & CSV Export</strong> for interoperability with Max Planck ELAN and spreadsheets.</li>
-    </ul>
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <div class="tm-cb-card-media" style="height:155px;"><img src="/static/telemeta/images/covers/guinea.jpg" alt="Timecoded Annotations" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="tm-cb-card-body" style="padding:1.2rem; display:flex; flex-direction:column; gap:0.6rem; flex:1;">
+      <div class="tm-cb-idx">STEP 03 / ANNOTATIONS &amp; LIBRARY</div>
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.38rem; text-transform:uppercase;">{% trans "Add Markers, Field Notes & Transcriptions" %}</h2>
+      <ol style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
+        <li>Set <strong>A–B Loop</strong> points on the workbench to transcribe intricate rhythmic or vocal phrases.</li>
+        <li>Click <strong>Now</strong> to stamp the playhead timecode and add a labeled marker; export anytime as <strong>ELAN .eaf</strong> or CSV.</li>
+        <li>Bookmark tracks in <strong>Saved Recordings</strong> and record private notes in <strong>My Field Notes</strong> &amp; <strong>Transcription Logs</strong>.</li>
+      </ol>
+      <div style="margin-top:auto; padding-top:0.5rem;"><a class="tm-cb-btn-outline" href="{% url 'telemeta-field-notes' %}">{% trans "My Field Notes" %} &rarr;</a></div>
+    </div>
   </article>
 
-  <article class="tm-panel" style="margin-bottom:0;">
-    <span class="tm-badge tm-badge-accent">04 · Access & Ethics</span>
-    <h2 style="margin-top:0.55rem;">{% trans "Members-Only & Ethical Access" %}</h2>
-    <p style="font-size:0.88rem; color:var(--tm-ink-muted);">
-      Ethnomusicological archives often hold sacred, ceremonial, or copyright-protected recordings that must be restricted to authorized researchers or source community members.
-    </p>
-    <p style="font-size:0.88rem; color:var(--tm-ink-muted);">
-      Current archive mode: <strong>{% if policy.members_only %}Members-Only (Private){% else %}Open Public Access{% endif %}</strong>.
-    </p>
-    <a class="tm-btn tm-btn-primary tm-btn-sm" href="/members/">{% trans "Manage Members-Only Access" %} →</a>
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <div class="tm-cb-card-media" style="height:155px;"><img src="/static/telemeta/images/covers/kora.jpg" alt="Geo Atlas & Organology" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="tm-cb-card-body" style="padding:1.2rem; display:flex; flex-direction:column; gap:0.6rem; flex:1;">
+      <div class="tm-cb-idx">STEP 04 / GEO ATLAS &amp; ORGANOLOGY</div>
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.38rem; text-transform:uppercase;">{% trans "Explore Regions & Instrument Lineage" %}</h2>
+      <ol style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
+        <li>Open <strong>Geo Atlas</strong> and click any gold pin on the world map to jump directly to country recordings.</li>
+        <li>Browse <strong>Instruments</strong> for photos, creation origin, original ritual use, and orchestral role.</li>
+        <li>Inspect the <strong>Acoustic Taxonomy</strong> to explore all 5 Hornbostel–Sachs classes visually.</li>
+      </ol>
+      <div style="margin-top:auto; padding-top:0.5rem;"><a class="tm-cb-btn-outline" href="/taxonomy/">{% trans "Acoustic Taxonomy" %} &rarr;</a></div>
+    </div>
   </article>
-</div>
 
-<div class="tm-panel">
-  <h2>{% trans "Interoperability & Researcher API Endpoints" %}</h2>
-  <table class="tm-table" style="border:none; box-shadow:none;">
-    <thead>
-      <tr>
-        <th>{% trans "Endpoint" %}</th>
-        <th>{% trans "Standard / Format" %}</th>
-        <th>{% trans "Usage" %}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td><code>/oai/?verb=Identify</code></td><td>OAI-PMH 2.0 (XML)</td><td>Metadata harvesting for Europeana, Isidore, and university libraries.</td></tr>
-      <tr><td><code>/api/items/</code></td><td>REST JSON (DRF)</td><td>Programmatic access to items, MIR analysis, and timecoded markers.</td></tr>
-      <tr><td><code>/api/items/&lt;code&gt;/analysis/</code></td><td>MIR JSON</td><td>Duration, sample rate, RMS/peak dBFS, spectral centroid, F0 + cents, tempo.</td></tr>
-      <tr><td><code>/api/items/&lt;code&gt;/markers/export/?format=eaf</code></td><td>ELAN XML (.eaf)</td><td>Direct export of time-aligned annotations into Max Planck ELAN.</td></tr>
-      <tr><td><code>/archives/items/&lt;code&gt;/dc/xml/</code></td><td>Dublin Core XML</td><td>Standard 15-element archival record for citation & cataloging.</td></tr>
-    </tbody>
-  </table>
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <div class="tm-cb-card-media" style="height:155px;"><img src="/static/telemeta/images/covers/flores.jpg" alt="Research Network & Workspaces" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="tm-cb-card-body" style="padding:1.2rem; display:flex; flex-direction:column; gap:0.6rem; flex:1;">
+      <div class="tm-cb-idx">STEP 05 / SCHOLARLY NETWORK</div>
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.38rem; text-transform:uppercase;">{% trans "Collaborate in Workspaces & Network" %}</h2>
+      <ol style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
+        <li>Share fieldwork posts and playable recordings on the <strong>Research Network</strong>.</li>
+        <li>Create or join <strong>Workspaces</strong> to organize seminars, shared corpora, and milestone tasks.</li>
+        <li>Publish your complete CV, portrait, and academic platform links on your <strong>Scholar Profile</strong>.</li>
+      </ol>
+      <div style="margin-top:auto; padding-top:0.5rem;"><a class="tm-cb-btn-outline" href="/workspaces/">{% trans "Open Workspaces" %} &rarr;</a></div>
+    </div>
+  </article>
+
+  <article class="tm-cb-card" style="display:flex; flex-direction:column;">
+    <div class="tm-cb-card-media" style="height:155px;"><img src="/static/telemeta/images/covers/damascus.jpg" alt="Open API & Access Governance" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="tm-cb-card-body" style="padding:1.2rem; display:flex; flex-direction:column; gap:0.6rem; flex:1;">
+      <div class="tm-cb-idx">STEP 06 / GOVERNANCE &amp; INTEROPERABILITY</div>
+      <h2 style="margin:0; font-family:var(--tm-display); font-size:1.38rem; text-transform:uppercase;">{% trans "Members-Only Access, Newsletter & API" %}</h2>
+      <ol style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:var(--tm-ink-muted); line-height:1.65;">
+        <li>Admins toggle <strong>Open Public Access</strong> vs. <strong>Members-Only Mode</strong> safely on <em>Members Access</em> (current: <strong>{% if policy.members_only %}Members-Only{% else %}Open Public Access{% endif %}</strong>).</li>
+        <li>Edit and preview your dispatch layout directly inside the <strong>Newsletter</strong> model editor.</li>
+        <li>Integrate external tools via the <strong>API Portal</strong> (REST JSON, MIR analysis, Dublin Core XML &amp; OAI-PMH 2.0).</li>
+      </ol>
+      <div style="margin-top:auto; padding-top:0.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a class="tm-cb-btn-outline" href="/members/">{% trans "Members Access" %}</a>
+        <a class="tm-cb-btn-outline" href="/api/">{% trans "API Portal" %}</a>
+      </div>
+    </div>
+  </article>
 </div>
 {% endblock %}

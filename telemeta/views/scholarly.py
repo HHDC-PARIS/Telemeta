@@ -79,7 +79,7 @@ def _fetch_live_feeds(force=False):
             for el in entries:
                 title = _clean_text(el.findtext('title', ''), 160)
                 link = (el.findtext('link') or '').strip()
-                pub = (el.findtext('pubDate') or '').strip()[:22]
+                pub = (el.findtext('pubDate') or '').strip()[:16].rstrip(' ,:')
                 desc = _clean_text(el.findtext('description', ''), 220)
                 if title and link:
                     collected.append({
@@ -123,10 +123,45 @@ def wiki_view(request):
         scholars = [s for s in scholars if q in (s['name'] + ' ' + s['affiliation'] + ' ' + s['focus'] + ' ' + s['work']).lower()]
         syllabus = [w for w in syllabus if q in (w['title'] + ' ' + w['readings'] + ' ' + w['archive_label']).lower()]
 
+    _COVERS = [
+        '/static/telemeta/images/covers/fonds.jpg',
+        '/static/telemeta/images/covers/bali.jpg',
+        '/static/telemeta/images/covers/kora.jpg',
+        '/static/telemeta/images/covers/maqam.jpg',
+        '/static/telemeta/images/covers/india.jpg',
+        '/static/telemeta/images/covers/koto.jpg',
+        '/static/telemeta/images/covers/spain.jpg',
+        '/static/telemeta/images/covers/china.jpg',
+        '/static/telemeta/images/covers/flores.jpg',
+        '/static/telemeta/images/covers/guinea.jpg',
+        '/static/telemeta/images/covers/damascus.jpg',
+        '/static/telemeta/images/covers/andes.jpg',
+        '/static/telemeta/images/covers/breton.jpg',
+        '/static/telemeta/images/covers/vietnam.jpg',
+        '/static/telemeta/images/covers/europe_folk.jpg',
+        '/static/telemeta/images/covers/nativeamerica.jpg',
+        '/static/telemeta/images/covers/tunisia.jpg',
+        '/static/telemeta/images/covers/cameroon.jpg',
+        '/static/telemeta/images/covers/hungary.jpg',
+        '/static/telemeta/images/covers/oiwake.jpg',
+    ]
+
+    history_with_img = []
+    for idx, ch in enumerate(history_chapters):
+        c = dict(ch)
+        c['image'] = ch.get('image') or _COVERS[idx % len(_COVERS)]
+        history_with_img.append(c)
+
+    fields_with_img = []
+    for idx, f in enumerate(fields):
+        fc = dict(f)
+        fc['image'] = f.get('image') or _COVERS[(idx + 2) % len(_COVERS)]
+        fields_with_img.append(fc)
+
     return render(request, 'telemeta/wiki.html', {
         'wiki_query': request.GET.get('q', ''),
-        'history_chapters': history_chapters,
-        'research_fields': fields,
+        'history_chapters': history_with_img,
+        'research_fields': fields_with_img,
         'glossary_terms': glossary,
         'syllabus_weeks': syllabus,
         'scholars': scholars,
@@ -147,8 +182,46 @@ def research_feed_view(request):
     else:
         filtered = entries
 
+    _FEED_COVERS = [
+        '/static/telemeta/images/covers/kora.jpg',
+        '/static/telemeta/images/covers/bali.jpg',
+        '/static/telemeta/images/covers/maqam.jpg',
+        '/static/telemeta/images/covers/flores.jpg',
+        '/static/telemeta/images/covers/india.jpg',
+        '/static/telemeta/images/covers/vietnam.jpg',
+        '/static/telemeta/images/covers/spain.jpg',
+        '/static/telemeta/images/covers/nativeamerica.jpg',
+        '/static/telemeta/images/covers/cameroon.jpg',
+        '/static/telemeta/images/covers/koto.jpg',
+        '/static/telemeta/images/covers/andes.jpg',
+        '/static/telemeta/images/covers/europe_folk.jpg',
+    ]
+    _KW_IMG = [
+        (('africa', 'mali', 'senegal', 'kora', 'ghana', 'nigeria'), '/static/telemeta/images/covers/kora.jpg'),
+        (('bali', 'indonesia', 'java', 'gamelan', 'flores'), '/static/telemeta/images/covers/bali.jpg'),
+        (('arab', 'maqam', 'oud', 'middle east', 'syria', 'egypt', 'iraq'), '/static/telemeta/images/covers/maqam.jpg'),
+        (('india', 'raga', 'sitar', 'south asia'), '/static/telemeta/images/covers/india.jpg'),
+        (('japan', 'koto', 'shamisen', 'tokyo'), '/static/telemeta/images/covers/koto.jpg'),
+        (('china', 'chinese', 'pipa', 'erhu', 'east asia'), '/static/telemeta/images/covers/china.jpg'),
+        (('latin', 'ande', 'peru', 'bolivia', 'mexico', 'brazil'), '/static/telemeta/images/covers/andes.jpg'),
+        (('indigenous', 'native', 'first nations', 'hopi', 'folklife'), '/static/telemeta/images/covers/nativeamerica.jpg'),
+        (('europe', 'france', 'folk', 'spain', 'flamenco', 'balkan'), '/static/telemeta/images/covers/europe_folk.jpg'),
+        (('archive', 'digit', 'cylinder', 'recording', 'sound'), '/static/telemeta/images/covers/fonds.jpg'),
+    ]
+    enriched_entries = []
+    for idx, e in enumerate(filtered):
+        ec = dict(e)
+        txt = (e.get('title', '') + ' ' + e.get('summary', '') + ' ' + e.get('source', '')).lower()
+        img = None
+        for kws, url in _KW_IMG:
+            if any(k in txt for k in kws):
+                img = url
+                break
+        ec['image'] = img or _FEED_COVERS[idx % len(_FEED_COVERS)]
+        enriched_entries.append(ec)
+
     return render(request, 'telemeta/research_feed.html', {
-        'entries': filtered,
+        'entries': enriched_entries,
         'total_entries': len(entries),
         'categories': categories,
         'selected_cat': selected_cat,
@@ -249,9 +322,68 @@ def _save_newsletter_subs(subs):
         json.dump(subs, f, indent=2)
 
 
+def _newsletter_template_path():
+    import os
+    from django.conf import settings
+    return os.path.join(getattr(settings, 'BASE_DIR', '.'), 'data', 'newsletter_template.json')
+
+
+def _load_newsletter_template():
+    import json, os
+    default = {
+        'issue_number': 'Issue #04 · December 2026',
+        'subject': 'Telemeta 2.0 Dispatch: Archival Polyphonies, Groove Theory & New Recordings',
+        'subtitle': 'Curated by HHDC-PARIS & CREM-CNRS Sound Archive Network',
+        'banner_cover': '/static/telemeta/images/covers/bali.jpg',
+        'editorial_intro': (
+            'Welcome to this edition of the Telemeta Ethnomusicology Newsletter. '
+            'This month we highlight newly indexed Flores/Manggarai vocal duos, historic 1931 '
+            'Cairo Congress Maqam recordings, and expanded Hornbostel–Sachs instrument documentation.'
+        ),
+        'spotlight_note': (
+            'Compare the interlocking rhythmic cycles of Balinese Gamelan Anklung with 1968 Guinea '
+            'idiophone polyphony inside the Acoustic Workbench using the new Onsets/IOI and Scale (cents) graphers.'
+        ),
+        'closing_note': (
+            'Reply directly via the Telemeta Research Network or join a collaborative Workspace to '
+            'share ELAN (.eaf) timecoded annotations with fellow archivists and scholars.'
+        ),
+    }
+    path = _newsletter_template_path()
+    try:
+        if os.path.exists(path):
+            with open(path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    default.update(data)
+    except Exception:
+        pass
+    return default
+
+
+def _save_newsletter_template(tpl):
+    import json, os
+    path = _newsletter_template_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(tpl, f, indent=2)
+
+
 def newsletter_view(request):
-    """Members-only Telemeta Newsletter subscription management (weekly, monthly, new content)."""
+    """Members-only Telemeta Newsletter subscription management & editable dispatch model."""
     subs = _load_newsletter_subs()
+    nl_template = _load_newsletter_template()
+    cover_choices = [
+        ('/static/telemeta/images/covers/bali.jpg', 'Bali Gamelan'),
+        ('/static/telemeta/images/covers/kora.jpg', 'Mali Kora'),
+        ('/static/telemeta/images/covers/maqam.jpg', 'Arabic Oud / Maqam'),
+        ('/static/telemeta/images/covers/damascus.jpg', 'Damascus Umayyad Courtyard'),
+        ('/static/telemeta/images/covers/flores.jpg', 'Flores Manggarai Dance'),
+        ('/static/telemeta/images/covers/vietnam.jpg', 'Vietnam Cham Ceremony'),
+        ('/static/telemeta/images/covers/spain.jpg', 'Andalusian Flamenco'),
+        ('/static/telemeta/images/covers/india.jpg', 'India Sitar & Raga'),
+        ('/static/telemeta/images/covers/fonds.jpg', 'Archival Tape & Field Kit'),
+    ]
     user_sub = {'email': '', 'weekly': True, 'monthly': True, 'new_content': True}
     if request.user.is_authenticated:
         saved = subs.get(request.user.username)
@@ -262,7 +394,20 @@ def newsletter_view(request):
 
         if request.method == 'POST':
             action = request.POST.get('action', 'save')
-            if action == 'unsubscribe_all':
+            if action == 'save_template':
+                nl_template = {
+                    'issue_number': (request.POST.get('issue_number') or nl_template['issue_number']).strip(),
+                    'subject': (request.POST.get('subject') or nl_template['subject']).strip(),
+                    'subtitle': (request.POST.get('subtitle') or nl_template['subtitle']).strip(),
+                    'banner_cover': (request.POST.get('banner_cover') or nl_template['banner_cover']).strip(),
+                    'editorial_intro': (request.POST.get('editorial_intro') or '').strip(),
+                    'spotlight_note': (request.POST.get('spotlight_note') or '').strip(),
+                    'closing_note': (request.POST.get('closing_note') or '').strip(),
+                }
+                _save_newsletter_template(nl_template)
+                messages.success(request, 'Newsletter model updated and saved to live preview.')
+                return redirect('telemeta-newsletter')
+            elif action == 'unsubscribe_all':
                 user_sub = {
                     'email': (request.POST.get('email') or user_sub['email']).strip(),
                     'weekly': False,
@@ -290,6 +435,8 @@ def newsletter_view(request):
     )
     return render(request, 'telemeta/newsletter.html', {
         'sub': user_sub,
+        'nl_template': nl_template,
+        'cover_choices': cover_choices,
         'subscriber_count': active_subscribers,
         'items_count': MediaItem.objects.count(),
         'latest_items': MediaItem.objects.sound_public().select_related('location').order_by('-id')[:6],

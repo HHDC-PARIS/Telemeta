@@ -36,69 +36,87 @@
   </div>
 </section>
 
-<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.75fr) minmax(260px, 0.85fr);">
-  <div>
-    <div class="tm-section-header tm-cb-section-head">
-      <div style="display:flex; align-items:baseline; gap:0.55rem; flex-wrap:wrap;">
-        <h2 class="tm-cb-section-title" style="font-size:1.35rem;">{% trans "RECORDINGS IN THIS COLLECTION" %}</h2>
-        <span class="tm-cb-section-sub">· ({{ collection.items.count }})</span>
-      </div>
-    </div>
-    {% if collection.items.all %}
-    <div class="tm-tracklist tm-cb-items">
-      <div class="tm-track-row tm-track-head">
-        <span></span>
-        <span>{% trans "Recording" %}</span>
-        <span class="tm-track-hide-sm">{% trans "Code" %}</span>
-        <span class="tm-track-hide-sm">{% trans "Origin" %}</span>
-        <span style="text-align:right;">{% trans "Year" %}</span>
-      </div>
-      {% for item in collection.items.all %}
-      <div class="tm-track-row">
-        {% if item.file %}
-        <button type="button" class="tm-icon-play"
-                data-stream-play
-                data-code="{{ item.code }}"
-                data-title="{{ item.title|default:item.public_id }}"
-                data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
-                data-cover="{{ item|cover_image }}"
-                data-url="{% url 'telemeta-item-detail' item.public_id %}"
-                title="{% trans 'Stream immediately' %}" aria-label="Play {{ item.title|default:item.public_id }}">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-        {% else %}<span class="tm-meta" style="text-align:center;">—</span>{% endif %}
-        <div class="tm-cb-item-main">
-          <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
-          <img src="{{ item|cover_image }}" alt="" class="tm-item-list-thumb" loading="lazy">
-          <div style="min-width:0;">
-            <a href="{% url 'telemeta-item-detail' item.public_id %}" class="tm-cb-item-title">{{ item.title|default:item.public_id }}</a>
-          </div>
-        </div>
-        <div class="tm-track-hide-sm tm-mono tm-cb-item-code">{{ item.public_id }}</div>
-        <div class="tm-track-hide-sm tm-cb-item-col">{{ item.location|default:"—" }}</div>
-        <div class="tm-mono tm-cb-item-year">{% if item.recorded_from_date %}{{ item.recorded_from_date|date:"Y" }}{% else %}—{% endif %}</div>
-      </div>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No items in this collection yet." %}</p></div>
-    {% endif %}
+<!-- Full-width Horizontal Collection Metadata Ribbon -->
+<section class="tm-meta-ribbon" aria-label="{% trans 'Collection Metadata' %}">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Archival Code" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono">{{ collection.code }}</div>
   </div>
+  {% if collection.creator %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Creator" %}</div>
+    <div class="tm-meta-ribbon-val">{{ collection.creator }}</div>
+  </div>
+  {% endif %}
+  {% if collection.collector %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Collector" %}</div>
+    <div class="tm-meta-ribbon-val">{{ collection.collector }}</div>
+  </div>
+  {% endif %}
+  {% if collection.year_published %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Published" %}</div>
+    <div class="tm-meta-ribbon-val">{{ collection.year_published }}</div>
+  </div>
+  {% endif %}
+  {% if collection.public_access %}
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Access" %}</div>
+    <div class="tm-meta-ribbon-val" style="text-transform:uppercase;">{{ collection.public_access }}</div>
+  </div>
+  {% endif %}
+  {% if collection.description %}
+  <div class="tm-meta-ribbon-desc">{{ collection.description }}</div>
+  {% endif %}
+</section>
 
-  <aside>
-    <div class="tm-panel">
-      <h3 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.2rem;">{% trans "Collection Metadata" %}</h3>
-      <dl class="tm-dl">
-        <dt>{% trans "Code" %}</dt><dd><span class="tm-mono">{{ collection.code }}</span></dd>
-        {% if collection.creator %}<dt>{% trans "Creator" %}</dt><dd>{{ collection.creator }}</dd>{% endif %}
-        {% if collection.collector %}<dt>{% trans "Collector" %}</dt><dd>{{ collection.collector }}</dd>{% endif %}
-        {% if collection.year_published %}<dt>{% trans "Published" %}</dt><dd>{{ collection.year_published }}</dd>{% endif %}
-        {% if collection.public_access %}<dt>{% trans "Access" %}</dt><dd>{{ collection.public_access }}</dd>{% endif %}
-      </dl>
-      {% if collection.description %}
-      <p style="margin:1rem 0 0; font-size:0.86rem; color:var(--tm-ink-muted); line-height:1.58;">{{ collection.description }}</p>
-      {% endif %}
+<!-- Full-width Recordings Tracklist -->
+<section>
+  <div class="tm-section-header tm-cb-section-head">
+    <div style="display:flex; align-items:baseline; gap:0.55rem; flex-wrap:wrap;">
+      <h2 class="tm-cb-section-title" style="font-size:1.45rem;">{% trans "RECORDINGS IN THIS COLLECTION" %}</h2>
+      <span class="tm-cb-section-sub">· ({{ collection.items.count }})</span>
     </div>
-  </aside>
-</div>
+  </div>
+  {% if collection.items.all %}
+  <div class="tm-tracklist tm-cb-items">
+    <div class="tm-track-row tm-track-head" style="grid-template-columns:44px minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,0.85fr) 64px;">
+      <span></span>
+      <span>{% trans "Recording" %}</span>
+      <span class="tm-track-hide-sm">{% trans "Code" %}</span>
+      <span class="tm-track-hide-sm">{% trans "Origin" %}</span>
+      <span style="text-align:right;">{% trans "Year" %}</span>
+    </div>
+    {% for item in collection.items.all %}
+    <div class="tm-track-row" style="grid-template-columns:44px minmax(0,2.3fr) minmax(0,1.1fr) minmax(0,0.85fr) 64px;">
+      {% if item.file %}
+      <button type="button" class="tm-icon-play"
+              data-stream-play
+              data-code="{{ item.code }}"
+              data-title="{{ item.title|default:item.public_id }}"
+              data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+              data-cover="{{ item|cover_image }}"
+              data-url="{% url 'telemeta-item-detail' item.public_id %}"
+              title="{% trans 'Stream immediately' %}" aria-label="Play {{ item.title|default:item.public_id }}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
+      {% else %}<span class="tm-meta" style="text-align:center;">—</span>{% endif %}
+      <div class="tm-cb-item-main">
+        <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
+        <img src="{{ item|cover_image }}" alt="" class="tm-item-list-thumb" loading="lazy">
+        <div style="min-width:0;">
+          <a href="{% url 'telemeta-item-detail' item.public_id %}" class="tm-cb-item-title">{{ item.title|default:item.public_id }}</a>
+        </div>
+      </div>
+      <div class="tm-track-hide-sm tm-mono tm-cb-item-code">{{ item.public_id }}</div>
+      <div class="tm-track-hide-sm tm-cb-item-col">{{ item.location|default:"—" }}</div>
+      <div class="tm-mono tm-cb-item-year">{% if item.recorded_from_date %}{{ item.recorded_from_date|date:"Y" }}{% else %}—{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No items in this collection yet." %}</p></div>
+  {% endif %}
+</section>
 {% endblock %}

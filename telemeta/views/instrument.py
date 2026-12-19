@@ -26,12 +26,21 @@ from django.db.models import Count
 
 class InstrumentView(object):
     """Provide Instrument web UI methods"""
-    def instrument_list(self,request):
+    def instrument_list(self, request):
+        from telemeta.data.instruments_encyclopedia import get_instrument_meta
 
         instruments = Instrument.objects.annotate(num_items=Count('performances')).order_by('name')
-        if instruments == None:
+        if instruments is None:
             raise Http404
-        return render(request, 'telemeta/instruments.html', {'instruments': instruments})
+        instrument_cards = [
+            {'obj': inst, 'name': inst.name, 'id': inst.id, 'num_items': inst.num_items,
+             'notes': inst.notes, 'meta': get_instrument_meta(inst.name)}
+            for inst in instruments
+        ]
+        return render(request, 'telemeta/instruments.html', {
+            'instruments': instruments,
+            'instrument_cards': instrument_cards,
+        })
 
     @method_decorator(permission_required('telemeta.change_instrument'))
     def edit_instrument(self, request):

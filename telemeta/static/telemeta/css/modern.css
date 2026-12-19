@@ -1350,35 +1350,107 @@ body.tm-sidebar-collapsed .tm-app-viewport {
   color: var(--tm-ink);
 }
 
-/* Pagination */
+/* Concept B Architectural Pagination (Prev / Next / Page Numbers) */
 .pagination {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
   gap: 0.35rem;
   list-style: none;
   padding: 0;
-  margin: 1.25rem 0 0;
+  margin: 1.5rem 0 0.5rem;
 }
 .pagination li a,
 .pagination li span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 0.65rem;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.8rem;
   background: var(--tm-surface);
   border: 1px solid var(--tm-border-strong);
+  border-radius: 0;
   color: var(--tm-ink-muted);
-  font-size: 0.8rem;
+  font-family: var(--tm-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.pagination li a:hover {
+  border-color: var(--tm-accent-bright);
+  color: var(--tm-accent-bright);
+  background: var(--tm-surface-alt);
 }
 .pagination li.active a,
 .pagination li.active span {
-  background: var(--tm-cta-bg);
-  border-color: var(--tm-cta-bg);
-  color: var(--tm-cta-ink);
+  background: var(--tm-accent-bright);
+  border-color: var(--tm-accent-bright);
+  color: #0a0c11;
   font-weight: 700;
 }
+.pagination li.disabled a,
+.pagination li.disabled span {
+  opacity: 0.38;
+  pointer-events: none;
+  background: transparent;
+}
+.tm-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.tm-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.8rem;
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border-strong);
+  border-radius: 0;
+  color: var(--tm-ink-muted);
+  font-family: var(--tm-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+a.tm-page-btn:hover {
+  border-color: var(--tm-accent-bright);
+  color: var(--tm-accent-bright);
+  background: var(--tm-surface-alt);
+}
+.tm-page-btn.tm-page-active {
+  background: var(--tm-accent-bright);
+  border-color: var(--tm-accent-bright);
+  color: #0a0c11;
+  font-weight: 700;
+}
+.tm-slim-scroll {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(239, 185, 84, 0.38) transparent;
+}
+.tm-slim-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+.tm-slim-scroll::-webkit-scrollbar-track { background: transparent; }
+.tm-slim-scroll::-webkit-scrollbar-thumb { background: rgba(239, 185, 84, 0.38); }
+.tm-slim-scroll::-webkit-scrollbar-thumb:hover { background: rgba(239, 185, 84, 0.65); }
+body.tm-theme-light .tm-slim-scroll {
+  color-scheme: light;
+  scrollbar-color: rgba(18, 22, 30, 0.28) transparent;
+}
+body.tm-theme-light .tm-slim-scroll::-webkit-scrollbar-thumb { background: rgba(18, 22, 30, 0.28); }
 
 /* ==========================================================================
    ROUNDED AUDIO PLAYER COMPONENTS ONLY (WORKBENCH, FLOATING DOCK, MINI, QUEUE)
@@ -1823,12 +1895,96 @@ body.tm-dock-hidden .tm-mini-player {
    ALWAYS-VISIBLE DOCK HIDE/MINI-PLAYER & 2026 SUBPAGE STUDIO POLISH
    ========================================================================== */
 .tm-main {
-  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tm-main.is-transitioning {
-  opacity: 0.12;
-  transform: translateY(3px);
+  opacity: 0.78;
   pointer-events: none;
+}
+
+.tm-pjax-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--tm-accent-bright);
+  box-shadow: 0 0 8px rgba(239, 185, 84, 0.6);
+  z-index: 200;
+  opacity: 0;
+  transition: width 220ms ease, opacity 180ms ease;
+  pointer-events: none;
+}
+.tm-pjax-bar.is-loading { width: 72%; opacity: 1; }
+.tm-pjax-bar.is-done { width: 100%; opacity: 0; }
+
+/* Full-width Horizontal Metadata Ribbon (replaces cramped side boxes on detail pages) */
+.tm-meta-ribbon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.35rem;
+  margin-bottom: 1.75rem;
+  background: var(--tm-surface);
+  border-top: 1px solid var(--tm-border-strong);
+  border-bottom: 1px solid var(--tm-border);
+}
+.tm-meta-ribbon-item { min-width: 0; }
+.tm-meta-ribbon-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tm-accent-bright);
+  margin-bottom: 0.25rem;
+}
+.tm-meta-ribbon-val {
+  font-size: 0.86rem;
+  color: var(--tm-ink);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.tm-meta-ribbon-desc {
+  grid-column: 1 / -1;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--tm-border);
+  font-size: 0.88rem;
+  color: var(--tm-ink-muted);
+  line-height: 1.6;
+}
+
+/* Collapsible Modern Studio Composer Drawer */
+.tm-studio-drawer {
+  margin-bottom: 1.5rem;
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border-strong);
+}
+.tm-studio-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.2rem;
+  font-family: var(--tm-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tm-accent-bright);
+  user-select: none;
+}
+.tm-studio-drawer > summary::-webkit-details-marker { display: none; }
+.tm-studio-drawer > summary::after {
+  content: '+';
+  font-family: var(--tm-mono);
+  font-size: 1.1rem;
+  color: var(--tm-ink-muted);
+}
+.tm-studio-drawer[open] > summary::after { content: '−'; }
+.tm-studio-drawer-body {
+  padding: 1.15rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--tm-border);
 }
 
 .tm-cb-dock-always {

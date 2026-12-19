@@ -9,11 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=33">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=35">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
 <body class="tm-app-body">
+  <div id="tm-pjax-bar" class="tm-pjax-bar" aria-hidden="true"></div>
   <div class="tm-sidebar-backdrop" data-sidebar-backdrop></div>
   <div class="tm-app-shell">
     <!-- Left Architectural Sidebar (Concept B — Midnight Studio Pro) -->
@@ -96,6 +97,10 @@
 
         <div class="tm-side-group">
           <div class="tm-side-label">{% trans "LIBRARY" %}</div>
+          <a href="{% url 'haystack_search' %}"{% if '/search' in request.path %} class="active"{% endif %}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>{% trans "Search" %}</span>
+          </a>
           <a href="{% url 'telemeta-field-notes' %}"{% if '/library/notes' in request.path %} class="active"{% endif %}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/></svg>
             <span>{% trans "My Field Notes" %}</span>
@@ -107,10 +112,6 @@
           <a href="{% url 'telemeta-transcription-logs' %}"{% if '/library/transcriptions' in request.path %} class="active"{% endif %}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
             <span>{% trans "Transcription Logs" %}</span>
-          </a>
-          <a href="{% url 'haystack_search' %}"{% if '/search' in request.path %} class="active"{% endif %}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>{% trans "Search" %}</span>
           </a>
           <a href="/messages/"{% if '/messages' in request.path %} class="active"{% endif %}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -329,7 +330,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=25"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=26"></script>
   <script src="{% static 'telemeta/js/waveform_player.js' %}?v=24"></script>
 </body>
 </html>

@@ -601,8 +601,21 @@
     initPageWidgets();
 
     // 3. Zero-Flash PJAX Soft Navigation (keeps sidebar, topbar & playing audio dock live)
-    var SKIP_PREFIXES = ['/admin', '/login', '/logout', '/accounts', '/api', '/oai', '/geo'];
+    var SKIP_PREFIXES = ['/admin', '/login', '/logout', '/accounts', '/api', '/oai'];
     var pjaxAbort = null;
+    var pjaxBar = document.getElementById('tm-pjax-bar');
+
+    function setPjaxBar(state) {
+      if (!pjaxBar) return;
+      pjaxBar.classList.remove('is-loading', 'is-done');
+      if (state === 'loading') {
+        void pjaxBar.offsetWidth;
+        pjaxBar.classList.add('is-loading');
+      } else if (state === 'done') {
+        pjaxBar.classList.add('is-done');
+        window.setTimeout(function () { pjaxBar.classList.remove('is-done'); }, 260);
+      }
+    }
 
     function shouldIntercept(anchor) {
       if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-pjax')) return false;
@@ -627,6 +640,7 @@
       if (pjaxAbort) { try { pjaxAbort.abort(); } catch (e) {} }
       pjaxAbort = window.AbortController ? new AbortController() : null;
       main.classList.add('is-transitioning');
+      setPjaxBar('loading');
 
       fetch(href, {
         credentials: 'same-origin',
@@ -681,12 +695,14 @@
           if (window.__tmAfterPjax) window.__tmAfterPjax();
           document.dispatchEvent(new CustomEvent('telemeta:pjax-loaded', { detail: { url: payload.url } }));
 
+          setPjaxBar('done');
           window.requestAnimationFrame(function () {
             main.classList.remove('is-transitioning');
           });
         })
         .catch(function (err) {
           if (err && err.name === 'AbortError') return;
+          setPjaxBar('done');
           main.classList.remove('is-transitioning');
           window.location.href = href;
         });
@@ -699,6 +715,18 @@
       if (!shouldIntercept(anchor)) return;
       ev.preventDefault();
       pjaxNavigate(anchor.href, true);
+    });
+
+    document.addEventListener('submit', function (ev) {
+      var form = ev.target;
+      if (!form || form.method.toLowerCase() !== 'get') return;
+      if (!form.matches('.tm-topbar-search, [data-pjax-form]')) return;
+      var action = form.getAttribute('action') || window.location.pathname;
+      var url = new URL(action, window.location.href);
+      var params = new URLSearchParams(new FormData(form));
+      url.search = params.toString();
+      ev.preventDefault();
+      pjaxNavigate(url.href, true);
     });
 
     window.addEventListener('popstate', function () {

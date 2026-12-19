@@ -6,7 +6,7 @@
 {% block content %}
 <div class="tm-editorial-banner">
   <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
-    <div>
+    <div style="max-width:74ch;">
       <div class="tm-hero-eyebrow">{{ workspace.region|default:"Global" }} · {{ workspace.discipline }}</div>
       <h1 class="tm-editorial-title">{{ workspace.title }}</h1>
       <p class="tm-editorial-lead">{{ workspace.description }}</p>
@@ -26,24 +26,70 @@
   </div>
 </div>
 
-<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.65fr) minmax(280px, 1fr);">
-  <div>
-    <!-- Shared Playable Archive Recordings -->
-    <div class="tm-panel" style="margin-bottom:1.25rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
-        <h2 style="margin:0; font-size:1.1rem;">{% trans "Shared Working Corpus" %} ({{ workspace.shared_items.count }})</h2>
+<!-- Horizontal Summary Ribbon -->
+<div class="tm-meta-ribbon">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Lead Scholar" %}</div>
+    <div class="tm-meta-ribbon-val"><a href="/members/profile/{{ workspace.owner.username }}/">{{ workspace.owner.username }}</a></div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Working Corpus" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono">{{ workspace.shared_items.count }} {% trans "recordings" %}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Milestones" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono">{{ workspace.tasks.count }} {% trans "tasks" %}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Collaborators" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono">{{ workspace.members.count }} {% trans "members" %}</div>
+  </div>
+</div>
+
+<!-- Concept B Studio Tabs -->
+<div>
+  <div class="tm-ui-tabs" data-ui-tabs="workspace" style="margin-bottom:1.5rem;">
+    <button type="button" class="tm-ui-tab is-active" data-tab-btn="corpus">{% trans "Working Corpus" %} ({{ workspace.shared_items.count }})</button>
+    <button type="button" class="tm-ui-tab" data-tab-btn="notes">{% trans "Shared Field Notes" %}</button>
+    <button type="button" class="tm-ui-tab" data-tab-btn="tasks">{% trans "Milestone Tasks" %} ({{ workspace.tasks.count }})</button>
+    <button type="button" class="tm-ui-tab" data-tab-btn="members">{% trans "Members" %} ({{ workspace.members.count }})</button>
+  </div>
+
+  <!-- Tab 1: Working Corpus -->
+  <section class="tm-tab-pane is-active" data-tab-pane="corpus">
+    {% if user.is_authenticated %}
+    <details class="tm-studio-drawer">
+      <summary>{% trans "Add Recording to Working Corpus" %}</summary>
+      <div class="tm-studio-drawer-body">
+        <form method="post" action="/workspaces/{{ workspace.slug }}/" style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:center;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_item">
+          <select name="item_code" style="flex:1; min-width:240px; padding:0.55rem 0.7rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink);">
+            {% for it in available_items %}
+            <option value="{{ it.code }}">{{ it.title|default:it.code|truncatechars:72 }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="tm-btn tm-btn-primary">+ {% trans "Add Recording" %}</button>
+        </form>
       </div>
-      {% if workspace.shared_items.all %}
-      <div style="display:grid; gap:0.65rem; margin-bottom:1rem;">
-        {% for item in workspace.shared_items.all %}
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.65rem 0.85rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border);">
-          <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
-            <img src="{{ item|cover_image }}" alt="" style="width:74px; height:46px; object-fit:cover; border-radius:0; flex-shrink:0;">
-            <div style="min-width:0;">
-              <a href="{% url 'telemeta-item-detail' item.public_id %}" style="font-weight:650; color:var(--tm-ink);">{{ item.title|default:item.public_id }}</a>
-              <div class="tm-meta" style="font-size:0.76rem;">{{ item.location|default:"Archive" }} · {{ item.code }}</div>
-            </div>
+    </details>
+    {% endif %}
+
+    {% if workspace.shared_items.all %}
+    <div class="tm-tracklist tm-cb-items">
+      {% for item in workspace.shared_items.all %}
+      <div class="tm-track-row" style="display:grid; grid-template-columns:36px 92px minmax(0, 1fr) auto; gap:1rem; align-items:center; padding:0.75rem 0.5rem; border-bottom:1px solid var(--tm-border);">
+        <span class="tm-mono" style="font-size:0.76rem; color:var(--tm-ink-dim); text-align:center;">{{ forloop.counter|stringformat:"02d" }}</span>
+        <img src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" style="width:92px; height:56px; object-fit:cover; border-radius:0; display:block;">
+        <div style="min-width:0;">
+          <a href="{% url 'telemeta-item-detail' item.public_id %}" style="font-weight:650; color:var(--tm-ink); font-size:0.94rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            {{ item.title|default:item.public_id }}
+          </a>
+          <div class="tm-meta" style="font-size:0.76rem; margin-top:0.15rem;">
+            {{ item.location|default:"Archive" }} · <span class="tm-mono">{{ item.code }}</span>
           </div>
+        </div>
+        <div style="display:flex; gap:0.45rem; align-items:center;">
           {% if item.file %}
           <button type="button" class="tm-icon-play"
                   data-stream-play
@@ -56,91 +102,110 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
           </button>
           {% endif %}
+          <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-detail' item.public_id %}">{% trans "Inspect" %}</a>
         </div>
-        {% endfor %}
       </div>
-      {% else %}
-      <p class="tm-meta">{% trans "No recordings added to this workspace yet." %}</p>
-      {% endif %}
-
-      {% if user.is_authenticated %}
-      <form method="post" action="/workspaces/{{ workspace.slug }}/" style="display:flex; gap:0.5rem; flex-wrap:wrap; padding-top:0.75rem; border-top:1px solid var(--tm-border);">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="add_item">
-        <select name="item_code" style="flex:1; min-width:220px; padding:0.45rem 0.65rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink);">
-          {% for it in available_items %}
-          <option value="{{ it.code }}">{{ it.title|default:it.code|truncatechars:64 }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit" class="tm-btn tm-btn-sm tm-btn-primary">+ {% trans "Add Recording" %}</button>
-      </form>
-      {% endif %}
+      {% endfor %}
     </div>
-
-    <!-- Collaborative Fieldwork Notes Pad -->
-    <div class="tm-panel">
-      <h2 style="margin-top:0; font-size:1.1rem;">{% trans "Collaborative Research Notes" %}</h2>
-      {% if user.is_authenticated %}
-      <form method="post" action="/workspaces/{{ workspace.slug }}/">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="save_notes">
-        <div class="tm-field">
-          <textarea name="shared_notes" rows="9" style="font-family:var(--tm-mono); font-size:0.84rem; line-height:1.6;">{{ workspace.shared_notes }}</textarea>
-        </div>
-        <button type="submit" class="tm-btn tm-btn-primary">{% trans "Save Shared Notes" %}</button>
-      </form>
-      {% else %}
-      <pre style="white-space:pre-wrap; margin:0; font-family:var(--tm-font); font-size:0.88rem; line-height:1.65; color:var(--tm-ink-muted);">{{ workspace.shared_notes }}</pre>
-      {% endif %}
+    {% else %}
+    <div style="padding:2rem 1rem; color:var(--tm-ink-muted); border-top:1px solid var(--tm-border); border-bottom:1px solid var(--tm-border);">
+      {% trans "No recordings added to this workspace yet." %}
     </div>
-  </div>
+    {% endif %}
+  </section>
 
-  <!-- Right Column: Task Board & Collaborator Roster -->
-  <aside>
-    <div class="tm-panel" style="margin-bottom:1.1rem;">
-      <h3 style="margin-top:0; font-size:1.02rem;">{% trans "Research Tasks & Milestones" %}</h3>
-      <div style="display:grid; gap:0.55rem; margin-bottom:0.85rem;">
-        {% for task in workspace.tasks.all %}
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.55rem 0.7rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border);">
+  <!-- Tab 2: Shared Field Notes -->
+  <section class="tm-tab-pane" data-tab-pane="notes">
+    {% if user.is_authenticated %}
+    <form method="post" action="/workspaces/{{ workspace.slug }}/">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_notes">
+      <div class="tm-field">
+        <label style="font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.06em;">{% trans "Collaborative Research Notebook" %}</label>
+        <textarea name="shared_notes" rows="13" style="font-family:var(--tm-mono); font-size:0.85rem; line-height:1.68; background:var(--tm-surface); border:1px solid var(--tm-border-strong); color:var(--tm-ink); padding:1rem;">{{ workspace.shared_notes }}</textarea>
+      </div>
+      <button type="submit" class="tm-btn tm-btn-primary">{% trans "Save Shared Notes" %}</button>
+    </form>
+    {% else %}
+    <div style="padding:1.25rem 1.4rem; background:var(--tm-surface); border:1px solid var(--tm-border-strong);">
+      <pre style="white-space:pre-wrap; margin:0; font-family:var(--tm-mono); font-size:0.85rem; line-height:1.68; color:var(--tm-ink-muted);">{{ workspace.shared_notes|default:"No shared field notes recorded yet." }}</pre>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Tab 3: Milestone Tasks -->
+  <section class="tm-tab-pane" data-tab-pane="tasks">
+    {% if user.is_authenticated %}
+    <details class="tm-studio-drawer">
+      <summary>{% trans "Add Research Milestone" %}</summary>
+      <div class="tm-studio-drawer-body">
+        <form method="post" action="/workspaces/{{ workspace.slug }}/" style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_task">
+          <input type="text" name="task_title" required placeholder="Add research milestone..." style="flex:1; min-width:240px; padding:0.55rem 0.7rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink);">
+          <button type="submit" class="tm-btn tm-btn-primary">+ {% trans "Add Task" %}</button>
+        </form>
+      </div>
+    </details>
+    {% endif %}
+
+    <div style="border-top:1px solid var(--tm-border-strong);">
+      {% for task in workspace.tasks.all %}
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.9rem 0.4rem; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; align-items:center; gap:0.9rem; min-width:0;">
+          <span class="tm-mono" style="font-size:0.74rem; color:var(--tm-accent-bright);">{{ forloop.counter|stringformat:"02d" }}</span>
           <div style="min-width:0;">
-            <div style="font-size:0.86rem; font-weight:600; {% if task.status == 'done' %}text-decoration:line-through; opacity:0.65;{% endif %}">{{ task.title }}</div>
-            <div class="tm-meta" style="font-size:0.72rem;">{{ task.get_status_display }}{% if task.assigned_to %} · {{ task.assigned_to.username }}{% endif %}</div>
+            <div style="font-size:0.94rem; font-weight:600; color:var(--tm-ink); {% if task.status == 'done' %}text-decoration:line-through; opacity:0.6;{% endif %}">
+              {{ task.title }}
+            </div>
+            <div class="tm-meta tm-mono" style="font-size:0.72rem; margin-top:0.15rem;">
+              {{ task.get_status_display }}{% if task.assigned_to %} · {{ task.assigned_to.username }}{% endif %}
+            </div>
           </div>
-          {% if user.is_authenticated %}
-          <form method="post" action="/workspaces/{{ workspace.slug }}/" style="margin:0;">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="cycle_task">
-            <input type="hidden" name="task_id" value="{{ task.id }}">
-            <button type="submit" class="tm-btn tm-btn-sm" title="Advance status">↻</button>
-          </form>
+        </div>
+        {% if user.is_authenticated %}
+        <form method="post" action="/workspaces/{{ workspace.slug }}/" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="cycle_task">
+          <input type="hidden" name="task_id" value="{{ task.id }}">
+          <button type="submit" class="tm-btn tm-btn-sm" title="Advance status">↻ {% trans "Advance" %}</button>
+        </form>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div style="padding:2rem 0.5rem; color:var(--tm-ink-muted);">{% trans "No milestone tasks added yet." %}</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Tab 4: Members -->
+  <section class="tm-tab-pane" data-tab-pane="members">
+    <div class="tm-grid tm-grid-3" style="gap:0.9rem;">
+      {% for m in workspace.members.all %}
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:1rem 1.1rem; background:var(--tm-surface); border:1px solid var(--tm-border-strong);">
+        <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
+          {% if m.researcher_profile and m.researcher_profile.avatar_url %}
+          <img src="{{ m.researcher_profile.avatar_url }}" alt="{{ m.username }}" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:1px solid var(--tm-accent); flex-shrink:0;">
+          {% else %}
+          <div style="width:42px; height:42px; border-radius:50%; background:var(--tm-accent-soft); border:1px solid var(--tm-accent); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.82rem; flex-shrink:0;">
+            {% if m.researcher_profile %}{{ m.researcher_profile.initials }}{% else %}{{ m.username|slice:":2"|upper }}{% endif %}
+          </div>
           {% endif %}
+          <div style="min-width:0;">
+            <a href="/members/profile/{{ m.username }}/" style="font-weight:700; color:var(--tm-ink); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              {% if m.researcher_profile %}{{ m.researcher_profile.display_name|default:m.username }}{% else %}{{ m.username }}{% endif %}
+            </a>
+            {% if m.researcher_profile and m.researcher_profile.institution %}
+            <div class="tm-meta" style="font-size:0.74rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ m.researcher_profile.institution }}</div>
+            {% endif %}
+          </div>
         </div>
-        {% empty %}
-        <p class="tm-meta" style="font-size:0.84rem;">{% trans "No tasks yet." %}</p>
-        {% endfor %}
+        <a class="tm-btn tm-btn-sm" href="/messages/?to={{ m.username }}">{% trans "Message" %}</a>
       </div>
-
-      {% if user.is_authenticated %}
-      <form method="post" action="/workspaces/{{ workspace.slug }}/" style="display:flex; gap:0.4rem;">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="add_task">
-        <input type="text" name="task_title" required placeholder="Add research milestone..." style="flex:1; padding:0.45rem 0.6rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink);">
-        <button type="submit" class="tm-btn tm-btn-sm tm-btn-primary">+</button>
-      </form>
-      {% endif %}
+      {% empty %}
+      <div style="grid-column:1 / -1; color:var(--tm-ink-muted); padding:1.5rem 0;">{% trans "No collaborators yet." %}</div>
+      {% endfor %}
     </div>
-
-    <div class="tm-panel">
-      <h3 style="margin-top:0; font-size:1.02rem;">{% trans "Collaborators" %} ({{ workspace.members.count }})</h3>
-      <div style="display:grid; gap:0.55rem;">
-        {% for m in workspace.members.all %}
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.45rem; border-bottom:1px solid var(--tm-border);">
-          <a href="/members/profile/{{ m.username }}/" style="font-weight:600; color:var(--tm-ink);">{{ m.username }}</a>
-          <a href="/messages/?to={{ m.username }}" style="font-size:0.76rem;">{% trans "Message" %}</a>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </aside>
+  </section>
 </div>
 {% endblock %}
