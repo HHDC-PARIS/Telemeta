@@ -4,24 +4,32 @@
 {% block head_title %}{{ type|title }}{% endblock %}
 
 {% block content %}
-<div class="tm-section-header">
-  <h1 class="tm-section-title" style="font-size:1.75rem;">{% trans type|title %}</h1>
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
+  <div style="display:flex; align-items:baseline; gap:0.6rem; flex-wrap:wrap;">
+    <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans type|upper %}</h1>
+    <span class="tm-cb-section-sub">· {% if paginator %}{{ paginator.count }}{% else %}{{ object_list|length }}{% endif %} {% trans "ARCHIVAL ENTRIES" %}</span>
+  </div>
 </div>
 
 {% if object_list %}
-<div class="tm-grid">
+<div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:1.15rem;">
   {% for obj in object_list %}
-  <article class="tm-card">
-    <a class="tm-card-media" href="{% url 'telemeta-resource-detail' type obj.public_id %}">
-      <img class="tm-card-cover" src="{{ obj|cover_image }}" alt="{{ obj.title|default:obj.public_id }}">
-      <span class="tm-card-badge-overlay">{{ obj.public_id }}</span>
+  <article class="tm-cb-card">
+    <a href="{% url 'telemeta-resource-detail' type obj.public_id %}" class="tm-cb-card-link">
+      <div class="tm-cb-card-media">
+        <img src="{{ obj|cover_image }}" alt="{{ obj.title|default:obj.public_id }}" loading="lazy">
+      </div>
+      <div class="tm-cb-card-body">
+        <div class="tm-cb-card-title">
+          <span class="tm-cb-idx">{% if page_obj %}{{ page_obj.start_index|add:forloop.counter0|stringformat:"02d" }}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %} /</span>
+          <span>{{ obj.title|default:obj.public_id }}</span>
+        </div>
+        <div class="tm-cb-card-sub tm-mono" style="margin-top:0.25rem;">{{ obj.public_id }}</div>
+        {% if obj.descriptions %}
+        <p style="margin:0.45rem 0 0; font-size:0.8rem; color:var(--tm-ink-muted); line-height:1.48;">{{ obj.descriptions|truncatewords:22 }}</p>
+        {% endif %}
+      </div>
     </a>
-    <h2 class="tm-card-title">
-      <a href="{% url 'telemeta-resource-detail' type obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
-    </h2>
-    {% if obj.descriptions %}
-    <p style="margin:0; font-size:0.86rem; color:var(--tm-ink-muted); line-height:1.55;">{{ obj.descriptions|truncatewords:26 }}</p>
-    {% endif %}
   </article>
   {% endfor %}
 </div>

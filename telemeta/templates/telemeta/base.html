@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=30">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=32">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -138,10 +138,14 @@
       <!-- Member Profile Block Below Playlists, Before Institutional License (like Concept A) -->
       {% if user.is_authenticated %}
       <a href="/members/profile/{{ user.username }}/" class="tm-side-profile">
+        {% if user.researcher_profile.avatar_url %}
+        <img src="{{ user.researcher_profile.avatar_url }}" alt="{{ user.username }}" class="tm-side-avatar" style="object-fit:cover; padding:0;">
+        {% else %}
         <span class="tm-side-avatar">{{ user.username|slice:":2"|upper }}</span>
+        {% endif %}
         <div style="min-width:0;">
-          <div class="tm-side-profile-name">{{ user.username }} · {% trans "Member" %}</div>
-          <div class="tm-side-profile-sub">{% trans "View Profile & Institutions" %}</div>
+          <div class="tm-side-profile-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ user.get_full_name|default:user.username }}</div>
+          <div class="tm-side-profile-sub">{% if user.is_superuser %}{% trans "Super-Admin · Profile & CV" %}{% else %}{% trans "View Profile & Institutions" %}{% endif %}</div>
         </div>
       </a>
       {% else %}
@@ -182,10 +186,14 @@
           {% if user.is_authenticated %}
           <a href="/members/profile/{{ user.username }}/" class="tm-topbar-user">
             <div style="text-align:right;">
-              <div class="tm-topbar-user-name">{{ user.username }} · {% trans "Researcher" %}</div>
-              <div class="tm-topbar-user-sub">44.1 kHz · 24-bit Archive</div>
+              <div class="tm-topbar-user-name">{{ user.get_full_name|default:user.username }}</div>
+              <div class="tm-topbar-user-sub">{% if user.is_superuser %}HipHopologist · Super-Admin{% else %}44.1 kHz · 24-bit Archive{% endif %}</div>
             </div>
+            {% if user.researcher_profile.avatar_url %}
+            <img src="{{ user.researcher_profile.avatar_url }}" alt="{{ user.username }}" class="tm-topbar-avatar" style="object-fit:cover; padding:0;">
+            {% else %}
             <span class="tm-topbar-avatar">{{ user.username|slice:":2"|upper }}</span>
+            {% endif %}
           </a>
           {% else %}
           <a href="/members/" class="tm-topbar-user">
@@ -321,7 +329,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=23"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=24"></script>
   <script src="{% static 'telemeta/js/waveform_player.js' %}?v=23"></script>
 </body>
 </html>

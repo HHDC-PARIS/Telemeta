@@ -49,21 +49,69 @@
     var wantPause = false;
     var seeking = false;
 
+    var fallbackQueueFetched = false;
+    var DEFAULT_COVER = '/static/telemeta/images/covers/fonds.jpg';
+
     function buildQueue() {
-      queue = [];
+      var pageQueue = [];
       var seen = {};
       document.querySelectorAll('[data-stream-play]').forEach(function (el) {
         var code = el.dataset.code;
         if (!code || seen[code]) return;
         seen[code] = true;
-        queue.push({
+        pageQueue.push({
           code: code,
           title: el.dataset.title || code,
           sub: el.dataset.sub || '',
-          cover: el.dataset.cover || '/static/telemeta/images/covers/fonds.jpg',
+          cover: el.dataset.cover || DEFAULT_COVER,
           url: el.dataset.url || ('/archives/items/' + code + '/')
         });
       });
+
+      if (pageQueue.length) {
+        queue = pageQueue;
+        try { sessionStorage.setItem('tm_last_queue', JSON.stringify(queue.slice(0, 30))); } catch (e) {}
+        return;
+      }
+
+      try {
+        var stored = JSON.parse(sessionStorage.getItem('tm_last_queue') || '[]');
+        if (Array.isArray(stored) && stored.length) {
+          queue = stored.map(function (t) {
+            return {
+              code: t.code,
+              title: t.title || t.code,
+              sub: t.sub || '',
+              cover: t.cover || DEFAULT_COVER,
+              url: t.url || ('/archives/items/' + t.code + '/')
+            };
+          });
+          return;
+        }
+      } catch (e) {}
+
+      if (!fallbackQueueFetched) {
+        fallbackQueueFetched = true;
+        fetch('/api/items/?limit=15')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            var rows = Array.isArray(data) ? data : (data && data.results ? data.results : []);
+            if (!rows.length) return;
+            queue = rows.map(function (it) {
+              var code = it.code || it.public_id;
+              return {
+                code: code,
+                title: it.title || code,
+                sub: it.location || '',
+                cover: it.cover || it.cover_image || DEFAULT_COVER,
+                url: '/archives/items/' + (it.public_id || code) + '/'
+              };
+            });
+            try { sessionStorage.setItem('tm_last_queue', JSON.stringify(queue.slice(0, 30))); } catch (e) {}
+            renderQueue();
+          })
+          .catch(function () {});
+      }
     }
 
     function updatePlayingIndicators() {
@@ -327,13 +375,16 @@
       var html = '';
       queue.forEach(function (t, i) {
         var active = t.code === currentCode ? ' is-active' : '';
+        var idxStr = String(i + 1).padStart(2, '0') + ' /';
+        var cover = t.cover || DEFAULT_COVER;
         html += '<button type="button" class="tm-queue-item' + active + '" data-queue-idx="' + i + '">' +
-          '<img class="tm-queue-thumb" src="' + escapeHtml(t.cover) + '" alt="">' +
+          '<span class="tm-cb-idx" style="font-size:0.75rem; min-width:1.65rem; flex-shrink:0;">' + idxStr + '</span>' +
+          '<img class="tm-queue-thumb" src="' + escapeHtml(cover) + '" onerror="this.onerror=null;this.src=\'' + DEFAULT_COVER + '\'" alt="">' +
           '<div style="min-width:0; flex:1;">' +
-            '<div style="font-size:0.83rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.title) + '</div>' +
-            '<div style="font-size:0.72rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.sub || t.code) + '</div>' +
+            '<div style="font-size:0.82rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.title) + '</div>' +
+            '<div style="font-size:0.71rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.sub || t.code) + '</div>' +
           '</div>' +
-          (t.code === currentCode ? '<span style="font-size:0.7rem; color:#fdba74; font-weight:700;">NOW</span>' : '') +
+          (t.code === currentCode ? '<span style="font-size:0.68rem; color:#efb954; font-weight:700; flex-shrink:0;">NOW</span>' : '') +
         '</button>';
       });
       queueListEl.innerHTML = html;

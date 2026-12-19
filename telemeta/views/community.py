@@ -8,12 +8,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from telemeta.models import (
     DirectMessage,
+    FieldNote,
     MediaCollection,
     MediaItem,
     ResearchComment,
     ResearcherProfile,
     ResearchPost,
     ResearchWorkspace,
+    SavedRecording,
     WorkspaceTask,
 )
 
@@ -148,6 +150,44 @@ def member_profile_view(request, username):
     posts = ResearchPost.objects.filter(author=target_user).select_related('linked_item', 'linked_collection')[:15]
     workspaces = ResearchWorkspace.objects.filter(Q(owner=target_user) | Q(members=target_user)).distinct()[:10]
 
+    # Parse academic_links (one "Label | URL" per line)
+    academic_links = []
+    for raw_line in (profile.academic_links or '').splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if '|' in line:
+            label, url = [p.strip() for p in line.split('|', 1)]
+        else:
+            label, url = line, line
+        if url.startswith(('http://', 'https://')):
+            academic_links.append({'label': label or url, 'url': url})
+
+    # Parse resume (markdown-light: "## Section" headings + "- bullet" items / paragraphs)
+    resume_sections = []
+    cur = None
+    for raw_line in (profile.resume or '').splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith('## '):
+            cur = {'heading': line[3:].strip(), 'items': [], 'paragraphs': []}
+            resume_sections.append(cur)
+        elif line.startswith('- '):
+            if cur is None:
+                cur = {'heading': 'Highlights', 'items': [], 'paragraphs': []}
+                resume_sections.append(cur)
+            cur['items'].append(line[2:].strip())
+        else:
+            if cur is None:
+                cur = {'heading': 'Overview', 'items': [], 'paragraphs': []}
+                resume_sections.append(cur)
+            cur['paragraphs'].append(line)
+
+    saved_count = SavedRecording.objects.filter(user=target_user).count()
+    notes_count = FieldNote.objects.filter(user=target_user, kind=FieldNote.KIND_NOTE).count()
+    transcriptions_count = FieldNote.objects.filter(user=target_user, kind=FieldNote.KIND_TRANSCRIPTION).count()
+
     return render(request, 'telemeta/member_profile.html', {
         'profile': profile,
         'target_user': target_user,
@@ -155,6 +195,11 @@ def member_profile_view(request, username):
         'is_following': is_following,
         'posts': posts,
         'workspaces': workspaces,
+        'academic_links': academic_links,
+        'resume_sections': resume_sections,
+        'saved_count': saved_count,
+        'notes_count': notes_count,
+        'transcriptions_count': transcriptions_count,
     })
 
 
@@ -173,9 +218,12 @@ def member_profile_edit_view(request):
         profile.location = request.POST.get('location', '').strip()[:140]
         profile.orcid = request.POST.get('orcid', '').strip()[:40]
         profile.website = request.POST.get('website', '').strip()[:200]
+        profile.avatar_url = request.POST.get('avatar_url', '').strip()[:500]
         profile.research_regions = request.POST.get('research_regions', '').strip()[:255]
         profile.research_topics = request.POST.get('research_topics', '').strip()[:255]
         profile.bio = request.POST.get('bio', '').strip()
+        profile.academic_links = request.POST.get('academic_links', '').strip()
+        profile.resume = request.POST.get('resume', '').strip()
         profile.save()
         messages.success(request, 'Your researcher profile has been updated.')
         return redirect(f'/members/profile/{request.user.username}/')

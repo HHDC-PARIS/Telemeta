@@ -254,5 +254,12 @@ class TestModernViewsAndApi(TestCase):
         self.assertEqual(self.client.get('/workspaces/').status_code, 200)
         self.assertEqual(self.client.get('/messages/').status_code, 200)
 
+        # 4. Verify Concept B rebuilt Instruments, Taxonomy, Collections, Corpus & Fonds pages
+        self.assertEqual(self.client.get('/instruments/').status_code, 200)
+        self.assertEqual(self.client.get('/taxonomy/').status_code, 200)
+        self.assertEqual(self.client.get('/archives/collections/').status_code, 200)
+        self.assertEqual(self.client.get('/archives/corpus/').status_code, 200)
+        self.assertEqual(self.client.get('/archives/fonds/').status_code, 200)
+
 
 

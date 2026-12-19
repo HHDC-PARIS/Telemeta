@@ -52,8 +52,20 @@
       <input type="url" name="website" value="{{ profile.website }}" placeholder="https://...">
     </div>
     <div class="tm-field">
+      <label>{% trans "Profile Picture URL (or /static/... path)" %}</label>
+      <input type="text" name="avatar_url" value="{{ profile.avatar_url }}" placeholder="/static/telemeta/images/avatars/sidy_seye.jpg">
+    </div>
+    <div class="tm-field">
       <label>{% trans "Academic Biography" %}</label>
       <textarea name="bio" rows="4">{{ profile.bio }}</textarea>
+    </div>
+    <div class="tm-field">
+      <label>{% trans "Academic Platforms & Citations (one per line: Label | https://...)" %}</label>
+      <textarea name="academic_links" rows="5" placeholder="ResearchGate | https://www.researchgate.net/profile/...">{{ profile.academic_links }}</textarea>
+    </div>
+    <div class="tm-field">
+      <label>{% trans "Complete Curriculum Vitae / Resume (use '## Section' and '- bullet')" %}</label>
+      <textarea name="resume" rows="12">{{ profile.resume }}</textarea>
     </div>
     <div style="display:flex; gap:0.6rem;">
       <button type="submit" class="tm-btn tm-btn-primary">{% trans "Save Profile" %}</button>

@@ -24,6 +24,9 @@ class ResearcherProfile(models.Model):
     research_regions = models.CharField(max_length=255, blank=True)
     research_topics = models.CharField(max_length=255, blank=True)
     bio = models.TextField(blank=True)
+    avatar_url = models.CharField(max_length=500, blank=True, default='')
+    resume = models.TextField(blank=True, default='')
+    academic_links = models.TextField(blank=True, default='')
     is_verified = models.BooleanField(default=False)
     following = models.ManyToManyField(
         'self',

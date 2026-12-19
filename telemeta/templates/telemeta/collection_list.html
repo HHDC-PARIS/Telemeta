@@ -4,37 +4,39 @@
 {% block head_title %}{% trans "Collections" %}{% endblock %}
 
 {% block content %}
-<div class="tm-section-header">
-  <div>
-    <h1 class="tm-section-title" style="font-size:1.75rem;">{% trans "Collections" %}</h1>
-    <div class="tm-meta" style="margin-top:0.25rem;">{% if paginator %}{{ paginator.count }}{% else %}{{ object_list|length }}{% endif %} {% trans "collections in archive" %}</div>
+<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
+  <div style="display:flex; align-items:baseline; gap:0.6rem; flex-wrap:wrap;">
+    <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans "COLLECTIONS" %}</h1>
+    <span class="tm-cb-section-sub">· {% if paginator %}{{ paginator.count }}{% else %}{{ object_list|length }}{% endif %} {% trans "ARCHIVE COLLECTIONS" %}</span>
   </div>
-  <div style="display:flex; gap:0.5rem;">
-    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections' %}">{% trans "All" %}</a>
-    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-collections-sound' %}">{% trans "With Sound" %}</a>
-    <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-collection-create' %}">+ {% trans "New Collection" %}</a>
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <a class="tm-cb-btn-outline{% if request.path == '/archives/collections/' %} is-on{% endif %}" href="{% url 'telemeta-collections' %}">{% trans "All" %}</a>
+    <a class="tm-cb-btn-outline{% if 'sound' in request.path %} is-on{% endif %}" href="{% url 'telemeta-collections-sound' %}">{% trans "With Sound" %}</a>
+    <a class="tm-cb-btn-white" href="{% url 'telemeta-collection-create' %}">+ {% trans "New Collection" %}</a>
   </div>
 </div>
 
 {% if object_list %}
-<div class="tm-grid">
+<div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap:1.15rem;">
   {% for col in object_list %}
-  <article class="tm-card">
-    <a class="tm-card-media" href="{% url 'telemeta-collection-detail' col.public_id %}">
-      <img class="tm-card-cover" src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}">
-      <span class="tm-card-badge-overlay">{{ col.items.count }} {% trans "items" %}</span>
+  <article class="tm-cb-card">
+    <a href="{% url 'telemeta-collection-detail' col.public_id %}" class="tm-cb-card-link">
+      <div class="tm-cb-card-media">
+        <img src="{{ col|cover_image }}" alt="{{ col.title|default:col.public_id }}" loading="lazy">
+      </div>
+      <div class="tm-cb-card-body">
+        <div class="tm-cb-card-title">
+          <span class="tm-cb-idx">{% if page_obj %}{{ page_obj.start_index|add:forloop.counter0|stringformat:"02d" }}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %} /</span>
+          <span>{{ col.title|default:col.public_id }}</span>
+        </div>
+        <div class="tm-cb-card-sub" style="margin-top:0.25rem;">
+          {{ col.collector|default:col.creator|default:"CREM-CNRS Archive"|truncatechars:42 }} · {{ col.items.count }} {% trans "Recordings" %}{% if col.year_published %} · {{ col.year_published }}{% endif %}
+        </div>
+        {% if col.description %}
+        <p style="margin:0.45rem 0 0; font-size:0.78rem; color:var(--tm-ink-muted); line-height:1.45;">{{ col.description|truncatewords:18 }}</p>
+        {% endif %}
+      </div>
     </a>
-    <h2 class="tm-card-title">
-      <a href="{% url 'telemeta-collection-detail' col.public_id %}">{{ col.title|default:col.public_id }}</a>
-    </h2>
-    <div class="tm-meta">
-      <span class="tm-badge tm-badge-mono">{{ col.public_id }}</span>
-      {% if col.year_published %}<span class="tm-badge">{{ col.year_published }}</span>{% endif %}
-      {% if col.collector or col.creator %}<span>{{ col.collector|default:col.creator }}</span>{% endif %}
-    </div>
-    {% if col.description %}
-    <p style="margin:0; font-size:0.86rem; color:var(--tm-ink-muted); line-height:1.55;">{{ col.description|truncatewords:24 }}</p>
-    {% endif %}
   </article>
   {% endfor %}
 </div>

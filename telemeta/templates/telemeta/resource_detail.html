@@ -4,69 +4,80 @@
 {% block head_title %}{{ resource.title|default:resource.public_id }}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-  <img class="tm-detail-thumb" src="{{ resource|cover_image }}" alt="{{ resource.title|default:resource.public_id }}">
-  <div style="min-width:0; flex:1;">
-    <div class="tm-meta" style="margin-bottom:0.35rem;">
-      <a href="/archives/{{ type }}/">&larr; {% trans type|title %}</a>
-      <span>·</span>
-      <span class="tm-badge tm-badge-mono">{{ resource.public_id }}</span>
-    </div>
-    <h1 class="tm-section-title" style="font-size:1.8rem;">{{ resource.title|default:resource.public_id }}</h1>
-  </div>
-</div>
-
-<div class="tm-detail-grid">
-  <div>
-    <div class="tm-panel">
-      <h2>
-        {% if type == 'fonds' %}
-          {% trans "Corpus & Sub-Collections in this Fonds" %}
-        {% else %}
-          {% trans "Collections in this Corpus" %}
+<!-- Concept B Corpus / Fonds split editorial hero -->
+<section class="tm-cb-hero tm-item-hero">
+  <div class="tm-hero-slides">
+    <div class="tm-hero-slide is-active">
+      <img class="tm-cb-hero-photo" src="{{ resource|cover_image }}" alt="{{ resource.title|default:resource.public_id }}">
+      <div class="tm-cb-hero-scrim"></div>
+      <div class="tm-cb-hero-overlay">
+        <div class="tm-cb-eyebrow">
+          <a href="/archives/{{ type }}/" style="color:inherit;">&larr; {% trans type|title %}</a>
+          · {{ children|length }} {% if type == 'fonds' %}{% trans "CORPORA" %}{% else %}{% trans "COLLECTIONS" %}{% endif %}
+        </div>
+        <h1 class="tm-cb-hero-title">{{ resource.title|default:resource.public_id }}</h1>
+        {% if resource.descriptions %}
+        <p class="tm-cb-hero-desc">{{ resource.descriptions|truncatewords:36 }}</p>
         {% endif %}
-        ({{ children|length }})
-      </h2>
-      {% if children %}
-      <div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
-        {% for child in children %}
-        <article class="tm-card">
-          {% if type == 'fonds' %}
-          <a class="tm-card-media" href="{% url 'telemeta-resource-detail' 'corpus' child.public_id %}">
-            <img class="tm-card-cover" src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}">
-            <span class="tm-card-badge-overlay">{{ child.public_id }}</span>
-          </a>
-          <h3 class="tm-card-title">
-            <a href="{% url 'telemeta-resource-detail' 'corpus' child.public_id %}">{{ child.title|default:child.public_id }}</a>
-          </h3>
-          {% else %}
-          <a class="tm-card-media" href="{% url 'telemeta-collection-detail' child.public_id %}">
-            <img class="tm-card-cover" src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}">
-            <span class="tm-card-badge-overlay">{{ child.items.count }} {% trans "items" %}</span>
-          </a>
-          <h3 class="tm-card-title">
-            <a href="{% url 'telemeta-collection-detail' child.public_id %}">{{ child.title|default:child.public_id }}</a>
-          </h3>
-          {% endif %}
-          {% if child.descriptions or child.description %}
-          <p style="margin:0; font-size:0.85rem; color:var(--tm-ink-muted); line-height:1.5;">
-            {{ child.descriptions|default:child.description|truncatewords:20 }}
-          </p>
-          {% endif %}
-        </article>
-        {% endfor %}
+        <div class="tm-cb-meta-pills">
+          <span class="tm-mono">{{ resource.public_id }}</span>
+          {% if resource.recorded_from_year %}<span>{{ resource.recorded_from_year }}{% if resource.recorded_to_year %}–{{ resource.recorded_to_year }}{% endif %}</span>{% endif %}
+          {% if resource.public_access %}<span>{{ resource.public_access|upper }}</span>{% endif %}
+        </div>
+        <div class="tm-cb-hero-actions">
+          <a class="tm-cb-btn-outline" href="{% url 'telemeta-resource-dublincore' type resource.public_id %}">{% trans "Dublin Core" %}</a>
+        </div>
       </div>
-      {% else %}
-      <p class="tm-meta">{% trans "No child entries linked yet." %}</p>
-      {% endif %}
     </div>
+  </div>
+</section>
+
+<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.75fr) minmax(260px, 0.85fr);">
+  <div>
+    <div class="tm-section-header tm-cb-section-head">
+      <div style="display:flex; align-items:baseline; gap:0.55rem; flex-wrap:wrap;">
+        <h2 class="tm-cb-section-title" style="font-size:1.35rem;">
+          {% if type == 'fonds' %}{% trans "CORPUS & SUB-COLLECTIONS IN THIS FONDS" %}{% else %}{% trans "COLLECTIONS IN THIS CORPUS" %}{% endif %}
+        </h2>
+        <span class="tm-cb-section-sub">· ({{ children|length }})</span>
+      </div>
+    </div>
+    {% if children %}
+    <div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:1.1rem;">
+      {% for child in children %}
+      <article class="tm-cb-card">
+        <a href="{% if type == 'fonds' %}{% url 'telemeta-resource-detail' 'corpus' child.public_id %}{% else %}{% url 'telemeta-collection-detail' child.public_id %}{% endif %}" class="tm-cb-card-link">
+          <div class="tm-cb-card-media">
+            <img src="{{ child|cover_image }}" alt="{{ child.title|default:child.public_id }}" loading="lazy">
+          </div>
+          <div class="tm-cb-card-body">
+            <div class="tm-cb-card-title">
+              <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
+              <span>{{ child.title|default:child.public_id }}</span>
+            </div>
+            <div class="tm-cb-card-sub" style="margin-top:0.2rem;">
+              {% if type == 'fonds' %}<span class="tm-mono">{{ child.public_id }}</span>{% else %}{{ child.items.count }} {% trans "Recordings" %}{% endif %}
+            </div>
+            {% if child.descriptions or child.description %}
+            <p style="margin:0.4rem 0 0; font-size:0.78rem; color:var(--tm-ink-muted); line-height:1.45;">
+              {{ child.descriptions|default:child.description|truncatewords:18 }}
+            </p>
+            {% endif %}
+          </div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "No child entries linked yet." %}</p></div>
+    {% endif %}
   </div>
 
   <aside>
     <div class="tm-panel">
-      <h3>{% trans type|title %} {% trans "Metadata" %}</h3>
+      <h3 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.2rem;">{% trans type|title %} {% trans "Metadata" %}</h3>
       <dl class="tm-dl">
-        <dt>{% trans "Code" %}</dt><dd><span class="tm-badge tm-badge-mono">{{ resource.code }}</span></dd>
+        <dt>{% trans "Code" %}</dt><dd><span class="tm-mono">{{ resource.code }}</span></dd>
         {% if resource.descriptions %}<dt>{% trans "Description" %}</dt><dd>{{ resource.descriptions }}</dd>{% endif %}
         {% if resource.recorded_from_year %}<dt>{% trans "Period" %}</dt><dd>{{ resource.recorded_from_year }}{% if resource.recorded_to_year %} – {{ resource.recorded_to_year }}{% endif %}</dd>{% endif %}
         {% if resource.public_access %}<dt>{% trans "Access" %}</dt><dd>{{ resource.public_access }}</dd>{% endif %}
@@ -81,9 +92,6 @@
         </div>
       </div>
       {% endif %}
-      <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
-        <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-resource-dublincore' type resource.public_id %}">Dublin Core</a>
-      </div>
     </div>
   </aside>
 </div>

@@ -1,32 +1,46 @@
-{% extends "telemeta/admin.html" %}
+{% extends "telemeta/base.html" %}
 {% load i18n %}
 
-{% block head_title %}{% trans "Instruments" %} - {{ block.super }}{% endblock %}
+{% block head_title %}{% trans "Instruments" %}{% endblock %}
 
-{% block title %}
-<h1><img src="{{ STATIC_URL }}telemeta/images/collections_red.png" style="vertical-align:middle" />  {% trans "Instruments" %}</h1>
-{% endblock %}
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Organology & Archive Index" %}</div>
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+    <div>
+      <h1 class="tm-editorial-title" style="margin-bottom:0.3rem;">{% trans "Instruments" %}</h1>
+      <p class="tm-editorial-lead" style="margin:0;">
+        {{ instruments|length }} {% trans "cataloged musical instruments across the archive, indexed by performance attribution and Hornbostel–Sachs classification." %}
+      </p>
+    </div>
+    <a class="tm-cb-btn-white" href="{% url 'telemeta-acoustic-taxonomy' %}">{% trans "Acoustic Taxonomy" %} &rarr;</a>
+  </div>
+</div>
 
-{% block tabcontents %}
-
- {% if instruments %}
-
-  <table class="listing">
-   <thead>
-    <tr><th class="sel">&nbsp;</th><th>{% trans "Name"%}</th><th>{% trans "Associated items" %}</th></tr>
-   </thead><tbody>
-    {% for record in instruments %}
-    <tr>
-     <td></td>
-     <td>{{record.name}}</td>
-     <td><a href="{% url "telemeta-instrument-item-list" record.id %}">{{ record.num_items }}</a></td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table>
- {% else %}
-    <p class="help">{% trans "This instrument list is empty" %}</p>
- {% endif %}
-
-  <br style="clear: right"/>
+{% if instruments %}
+<div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:1rem;">
+  {% for record in instruments %}
+  <article class="tm-panel" style="display:flex; flex-direction:column; gap:0.5rem; padding:1rem 1.15rem;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem;">
+      <div style="display:flex; align-items:baseline; gap:0.4rem; min-width:0;">
+        <span class="tm-cb-idx" style="font-size:0.86rem; flex-shrink:0;">{{ forloop.counter|stringformat:"02d" }} /</span>
+        <h2 style="margin:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.03em; font-size:1.18rem; color:var(--tm-ink); line-height:1.15;">
+          {{ record.name }}
+        </h2>
+      </div>
+      <span class="tm-badge tm-badge-mono" style="flex-shrink:0;">{{ record.num_items }}</span>
+    </div>
+    {% if record.notes %}
+    <p class="tm-meta" style="margin:0; font-size:0.82rem; line-height:1.5;">{{ record.notes }}</p>
+    {% endif %}
+    <div style="margin-top:auto; padding-top:0.55rem; border-top:1px solid var(--tm-border); display:flex; align-items:center; justify-content:space-between; font-size:0.75rem;">
+      <span class="tm-meta">{{ record.num_items }} {% trans "linked recordings" %}</span>
+      <a href="{% url 'telemeta-instrument-item-list' record.id %}" style="font-weight:600; color:var(--tm-accent-bright); text-transform:uppercase; letter-spacing:0.08em;">{% trans "View" %} &rarr;</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tm-panel"><p class="tm-meta" style="margin:0;">{% trans "This instrument list is empty." %}</p></div>
+{% endif %}
 {% endblock %}
