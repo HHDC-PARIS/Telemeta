@@ -632,17 +632,29 @@
       }
     }
 
+    var inFlight = new Map();
+
     function shouldIntercept(anchor) {
-      if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-pjax')) return false;
-      if (anchor.target && anchor.target !== '_self') return false;
+      if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-pjax')) return null;
+      if (anchor.target && anchor.target !== '_self') return null;
       var rawHref = anchor.getAttribute('href') || '';
-      if (!rawHref || rawHref.charAt(0) === '#' || rawHref.indexOf('mailto:') === 0 || rawHref.indexOf('javascript:') === 0) return false;
+      if (!rawHref || rawHref.charAt(0) === '#' || rawHref.indexOf('mailto:') === 0 || rawHref.indexOf('javascript:') === 0 || rawHref.indexOf('tel:') === 0) return null;
+
+      // Root-relative links (/wiki/, /geo/, /archives/items/, etc.): never rely on window.location.origin
+      // because sandboxed/proxied preview iframes may expose mismatched or opaque origins.
+      if (rawHref.charAt(0) === '/' && rawHref.charAt(1) !== '/') {
+        var pathPart = rawHref.split('#')[0].split('?')[0];
+        if (SKIP_PREFIXES.some(function (p) { return pathPart.indexOf(p) === 0; })) return null;
+        if (pathPart === window.location.pathname && rawHref.indexOf('#') !== -1 && rawHref.split('?')[0] === rawHref.split('#')[0]) return null;
+        return rawHref;
+      }
+
       var url;
-      try { url = new URL(anchor.href, window.location.href); } catch (e) { return false; }
-      if (url.origin !== window.location.origin) return false;
-      if (SKIP_PREFIXES.some(function (p) { return url.pathname.indexOf(p) === 0; })) return false;
-      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return false;
-      return true;
+      try { url = new URL(anchor.href, window.location.href); } catch (e) { return null; }
+      if (url.origin !== window.location.origin) return null;
+      if (SKIP_PREFIXES.some(function (p) { return url.pathname.indexOf(p) === 0; })) return null;
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return null;
+      return url.pathname + url.search + url.hash;
     }
 
     function runInlineScripts(container) {
@@ -734,6 +746,35 @@
       });
     }
 
+    function fetchHtml(targetHref, cacheKey, signal) {
+      var opts = {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'TelemetaPJAX', 'Accept': 'text/html,application/xhtml+xml' }
+      };
+      if (signal) opts.signal = signal;
+      var p = fetch(targetHref, opts)
+        .then(function (res) {
+          if (!res.ok || !isHtmlResponse(res)) {
+            return { redirect: res.url || targetHref };
+          }
+          var finalUrl = res.url || targetHref;
+          var parsedFinal = null;
+          try { parsedFinal = new URL(finalUrl, window.location.href); } catch (e) {}
+          if (parsedFinal && SKIP_PREFIXES.some(function (pre) { return parsedFinal.pathname.indexOf(pre) === 0; })) {
+            return { redirect: finalUrl };
+          }
+          return res.text().then(function (html) {
+            storePrefetch(cacheKey, html, finalUrl);
+            return { html: html, url: finalUrl };
+          });
+        })
+        .finally(function () {
+          inFlight.delete(cacheKey);
+        });
+      inFlight.set(cacheKey, p);
+      return p;
+    }
+
     function pjaxNavigate(href, push) {
       var main = document.querySelector('.tm-main');
       if (!main || !window.fetch || !window.DOMParser) {
@@ -743,40 +784,33 @@
 
       if (pjaxAbort) { try { pjaxAbort.abort(); } catch (e) {} }
       var cacheKey = normalizeKey(href);
+      var skipCache = href.indexOf('refresh=1') !== -1;
       var cached = prefetchCache.get(cacheKey);
-      if (cached && (Date.now() - cached.ts) < PREFETCH_TTL && href.indexOf('refresh=1') === -1) {
+      if (!skipCache && cached && (Date.now() - cached.ts) < PREFETCH_TTL) {
         setPjaxBar('loading');
         applyPjaxPayload({ html: cached.html, url: cached.finalUrl }, push, main);
         return;
       }
 
-      pjaxAbort = window.AbortController ? new AbortController() : null;
       main.classList.add('is-transitioning');
       setPjaxBar('loading');
 
-      fetch(href, {
-        credentials: 'same-origin',
-        signal: pjaxAbort ? pjaxAbort.signal : undefined,
-        headers: { 'X-Requested-With': 'TelemetaPJAX', 'Accept': 'text/html,application/xhtml+xml' }
-      })
-        .then(function (res) {
-          if (!res.ok || !isHtmlResponse(res)) {
-            window.location.href = res.url || href;
-            return null;
-          }
-          var finalUrl = res.url || href;
-          var parsedFinal = new URL(finalUrl, window.location.href);
-          if (SKIP_PREFIXES.some(function (p) { return parsedFinal.pathname.indexOf(p) === 0; })) {
-            window.location.href = finalUrl;
-            return null;
-          }
-          return res.text().then(function (html) {
-            storePrefetch(cacheKey, html, finalUrl);
-            return { html: html, url: finalUrl };
-          });
-        })
+      var pending = (!skipCache && inFlight.get(cacheKey)) || null;
+      var promise;
+      if (pending) {
+        promise = pending;
+      } else {
+        pjaxAbort = window.AbortController ? new AbortController() : null;
+        promise = fetchHtml(href, cacheKey, pjaxAbort ? pjaxAbort.signal : null);
+      }
+
+      promise
         .then(function (payload) {
           if (!payload) return;
+          if (payload.redirect) {
+            window.location.href = payload.redirect;
+            return;
+          }
           applyPjaxPayload(payload, push, main);
         })
         .catch(function (err) {
@@ -790,40 +824,35 @@
     // Expose globally so interactive SVG widgets (e.g. Geo Atlas map) navigate smoothly
     window.tmPjaxNavigate = function (href) { pjaxNavigate(href, true); };
 
-    // Hover prefetching (debounced 60ms) for near-instant transitions
+    // Hover prefetching (debounced 60ms) with in-flight deduplication
     document.addEventListener('pointerover', function (ev) {
       var anchor = ev.target.closest('a[href]');
       if (!anchor || anchor.hasAttribute('data-no-prefetch')) return;
-      if (!shouldIntercept(anchor)) return;
-      var href = anchor.href;
-      if (href.indexOf('refresh=1') !== -1) return;
-      var key = normalizeKey(href);
+      var targetHref = shouldIntercept(anchor);
+      if (!targetHref || targetHref.indexOf('refresh=1') !== -1) return;
+      var key = normalizeKey(targetHref);
       var existing = prefetchCache.get(key);
-      if (existing && (Date.now() - existing.ts) < PREFETCH_TTL) return;
+      if ((existing && (Date.now() - existing.ts) < PREFETCH_TTL) || inFlight.has(key)) return;
       if (hoverTimer) window.clearTimeout(hoverTimer);
       hoverTimer = window.setTimeout(function () {
-        if (!window.fetch) return;
-        fetch(href, {
-          credentials: 'same-origin',
-          headers: { 'X-Requested-With': 'TelemetaPJAX', 'Accept': 'text/html,application/xhtml+xml' }
-        })
-          .then(function (res) {
-            if (!res.ok || !isHtmlResponse(res)) return null;
-            var finalUrl = res.url || href;
-            return res.text().then(function (html) { storePrefetch(key, html, finalUrl); });
-          })
-          .catch(function () {});
+        if (!window.fetch || inFlight.has(key)) return;
+        fetchHtml(targetHref, key, null).catch(function () {});
       }, 60);
     }, { passive: true });
 
+    // Capture-phase click interception with stopImmediatePropagation so outer preview-pane
+    // click bridges cannot hijack internal <a> clicks and trigger a full iframe reload.
     document.addEventListener('click', function (ev) {
-      if (ev.defaultPrevented || ev.button !== 0) return;
+      if (ev.button !== 0) return;
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-      var anchor = ev.target.closest('a[href]');
-      if (!shouldIntercept(anchor)) return;
+      var anchor = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      var targetHref = shouldIntercept(anchor);
+      if (!targetHref) return;
       ev.preventDefault();
-      pjaxNavigate(anchor.href, true);
-    });
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      pjaxNavigate(targetHref, true);
+    }, true);
 
     document.addEventListener('submit', function (ev) {
       var form = ev.target;
