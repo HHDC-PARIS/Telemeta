@@ -602,14 +602,37 @@
       if (tabBar.dataset.tmBound === '1') return;
       tabBar.dataset.tmBound = '1';
       var btns = Array.prototype.slice.call(tabBar.querySelectorAll('[data-tab-btn]'));
+      var switchTimer = null;
       btns.forEach(function (btn) {
         btn.addEventListener('click', function () {
+          if (btn.classList.contains('is-active')) return;
           var target = btn.dataset.tabBtn;
           btns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
           var parent = tabBar.parentElement || document;
-          parent.querySelectorAll('[data-tab-pane]').forEach(function (pane) {
-            pane.classList.toggle('is-active', pane.dataset.tabPane === target);
+          var panes = Array.prototype.slice.call(parent.querySelectorAll('[data-tab-pane]'));
+          var current = panes.find(function (p) { return p.classList.contains('is-active'); });
+          var next = panes.find(function (p) { return p.dataset.tabPane === target; });
+          if (switchTimer) {
+            window.clearTimeout(switchTimer);
+            switchTimer = null;
+          }
+          if (!current || !next) {
+            panes.forEach(function (p) {
+              p.classList.remove('is-tab-leaving');
+              p.classList.toggle('is-active', p.dataset.tabPane === target);
+            });
+            return;
+          }
+          panes.forEach(function (p) {
+            if (p !== current) p.classList.remove('is-tab-leaving', 'is-active');
           });
+          current.classList.remove('is-active');
+          current.classList.add('is-tab-leaving');
+          switchTimer = window.setTimeout(function () {
+            current.classList.remove('is-tab-leaving');
+            next.classList.add('is-active');
+            switchTimer = null;
+          }, 220);
         });
       });
     });
@@ -676,6 +699,11 @@
 
     // 3. Zero-Flash PJAX Soft Navigation + 2-Stage Crossfade + Hover Prefetch + Inline Scripts
     var SKIP_PREFIXES = ['/admin', '/login', '/logout', '/accounts', '/oai'];
+    function isSkippedPath(path) {
+      if (!path) return false;
+      if (path.indexOf('/admin/instruments/') === 0) return false;
+      return SKIP_PREFIXES.some(function (p) { return path.indexOf(p) === 0; });
+    }
     var pjaxAbort = null;
     var prefetchCache = new Map();
     var PREFETCH_TTL = 30000;
@@ -703,7 +731,7 @@
       // because sandboxed/proxied preview iframes may expose mismatched or opaque origins.
       if (rawHref.charAt(0) === '/' && rawHref.charAt(1) !== '/') {
         var pathPart = rawHref.split('#')[0].split('?')[0];
-        if (SKIP_PREFIXES.some(function (p) { return pathPart.indexOf(p) === 0; })) return null;
+        if (isSkippedPath(pathPart)) return null;
         if (pathPart === window.location.pathname && rawHref.indexOf('#') !== -1 && rawHref.split('?')[0] === rawHref.split('#')[0]) return null;
         return rawHref;
       }
@@ -711,7 +739,7 @@
       var url;
       try { url = new URL(anchor.href, window.location.href); } catch (e) { return null; }
       if (url.origin !== window.location.origin) return null;
-      if (SKIP_PREFIXES.some(function (p) { return url.pathname.indexOf(p) === 0; })) return null;
+      if (isSkippedPath(url.pathname)) return null;
       if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return null;
       return url.pathname + url.search + url.hash;
     }
@@ -757,7 +785,7 @@
 
       var parsedFinal;
       try { parsedFinal = new URL(payload.url, window.location.href); } catch (e) { parsedFinal = null; }
-      if (parsedFinal && SKIP_PREFIXES.some(function (p) { return parsedFinal.pathname.indexOf(p) === 0; })) {
+      if (parsedFinal && isSkippedPath(parsedFinal.pathname)) {
         window.location.href = payload.url;
         return;
       }
@@ -825,7 +853,7 @@
           var finalUrl = res.url || targetHref;
           var parsedFinal = null;
           try { parsedFinal = new URL(finalUrl, window.location.href); } catch (e) {}
-          if (parsedFinal && SKIP_PREFIXES.some(function (pre) { return parsedFinal.pathname.indexOf(pre) === 0; })) {
+          if (parsedFinal && isSkippedPath(parsedFinal.pathname)) {
             return { redirect: finalUrl };
           }
           return res.text().then(function (html) {
@@ -854,7 +882,7 @@
 
       main.classList.remove('is-entering');
       main.classList.add('is-leaving');
-      var fadeWait = new Promise(function (resolve) { window.setTimeout(resolve, 250); });
+      var fadeWait = new Promise(function (resolve) { window.setTimeout(resolve, 370); });
 
       var dataPromise;
       if (!skipCache && cached && (Date.now() - cached.ts) < PREFETCH_TTL) {
