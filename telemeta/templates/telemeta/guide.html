@@ -1,0 +1,82 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Using Telemeta & Methodology" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Archival Methodology & User Manual" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Using Telemeta 2.0" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Why Telemeta was created by CREM-CNRS & Parisson, how its archival hierarchy works, and how to use the acoustic workbench, semantic markers, OAI-PMH exports, and Members-Only access." %}
+  </p>
+</div>
+
+<div class="tm-grid" style="margin-bottom:1.5rem;">
+  <article class="tm-panel" style="margin-bottom:0;">
+    <span class="tm-badge tm-badge-accent">01 · Origin & Mission</span>
+    <h2 style="margin-top:0.55rem;">{% trans "Why Telemeta Was Created" %}</h2>
+    <p style="font-size:0.88rem; color:var(--tm-ink-muted);">
+      Telemeta was originally conceived in 2006 by <strong>Parisson</strong> and the <strong>CREM-CNRS (Centre de Recherche en Ethnomusicologie — Musée de l'Homme, Paris)</strong> to solve a critical crisis: tens of thousands of endangered wax cylinders, 78 rpm shellac discs, and magnetic field tapes were trapped in vaults without collaborative online access, scientific acoustic visualization, or time-aligned annotation.
+    </p>
+    <p style="font-size:0.88rem; color:var(--tm-ink-muted); margin-bottom:0;">
+      <strong>Telemeta 2.0</strong> modernizes this mission on Python 3.12 & Django 5.2 LTS — combining instant streaming discovery with Praat/Sonic Visualiser-grade spectrograms, microtonal pitch tracking, and open OAI-PMH interoperability.
+    </p>
+  </article>
+
+  <article class="tm-panel" style="margin-bottom:0;">
+    <span class="tm-badge tm-badge-accent">02 · Archival Hierarchy</span>
+    <h2 style="margin-top:0.55rem;">{% trans "Fonds → Corpus → Collection → Item" %}</h2>
+    <dl class="tm-dl">
+      <dt>Fonds</dt><dd>Top-level institutional or collector archive (e.g., <em>HHDC Paris — Sound Archives Fonds</em>).</dd>
+      <dt>Corpus</dt><dd>Thematic or geographic grouping of multiple collections.</dd>
+      <dt>Collection</dt><dd>A coherent field mission, LP/78 rpm publication, or thematic set of recordings.</dd>
+      <dt>Item</dt><dd>An individual playable recording with waveform/spectrograms, MIR descriptors, and timecoded annotations.</dd>
+    </dl>
+  </article>
+
+  <article class="tm-panel" style="margin-bottom:0;">
+    <span class="tm-badge tm-badge-accent">03 · Acoustic Workbench</span>
+    <h2 style="margin-top:0.55rem;">{% trans "Spectrograms, Pitch & Markers" %}</h2>
+    <ul style="margin:0; padding-left:1.1rem; font-size:0.87rem; color:var(--tm-ink-muted); line-height:1.65;">
+      <li><strong>Narrowband (~46 ms)</strong> for harmonic partials & microtonal pitch (Maqam / Raga).</li>
+      <li><strong>Broadband (~8 ms)</strong> for percussive attacks & onsets (Gamelan / African polyrhythm).</li>
+      <li><strong>Praat Grayscale</strong> for publication-ready acoustic phonetics figures.</li>
+      <li><strong>A–B Loop & 0.25×–2.0× Speed</strong> for precision transcription.</li>
+      <li><strong>ELAN (.eaf) & CSV Export</strong> for interoperability with Max Planck ELAN and spreadsheets.</li>
+    </ul>
+  </article>
+
+  <article class="tm-panel" style="margin-bottom:0;">
+    <span class="tm-badge tm-badge-accent">04 · Access & Ethics</span>
+    <h2 style="margin-top:0.55rem;">{% trans "Members-Only & Ethical Access" %}</h2>
+    <p style="font-size:0.88rem; color:var(--tm-ink-muted);">
+      Ethnomusicological archives often hold sacred, ceremonial, or copyright-protected recordings that must be restricted to authorized researchers or source community members.
+    </p>
+    <p style="font-size:0.88rem; color:var(--tm-ink-muted);">
+      Current archive mode: <strong>{% if policy.members_only %}Members-Only (Private){% else %}Open Public Access{% endif %}</strong>.
+    </p>
+    <a class="tm-btn tm-btn-primary tm-btn-sm" href="/members/">{% trans "Manage Members-Only Access" %} →</a>
+  </article>
+</div>
+
+<div class="tm-panel">
+  <h2>{% trans "Interoperability & Researcher API Endpoints" %}</h2>
+  <table class="tm-table" style="border:none; box-shadow:none;">
+    <thead>
+      <tr>
+        <th>{% trans "Endpoint" %}</th>
+        <th>{% trans "Standard / Format" %}</th>
+        <th>{% trans "Usage" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/oai/?verb=Identify</code></td><td>OAI-PMH 2.0 (XML)</td><td>Metadata harvesting for Europeana, Isidore, and university libraries.</td></tr>
+      <tr><td><code>/api/items/</code></td><td>REST JSON (DRF)</td><td>Programmatic access to items, MIR analysis, and timecoded markers.</td></tr>
+      <tr><td><code>/api/items/&lt;code&gt;/analysis/</code></td><td>MIR JSON</td><td>Duration, sample rate, RMS/peak dBFS, spectral centroid, F0 + cents, tempo.</td></tr>
+      <tr><td><code>/api/items/&lt;code&gt;/markers/export/?format=eaf</code></td><td>ELAN XML (.eaf)</td><td>Direct export of time-aligned annotations into Max Planck ELAN.</td></tr>
+      <tr><td><code>/archives/items/&lt;code&gt;/dc/xml/</code></td><td>Dublin Core XML</td><td>Standard 15-element archival record for citation & cataloging.</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

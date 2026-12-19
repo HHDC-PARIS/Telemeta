@@ -1,0 +1,190 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Ethnomusicology Wiki" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Scholarly Knowledge Base" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Ethnomusicology Wiki & Academic Reference" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "A complete research reference covering fields of study, A–Z acoustic & ethnographic glossary, a 12-week university seminar syllabus linked to live archive recordings, prominent scholars, and global institutions." %}
+  </p>
+  <form method="get" action="/wiki/" style="display:flex; gap:0.5rem; max-width:540px; margin-top:1rem;">
+    <input type="search" name="q" value="{{ wiki_query }}" placeholder="{% trans 'Filter fields, glossary terms, scholars, syllabus...' %}"
+           style="flex:1; padding:0.65rem 0.9rem; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.94); color:#0f172a; font-size:0.9rem;">
+    <button type="submit" class="tm-btn tm-btn-primary">{% trans "Filter Wiki" %}</button>
+    {% if wiki_query %}<a class="tm-btn tm-btn-ghost-light" href="/wiki/">{% trans "Reset" %}</a>{% endif %}
+  </form>
+</div>
+
+<!-- Interactive Wiki Section Tabs -->
+<div class="tm-ui-tabs" data-ui-tabs="wiki">
+  <button type="button" class="tm-ui-tab is-active" data-tab-btn="fields">{% trans "Fields of Research" %} ({{ research_fields|length }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="glossary">{% trans "Glossary A–Z" %} ({{ glossary_terms|length }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="syllabus">{% trans "12-Week Syllabus" %} ({{ syllabus_weeks|length }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="scholars">{% trans "Researchers & Academics" %} ({{ scholars|length }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="resources">{% trans "Archives, Journals & Study Resources" %}</button>
+</div>
+
+<!-- Tab 1: Fields of Research -->
+<section class="tm-tab-pane is-active" data-tab-pane="fields">
+  <div class="tm-grid">
+    {% for f in research_fields %}
+    <article class="tm-panel" style="margin-bottom:0; display:flex; flex-direction:column; gap:0.6rem;">
+      <div><span class="tm-badge tm-badge-accent">{{ f.tag }}</span></div>
+      <h2 style="margin:0; font-size:1.12rem;">{{ f.title }}</h2>
+      <p style="margin:0; font-size:0.88rem; color:var(--tm-ink-muted); line-height:1.58;">{{ f.summary }}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:auto; padding-top:0.5rem;">
+        {% for topic in f.key_topics %}
+        <span class="tm-badge">{{ topic }}</span>
+        {% endfor %}
+      </div>
+    </article>
+    {% empty %}
+    <div class="tm-panel">{% trans "No matching research fields." %}</div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Tab 2: Glossary A-Z -->
+<section class="tm-tab-pane" data-tab-pane="glossary">
+  <div class="tm-panel" style="padding:0;">
+    <table class="tm-table" style="border:none; box-shadow:none;">
+      <thead>
+        <tr>
+          <th style="width:210px;">{% trans "Term" %}</th>
+          <th style="width:130px;">{% trans "Domain" %}</th>
+          <th>{% trans "Definition" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for term, cat, defn in glossary_terms %}
+        <tr>
+          <td><strong>{{ term }}</strong></td>
+          <td><span class="tm-badge">{{ cat }}</span></td>
+          <td style="color:var(--tm-ink-muted);">{{ defn }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">{% trans "No matching glossary terms." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Tab 3: 12-Week University Syllabus -->
+<section class="tm-tab-pane" data-tab-pane="syllabus">
+  <div style="display:flex; flex-direction:column; gap:0.85rem;">
+    {% for w in syllabus_weeks %}
+    <article class="tm-panel" style="margin-bottom:0; display:grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap:1.1rem; align-items:center;">
+      <div style="text-align:center; padding:0.65rem; background:var(--tm-ink); color:#fff; font-family:var(--tm-mono); font-weight:700;">
+        <div style="font-size:0.68rem; opacity:0.75; text-transform:uppercase;">Week</div>
+        <div style="font-size:1.4rem; line-height:1.1;">{{ w.week|stringformat:"02d" }}</div>
+      </div>
+      <div style="min-width:0;">
+        <h3 style="margin:0 0 0.3rem; font-size:1.04rem;">{{ w.title }}</h3>
+        <div style="font-size:0.84rem; color:var(--tm-ink-muted);"><strong>{% trans "Core Readings:" %}</strong> {{ w.readings }}</div>
+      </div>
+      <div>
+        <a class="tm-btn tm-btn-sm tm-btn-primary" href="/archives/items/{{ w.archive_code }}/">{{ w.archive_label }}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Tab 4: Global Directory of Researchers & Academics -->
+<section class="tm-tab-pane" data-tab-pane="scholars">
+  <div class="tm-panel" style="padding:0;">
+    <table class="tm-table" style="border:none; box-shadow:none;">
+      <thead>
+        <tr>
+          <th>{% trans "Scholar" %}</th>
+          <th>{% trans "Institution / Affiliation" %}</th>
+          <th>{% trans "Research Focus" %}</th>
+          <th>{% trans "Landmark Work" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scholars %}
+        <tr>
+          <td><a href="{{ s.url }}" target="_blank" rel="noopener"><strong>{{ s.name }}</strong> ↗</a></td>
+          <td>{{ s.affiliation }}</td>
+          <td style="color:var(--tm-ink-muted);">{{ s.focus }}</td>
+          <td style="font-style:italic; font-size:0.86rem;">{{ s.work }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">{% trans "No matching scholars." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Tab 5: Global Archives, Societies, Journals, Departments & Tools -->
+<section class="tm-tab-pane" data-tab-pane="resources">
+  <div class="tm-grid">
+    <div class="tm-panel" style="margin-bottom:0;">
+      <h3>{% trans "Major Open Sound Archives" %}</h3>
+      {% for name, region, desc, url in resources.archives %}
+      <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <a href="{{ url }}" target="_blank" rel="noopener"><strong>{{ name }}</strong> ↗</a>
+          <span class="tm-badge">{{ region }}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="tm-panel" style="margin-bottom:0;">
+      <h3>{% trans "Scholarly Societies & Associations" %}</h3>
+      {% for name, region, desc, url in resources.societies %}
+      <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <a href="{{ url }}" target="_blank" rel="noopener"><strong>{{ name }}</strong> ↗</a>
+          <span class="tm-badge">{{ region }}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ desc }}</div>
+      </div>
+      {% endfor %}
+
+      <h3 style="margin-top:1.5rem;">{% trans "Academic Departments & Research Centers" %}</h3>
+      {% for name, region, desc, url in resources.departments %}
+      <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <a href="{{ url }}" target="_blank" rel="noopener"><strong>{{ name }}</strong> ↗</a>
+          <span class="tm-badge">{{ region }}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="tm-panel" style="margin-bottom:0;">
+      <h3>{% trans "Peer-Reviewed Journals & Indexes" %}</h3>
+      {% for name, pub, desc, url in resources.journals %}
+      <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <a href="{{ url }}" target="_blank" rel="noopener"><strong>{{ name }}</strong> ↗</a>
+          <span class="tm-badge">{{ pub }}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ desc }}</div>
+      </div>
+      {% endfor %}
+
+      <h3 style="margin-top:1.5rem;">{% trans "Research & Acoustic Software" %}</h3>
+      {% for name, cat, desc, url in resources.tools %}
+      <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <a href="{{ url }}" target="_blank" rel="noopener"><strong>{{ name }}</strong> ↗</a>
+          <span class="tm-badge">{{ cat }}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--tm-ink-muted); margin-top:0.2rem;">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

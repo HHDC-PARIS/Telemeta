@@ -2399,3 +2399,130 @@ body.tm-dock-hidden .tm-queue-drawer {
     background: linear-gradient(180deg, rgba(8, 12, 22, 0.25) 0%, rgba(8, 12, 22, 0.88) 75%);
   }
 }
+
+
+/* ================================================================
+   STICKY IDLE-DIMMING TOPBAR, EDITORIAL BANNERS, KPI STRIPS & MODERN TABS
+   ================================================================ */
+.tm-topbar {
+  transition: opacity 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tm-topbar.is-scrolled {
+  opacity: 0.62;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+
+.tm-topbar.is-scrolled:hover,
+.tm-topbar.is-scrolled:focus-within {
+  opacity: 1;
+}
+
+/* High-Contrast Architectural Editorial Banner (Wiki, Feed, Guide, Members) */
+.tm-editorial-banner {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 20%, rgba(232, 106, 51, 0.24), transparent 46%),
+    radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.16), transparent 48%),
+    linear-gradient(135deg, #0b0f19 0%, #151e32 60%, #1d263b 100%);
+  color: #ffffff;
+  padding: 2.25rem 2.4rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid var(--tm-accent-bright);
+  box-shadow: var(--tm-shadow-lg);
+}
+
+.tm-editorial-title {
+  margin: 0.35rem 0 0.55rem;
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: #ffffff;
+}
+
+.tm-editorial-lead {
+  margin: 0;
+  color: rgba(226, 232, 240, 0.86);
+  max-width: 760px;
+  font-size: 0.94rem;
+  line-height: 1.62;
+}
+
+/* Modern High-Contrast KPI Strip */
+.tm-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+}
+
+.tm-kpi-tile {
+  background: var(--tm-surface);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-top: 2px solid var(--tm-ink);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--tm-shadow-sm);
+}
+
+.tm-kpi-label {
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 700;
+  color: var(--tm-ink-subtle);
+  margin-bottom: 0.28rem;
+}
+
+.tm-kpi-val {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--tm-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Coherent Modern Interactive Tab Bar */
+.tm-ui-tabs {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  border-bottom: 2px solid rgba(15, 23, 42, 0.10);
+  margin-bottom: 1.25rem;
+}
+
+.tm-ui-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  padding: 0.72rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--tm-ink-subtle);
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.tm-ui-tab:hover {
+  color: var(--tm-ink);
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.tm-ui-tab.is-active {
+  color: var(--tm-accent);
+  border-bottom-color: var(--tm-accent);
+  background: rgba(200, 75, 24, 0.06);
+}
+
+.tm-tab-pane {
+  display: none;
+  animation: tmFadeUp 0.28s var(--tm-ease-spring) both;
+}
+
+.tm-tab-pane.is-active {
+  display: block;
+}

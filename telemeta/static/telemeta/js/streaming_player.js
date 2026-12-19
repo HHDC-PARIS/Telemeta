@@ -431,3 +431,36 @@
     });
   });
 })();
+
+
+/* Sticky Topbar Idle Dim on Scroll + Interactive UI Tabs */
+(function () {
+  'use strict';
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // 1. Sticky Topbar subtle dim while scrolling (brightens immediately on hover/focus)
+    var topbar = document.querySelector('.tm-topbar');
+    if (topbar) {
+      var onScroll = function () {
+        topbar.classList.toggle('is-scrolled', window.scrollY > 40);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+
+    // 2. Interactive Tab Containers (Item Inspector & Ethnomusicology Wiki)
+    document.querySelectorAll('[data-ui-tabs]').forEach(function (tabBar) {
+      var btns = Array.prototype.slice.call(tabBar.querySelectorAll('[data-tab-btn]'));
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.dataset.tabBtn;
+          btns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          var parent = tabBar.parentElement || document;
+          parent.querySelectorAll('[data-tab-pane]').forEach(function (pane) {
+            pane.classList.toggle('is-active', pane.dataset.tabPane === target);
+          });
+        });
+      });
+    });
+  });
+})();

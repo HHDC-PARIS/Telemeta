@@ -188,3 +188,18 @@ class TestModernViewsAndApi(TestCase):
         self.assertEqual(self.client.get('/workbench/upload/').status_code, 200)
         self.assertEqual(self.client.get(f'/workbench/items/{self.item.code}/edit/').status_code, 200)
         self.assertEqual(self.client.get('/workbench/collections/new/').status_code, 200)
+
+    def test_scholarly_wiki_guide_and_members_pages(self):
+        wiki = self.client.get('/wiki/')
+        self.assertEqual(wiki.status_code, 200)
+        self.assertIn(b'Ethnomusicology Wiki', wiki.content)
+        self.assertIn(b'Simha Arom', wiki.content)
+
+        guide = self.client.get('/guide/')
+        self.assertEqual(guide.status_code, 200)
+        self.assertIn(b'Using Telemeta', guide.content)
+
+        members = self.client.get('/members/')
+        self.assertEqual(members.status_code, 200)
+        self.assertIn(b'Members-Only', members.content)
+

@@ -57,9 +57,14 @@ export_extensions = "|".join(item_view.list_export_extensions())
 
 
 from telemeta.views import workbench as workbench_views
+from telemeta.views import scholarly as scholarly_views
 
 urlpatterns = [
     url(r'^$', home_view.home, name="telemeta-home"),
+    url(r'^wiki/$', scholarly_views.wiki_view, name="telemeta-wiki"),
+    url(r'^feed/$', scholarly_views.research_feed_view, name="telemeta-feed"),
+    url(r'^guide/$', scholarly_views.guide_view, name="telemeta-guide"),
+    url(r'^members/$', scholarly_views.members_access_view, name="telemeta-members"),
     url(r'^workbench/upload/$', workbench_views.item_upload, name="telemeta-item-upload"),
     url(r'^workbench/items/(?P<public_id>[A-Za-z0-9._-]+)/edit/$', workbench_views.item_edit_modern, name="telemeta-item-edit-modern"),
     url(r'^workbench/collections/new/$', workbench_views.collection_create, name="telemeta-collection-create"),

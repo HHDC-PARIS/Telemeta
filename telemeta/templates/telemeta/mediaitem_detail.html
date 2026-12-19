@@ -4,12 +4,13 @@
 {% block head_title %}{{ item.title|default:item.public_id }}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1.4rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-  <div style="display:flex; align-items:center; gap:1rem;">
+<!-- Item Header Strip -->
+<div style="margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+  <div style="display:flex; align-items:center; gap:1rem; min-width:0;">
     <img class="tm-detail-thumb" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
-    <div>
-      <div class="tm-meta" style="margin-bottom:0.3rem;">
-        <a href="{% url 'telemeta-items' %}">&larr; {% trans "Items" %}</a>
+    <div style="min-width:0;">
+      <div class="tm-meta" style="margin-bottom:0.25rem;">
+        <a href="{% url 'telemeta-items' %}">&larr; {% trans "Recordings" %}</a>
         {% if item.collection %}
           <span>·</span>
           <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id }}</a>
@@ -17,7 +18,7 @@
         <span>·</span>
         <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
       </div>
-      <h1 class="tm-section-title" style="font-size:1.75rem;">{{ item.title|default:item.public_id }}</h1>
+      <h1 class="tm-section-title" style="font-size:1.7rem;">{{ item.title|default:item.public_id }}</h1>
     </div>
   </div>
   <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -29,6 +30,7 @@
 </div>
 
 {% if item.file %}
+<!-- Studio Acoustic Workbench -->
 <section class="tm-player-card"
          data-tm-waveform
          data-item-code="{{ item.code }}"
@@ -68,9 +70,19 @@
     </div>
   </div>
 
-  <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#94a3b8; margin-bottom:0.85rem; flex-wrap:wrap; gap:0.5rem;">
+  <!-- Hover Readout -->
+  <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#94a3b8; margin-bottom:0.55rem; flex-wrap:wrap; gap:0.5rem;">
     <span class="tm-hover-readout" style="font-family:var(--tm-mono);">Hover over grapher for time &amp; frequency (Hz)</span>
     <span class="tm-player-status" style="color:#fb923c;"></span>
+  </div>
+
+  <!-- Native HTML5 Audio Bar Positioned Directly Under Hover Readout -->
+  <div style="margin-bottom:0.85rem;">
+    <audio class="tm-native-audio" controls preload="auto"
+           data-audio-url="/api/items/{{ item.code }}/audio/?format=mp3&amp;blob=1"
+           data-audio-wav-url="/api/items/{{ item.code }}/audio/?format=wav&amp;blob=1">
+      Your browser does not support HTML5 audio.
+    </audio>
   </div>
 
   <!-- Studio Transport, VU Level Meter, Zoom & A-B Loop Console -->
@@ -120,15 +132,6 @@
     </div>
   </div>
 
-  <!-- HTML5 Audio Element (populated with local in-memory Blob URL via /api/ fetch) -->
-  <div style="margin-top:0.85rem;">
-    <audio class="tm-native-audio" controls preload="auto"
-           data-audio-url="/api/items/{{ item.code }}/audio/?format=mp3&amp;blob=1"
-           data-audio-wav-url="/api/items/{{ item.code }}/audio/?format=wav&amp;blob=1">
-      Your browser does not support HTML5 audio.
-    </audio>
-  </div>
-
   <div class="tm-markers-list"></div>
 
   <form data-add-marker-form style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid rgba(255,255,255,0.08); display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
@@ -155,80 +158,130 @@
 </div>
 {% endif %}
 
-<div class="tm-detail-grid">
-  <div>
-    <div class="tm-panel">
-      <h2>{% trans "Archival Metadata" %}</h2>
-      <dl class="tm-dl">
-        <dt>{% trans "Title" %}</dt><dd>{{ item.title|default:"—" }}</dd>
-        <dt>{% trans "Code" %}</dt><dd><span class="tm-badge tm-badge-mono">{{ item.code }}</span></dd>
-        <dt>{% trans "Collection" %}</dt>
-        <dd>
-          {% if item.collection %}
-          <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id }}</a>
-          {% else %}—{% endif %}
-        </dd>
-        <dt>{% trans "Location" %}</dt><dd>{{ item.location|default:"—" }}</dd>
-        <dt>{% trans "Collector" %}</dt><dd>{{ item.collector|default:"—" }}</dd>
-        {% if item.recorded_from_date %}<dt>{% trans "Recorded" %}</dt><dd>{{ item.recorded_from_date }}{% if item.recorded_to_date %} – {{ item.recorded_to_date }}{% endif %}</dd>{% endif %}
-        {% if item.ethnic_group %}<dt>{% trans "Ethnic Group" %}</dt><dd>{{ item.ethnic_group }}</dd>{% endif %}
-        {% if item.language %}<dt>{% trans "Language" %}</dt><dd>{{ item.language }}</dd>{% endif %}
-        {% if item.comment %}<dt>{% trans "Notes" %}</dt><dd>{{ item.comment }}</dd>{% endif %}
-      </dl>
-    </div>
-
-    {% if item.performances.all %}
-    <div class="tm-panel">
-      <h2>{% trans "Instruments & Performances" %}</h2>
-      <table class="tm-table">
-        <thead>
-          <tr>
-            <th>{% trans "Instrument" %}</th>
-            <th>{% trans "Musicians" %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for perf in item.performances.all %}
-          <tr>
-            <td>{{ perf.instrument|default:"—" }}</td>
-            <td>{{ perf.musicians|default:"—" }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endif %}
+<!-- Unified Archival & Acoustic Summary Strip -->
+<div class="tm-kpi-strip" style="margin-bottom:1.35rem;">
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Origin & Date" %}</div>
+    <div class="tm-kpi-val" style="font-size:1.1rem;">{{ item.location|default:"—" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}</div>
   </div>
-
-  <aside>
-    <div class="tm-panel">
-      <h3>{% trans "Acoustic / MIR Analysis" %}</h3>
-      <div data-dsp-panel>
-        <p class="tm-meta">{% trans "Loading acoustic descriptors..." %}</p>
-      </div>
-    </div>
-
-    <div class="tm-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
-        <h3 style="margin:0;">{% trans "Timecoded Annotations" %}</h3>
-        <div style="display:flex; gap:0.35rem;">
-          <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=eaf" title="Export ELAN .eaf">ELAN .eaf</a>
-          <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=csv" title="Export CSV">CSV</a>
-        </div>
-      </div>
-      <div data-annotations-list></div>
-    </div>
-
-    <div class="tm-panel">
-      <h3>{% trans "Semantic & Export Links" %}</h3>
-      <div style="display:flex; flex-direction:column; gap:0.5rem;">
-        <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-dublincore' item.public_id %}">Dublin Core Metadata</a>
-        <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-dublincore-xml' item.public_id %}">Dublin Core XML</a>
-        <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/">REST API (JSON)</a>
-        <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/analysis/">DSP Analysis (JSON)</a>
-        <a class="tm-btn tm-btn-sm" href="/oai/?verb=Identify">OAI-PMH Endpoint</a>
-      </div>
-    </div>
-  </aside>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Collector / Source" %}</div>
+    <div class="tm-kpi-val" style="font-size:0.95rem; font-weight:600;">{{ item.collector|default:"—"|truncatewords:5 }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Timecoded Markers" %}</div>
+    <div class="tm-kpi-val" style="font-size:1.1rem;">{{ item.markers.count }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Archival Code" %}</div>
+    <div class="tm-kpi-val" style="font-size:0.92rem; font-family:var(--tm-mono);">{{ item.code }}</div>
+  </div>
 </div>
+
+<!-- Coherent Modern Tabbed Research Inspector (No Clunky Stacked Columns) -->
+<div class="tm-ui-tabs" data-ui-tabs="item-inspector">
+  <button type="button" class="tm-ui-tab is-active" data-tab-btn="overview">{% trans "Archival Metadata & Performances" %}</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="mir">{% trans "Acoustic / MIR Lab" %}</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="annotations">{% trans "Timecoded Annotations" %} ({{ item.markers.count }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="export">{% trans "Cite, Semantic & Export" %}</button>
+</div>
+
+<!-- Tab 1: Archival Metadata & Instruments -->
+<section class="tm-tab-pane is-active" data-tab-pane="overview">
+  <div class="tm-panel">
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.75rem;">
+      <div>
+        <h2 style="margin-bottom:0.85rem;">{% trans "Archival Metadata" %}</h2>
+        <dl class="tm-dl">
+          <dt>{% trans "Title" %}</dt><dd><strong>{{ item.title|default:"—" }}</strong></dd>
+          <dt>{% trans "Code" %}</dt><dd><span class="tm-badge tm-badge-mono">{{ item.code }}</span></dd>
+          <dt>{% trans "Collection" %}</dt>
+          <dd>
+            {% if item.collection %}
+            <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id }}</a>
+            {% else %}—{% endif %}
+          </dd>
+          <dt>{% trans "Location" %}</dt><dd>{{ item.location|default:"—" }}</dd>
+          <dt>{% trans "Collector" %}</dt><dd>{{ item.collector|default:"—" }}</dd>
+          {% if item.recorded_from_date %}<dt>{% trans "Recorded" %}</dt><dd>{{ item.recorded_from_date }}{% if item.recorded_to_date %} – {{ item.recorded_to_date }}{% endif %}</dd>{% endif %}
+          {% if item.ethnic_group %}<dt>{% trans "Ethnic Group" %}</dt><dd>{{ item.ethnic_group }}</dd>{% endif %}
+          {% if item.language %}<dt>{% trans "Language" %}</dt><dd>{{ item.language }}</dd>{% endif %}
+        </dl>
+      </div>
+      <div>
+        <h2 style="margin-bottom:0.85rem;">{% trans "Provenance Notes & Instruments" %}</h2>
+        {% if item.comment %}
+        <p style="margin:0 0 1rem; font-size:0.9rem; color:var(--tm-ink-muted); line-height:1.6;">{{ item.comment }}</p>
+        {% endif %}
+        {% if item.performances.all %}
+        <table class="tm-table" style="box-shadow:none;">
+          <thead>
+            <tr>
+              <th>{% trans "Instrument" %}</th>
+              <th>{% trans "Performers / Attribution" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for perf in item.performances.all %}
+            <tr>
+              <td><strong>{{ perf.instrument|default:"—" }}</strong></td>
+              <td>{{ perf.musicians|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="tm-meta">{% trans "No instruments cataloged yet — click Edit Metadata to add one." %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 2: Acoustic / MIR Lab -->
+<section class="tm-tab-pane" data-tab-pane="mir">
+  <div class="tm-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">{% trans "Acoustic / MIR Descriptors" %}</h2>
+      <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/analysis/" target="_blank">{% trans "Open Raw MIR JSON" %} ↗</a>
+    </div>
+    <div data-dsp-panel>
+      <p class="tm-meta">{% trans "Loading acoustic descriptors..." %}</p>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 3: Timecoded Annotations -->
+<section class="tm-tab-pane" data-tab-pane="annotations">
+  <div class="tm-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+      <h2 style="margin:0;">{% trans "Timecoded Annotations & Tiers" %}</h2>
+      <div style="display:flex; gap:0.45rem;">
+        <a class="tm-btn tm-btn-sm tm-btn-primary" href="/api/items/{{ item.code }}/markers/export/?format=eaf">{% trans "Export ELAN .eaf" %}</a>
+        <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/markers/export/?format=csv">{% trans "Export CSV" %}</a>
+      </div>
+    </div>
+    <div data-annotations-list></div>
+  </div>
+</section>
+
+<!-- Tab 4: Cite, Semantic & Export -->
+<section class="tm-tab-pane" data-tab-pane="export">
+  <div class="tm-panel">
+    <h2>{% trans "Scholarly Citation & Interoperable Exports" %}</h2>
+    <div style="padding:0.9rem 1rem; background:var(--tm-surface-alt); border-left:3px solid var(--tm-accent); font-family:var(--tm-mono); font-size:0.82rem; margin-bottom:1.15rem; overflow-wrap:anywhere;">
+      {{ item.collector|default:"CREM-CNRS" }} ({% if item.recorded_from_date %}{{ item.recorded_from_date|date:"Y" }}{% else %}n.d.{% endif %}). <em>{{ item.title|default:item.public_id }}</em> [Audio recording, {{ item.code }}]. {% if item.collection %}{{ item.collection.title }}. {% endif %}Telemeta 2.0 Sound Archive.
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+      <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-dublincore' item.public_id %}">Dublin Core View</a>
+      <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-dublincore-xml' item.public_id %}">Dublin Core XML</a>
+      <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/">REST API (JSON)</a>
+      <a class="tm-btn tm-btn-sm" href="/api/items/{{ item.code }}/analysis/">DSP Analysis (JSON)</a>
+      <a class="tm-btn tm-btn-sm" href="/oai/?verb=Identify">OAI-PMH 2.0 Endpoint</a>
+      {% if item.file %}
+      <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-item-audio-stream' item.public_id %}?format=original" download>{% trans "Download Original Archival Audio" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
 {% endblock %}

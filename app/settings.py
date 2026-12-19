@@ -101,6 +101,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'telemeta.middleware.MembersOnlyMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
 ]
 if not DEBUG:
