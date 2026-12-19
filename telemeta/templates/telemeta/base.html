@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{% organization %}{% endblock %} — Telemeta</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c84b18'/%3E%3Cpath d='M7 16v0M11 11v10M16 6v20M21 12v8M25 16v0' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=16">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -128,11 +128,30 @@
     </div>
   </div>
 
-  <!-- Floating Restore Player Pill (shown when player dock is hidden) -->
-  <button type="button" class="tm-dock-restore" data-dock-toggle aria-label="Show audio player" title="Show Player">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-    <span>{% trans "Show Player" %}</span>
-  </button>
+  <!-- Reduced Interactive Mini-Player (shown when full player dock is minimized) -->
+  <div id="tm-mini-player" class="tm-mini-player" role="region" aria-label="Compact audio player">
+    <img class="tm-mini-cover" data-mini-cover src="{% static 'telemeta/images/covers/bali.jpg' %}" alt="">
+    <div class="tm-mini-meta">
+      <a class="tm-mini-title" data-mini-title href="{% url 'telemeta-items' %}">{% trans "Ready to stream" %}</a>
+    </div>
+    <div class="tm-mini-controls">
+      <button type="button" class="tm-dock-icon-btn" data-dock-prev title="Previous" aria-label="Previous">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button type="button" class="tm-dock-play-btn tm-mini-play-btn" data-dock-play title="Play / Pause" aria-label="Play or pause">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
+      <button type="button" class="tm-dock-icon-btn" data-dock-next title="Next" aria-label="Next">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button type="button" class="tm-dock-icon-btn" data-queue-toggle title="Playlist" aria-label="Open playlist">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button type="button" class="tm-dock-icon-btn" data-dock-toggle title="Expand Player" aria-label="Expand full player">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+    </div>
+  </div>
 
   <!-- Slide-up Playlist / Queue Viewer Panel -->
   <aside id="tm-queue-drawer" class="tm-queue-drawer" aria-label="Playback playlist queue">
@@ -191,13 +210,13 @@
       <a class="tm-btn tm-btn-sm" data-dock-workbench href="{% url 'telemeta-items' %}" style="display:none; white-space:nowrap;">
         {% trans "Workbench" %} →
       </a>
-      <button type="button" class="tm-dock-icon-btn" data-dock-toggle title="Hide Player" aria-label="Hide audio player">
+      <button type="button" class="tm-dock-icon-btn" data-dock-toggle title="Reduce to Mini Player" aria-label="Reduce to mini player">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
     </div>
   </div>
 
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=15"></script>
-  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=15"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=16"></script>
+  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=16"></script>
 </body>
 </html>

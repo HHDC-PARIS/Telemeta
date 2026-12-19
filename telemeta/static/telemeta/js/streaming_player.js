@@ -28,10 +28,12 @@
     var coverEl = dock.querySelector('[data-dock-cover]');
     var titleEl = dock.querySelector('[data-dock-title]');
     var subEl = dock.querySelector('[data-dock-sub]');
+    var miniCoverEl = document.querySelector('[data-mini-cover]');
+    var miniTitleEl = document.querySelector('[data-mini-title]');
     var workbenchLink = dock.querySelector('[data-dock-workbench]');
-    var playBtn = dock.querySelector('[data-dock-play]');
-    var prevBtn = dock.querySelector('[data-dock-prev]');
-    var nextBtn = dock.querySelector('[data-dock-next]');
+    var playBtns = document.querySelectorAll('[data-dock-play]');
+    var prevBtns = document.querySelectorAll('[data-dock-prev]');
+    var nextBtns = document.querySelectorAll('[data-dock-next]');
     var seekEl = dock.querySelector('[data-dock-seek]');
     var curEl = dock.querySelector('[data-dock-cur]');
     var durEl = dock.querySelector('[data-dock-dur]');
@@ -58,7 +60,7 @@
           code: code,
           title: el.dataset.title || code,
           sub: el.dataset.sub || '',
-          cover: el.dataset.cover || '',
+          cover: el.dataset.cover || '/static/telemeta/images/covers/fonds.jpg',
           url: el.dataset.url || ('/archives/items/' + code + '/')
         });
       });
@@ -66,7 +68,9 @@
 
     function updatePlayingIndicators() {
       var isPlaying = !audio.paused && !!currentCode;
-      if (playBtn) playBtn.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+      playBtns.forEach(function (btn) {
+        btn.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+      });
       document.querySelectorAll('[data-stream-play]').forEach(function (el) {
         var active = el.dataset.code === currentCode && isPlaying;
         el.classList.toggle('is-playing', active);
@@ -77,13 +81,21 @@
 
     function renderMeta(track) {
       if (!track) return;
-      if (coverEl && track.cover) {
-        coverEl.src = track.cover;
+      var coverSrc = track.cover || '/static/telemeta/images/covers/fonds.jpg';
+      if (coverEl) {
+        coverEl.src = coverSrc;
         coverEl.style.display = 'block';
+      }
+      if (miniCoverEl) {
+        miniCoverEl.src = coverSrc;
       }
       if (titleEl) {
         titleEl.textContent = track.title;
         titleEl.href = track.url;
+      }
+      if (miniTitleEl) {
+        miniTitleEl.textContent = track.title;
+        miniTitleEl.href = track.url;
       }
       if (subEl) subEl.textContent = track.sub || track.code;
       if (workbenchLink) {
@@ -129,8 +141,6 @@
       currentCode = track.code;
       currentIndex = queue.findIndex(function (t) { return t.code === track.code; });
       renderMeta(track);
-      document.body.classList.remove('tm-dock-hidden');
-      try { localStorage.setItem('tm_dock_hidden', '0'); } catch (e) {}
       dock.classList.add('is-active');
       if (typeof renderQueue === 'function') renderQueue();
       if (statusEl) statusEl.textContent = 'Buffering…';
@@ -178,8 +188,8 @@
       loadAndPlay(track, true);
     });
 
-    if (playBtn) {
-      playBtn.addEventListener('click', function () {
+    playBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
         if (!currentCode) {
           buildQueue();
           if (queue.length) loadAndPlay(queue[0], true);
@@ -188,23 +198,23 @@
         if (audio.paused && !pendingPlay) playSafe();
         else pauseSafe();
       });
-    }
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
+    });
+    prevBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
         buildQueue();
         if (!queue.length) return;
         var idx = currentIndex > 0 ? currentIndex - 1 : queue.length - 1;
         loadAndPlay(queue[idx], true);
       });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
+    });
+    nextBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
         buildQueue();
         if (!queue.length) return;
         var idx = (currentIndex >= 0 && currentIndex < queue.length - 1) ? currentIndex + 1 : 0;
         loadAndPlay(queue[idx], true);
       });
-    }
+    });
 
     if (seekEl) {
       seekEl.addEventListener('input', function () { seeking = true; });
