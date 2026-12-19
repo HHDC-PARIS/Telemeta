@@ -39,6 +39,12 @@ RECORDINGS = [
      'Ukraine', (49.0, 31.4), 2010, 'CC BY 4.0', 'CNRSMH_CREM_EUROPE_FOLK'),
     ('COMMONS_EU_MINKA', 'Schoene Minka RK01.ogg', 'Schoene Minka (German folk song)',
      'Germany', (51.0, 10.4), 2015, 'CC BY-SA 4.0', 'CNRSMH_CREM_EUROPE_FOLK'),
+    ('COMMONS_EG_MEZMUM', 'Art-song Maqam Mezmum (1931).ogg', 'Art-song Maqam Mezmum (1931 Cairo Congress era)',
+     'Egypt', (30.0, 31.2), 1931, 'Public domain', 'CNRSMH_CREM_EGYPT'),
+    ('COMMONS_EG_RAST', 'Maqam Rast.oga', 'Maqam Rast — Classical Arabic Modal Study',
+     'Egypt', (30.0, 31.2), 2012, 'CC BY-SA 3.0', 'CNRSMH_CREM_EGYPT'),
+    ('COMMONS_EG_HIJAZ', 'Maqam Hijaz Kar Kurd.oga', 'Maqam Hijaz Kar Kurd — Modal Scale & Cadence',
+     'Egypt', (30.0, 31.2), 2012, 'CC BY-SA 3.0', 'CNRSMH_CREM_EGYPT'),
 ]
 
 

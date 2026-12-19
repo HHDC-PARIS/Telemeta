@@ -538,3 +538,12 @@ def cover_image(obj):
     if 'fonds' in cls_name or 'crem' in text:
         return base + 'fonds.jpg' + v
     return base + 'corpus.jpg' + v
+
+
+@register.filter
+def saved_by(item, user):
+    """True when *user* bookmarked *item* in Saved Recordings."""
+    if not getattr(user, 'is_authenticated', False) or item is None:
+        return False
+    from telemeta.models import SavedRecording
+    return SavedRecording.objects.filter(user=user, item=item).exists()

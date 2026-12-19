@@ -4,67 +4,58 @@
 {% block head_title %}{% trans "Items" %}{% endblock %}
 
 {% block content %}
-<div class="tm-section-header">
-  <div>
-    <h1 class="tm-section-title" style="font-size:1.75rem;">{% trans "Audio Items" %}</h1>
-    <div class="tm-meta" style="margin-top:0.25rem;">{% if paginator %}{{ paginator.count }}{% else %}{{ object_list|length }}{% endif %} {% trans "recordings" %}</div>
+<!-- Concept B: editorial header + numbered track rows -->
+<div class="tm-section-header tm-cb-section-head" style="margin-top:.25rem;">
+  <div style="display:flex; align-items:baseline; gap:.6rem; flex-wrap:wrap;">
+    <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans "ITEMS" %}</h1>
+    <span class="tm-cb-section-sub">· {% if paginator %}{{ paginator.count }}{% else %}{{ object_list|length }}{% endif %} {% trans "FIELD RECORDINGS" %}</span>
   </div>
-  <div style="display:flex; gap:0.5rem;">
-    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-items' %}">{% trans "All" %}</a>
-    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-items-sound' %}">{% trans "With Sound" %}</a>
-    <a class="tm-btn tm-btn-sm tm-btn-primary" href="{% url 'telemeta-item-upload' %}">+ {% trans "Upload" %}</a>
+  <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+    <a class="tm-cb-btn-outline{% if request.path == '/archives/items/' %} is-on{% endif %}" href="{% url 'telemeta-items' %}">{% trans "All" %}</a>
+    <a class="tm-cb-btn-outline{% if 'sound' in request.path %} is-on{% endif %}" href="{% url 'telemeta-items-sound' %}">{% trans "With Sound" %}</a>
+    <a class="tm-cb-btn-white" href="{% url 'telemeta-item-upload' %}">+ {% trans "Upload" %}</a>
   </div>
 </div>
 
 {% if object_list %}
-<table class="tm-table">
-  <thead>
-    <tr>
-      <th>{% trans "Recording" %}</th>
-      <th>{% trans "Code" %}</th>
-      <th>{% trans "Collection" %}</th>
-      <th>{% trans "Location" %}</th>
-      <th>{% trans "Collector" %}</th>
-      <th style="width:68px; text-align:center;">{% trans "Listen" %}</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for item in object_list %}
-    <tr>
-      <td>
-        <div style="display:flex; align-items:center; gap:0.95rem;">
-          <img src="{{ item|cover_image }}" alt="" class="tm-item-list-thumb" style="width:92px; height:56px; object-fit:cover; border-radius:0; border:1px solid var(--tm-border); flex-shrink:0;">
-          <a href="{% url 'telemeta-item-detail' item.public_id %}" style="color:var(--tm-ink); font-weight:600;">{{ item.title|default:item.public_id }}</a>
-        </div>
-      </td>
-      <td><span class="tm-badge tm-badge-mono">{{ item.public_id }}</span></td>
-      <td>
-        {% if item.collection %}
-        <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id|truncatewords:6 }}</a>
-        {% else %}—{% endif %}
-      </td>
-      <td>{{ item.location|default:"—" }}</td>
-      <td>{{ item.collector|default:"—" }}</td>
-      <td style="text-align:center;">
-        {% if item.file %}
-        <button type="button" class="tm-icon-play"
-                data-stream-play
-                data-code="{{ item.code }}"
-                data-title="{{ item.title|default:item.public_id }}"
-                data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
-                data-cover="{{ item|cover_image }}"
-                data-url="{% url 'telemeta-item-detail' item.public_id %}"
-                title="{% trans 'Stream immediately' %}" aria-label="Play {{ item.title|default:item.public_id }}">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-        {% else %}
-        <span class="tm-meta">—</span>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="tm-tracklist tm-cb-items">
+  <div class="tm-track-row tm-track-head">
+    <span></span>
+    <span>{% trans "Recording" %}</span>
+    <span class="tm-track-hide-sm">{% trans "Collection" %}</span>
+    <span class="tm-track-hide-sm">{% trans "Origin" %}</span>
+    <span style="text-align:right;">{% trans "Year" %}</span>
+  </div>
+  {% for item in object_list %}
+  <div class="tm-track-row">
+    {% if item.file %}
+    <button type="button" class="tm-icon-play"
+            data-stream-play
+            data-code="{{ item.code }}"
+            data-title="{{ item.title|default:item.public_id }}"
+            data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+            data-cover="{{ item|cover_image }}"
+            data-url="{% url 'telemeta-item-detail' item.public_id %}"
+            title="{% trans 'Stream immediately' %}" aria-label="Play {{ item.title|default:item.public_id }}">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+    </button>
+    {% else %}<span class="tm-meta" style="text-align:center;">—</span>{% endif %}
+    <div class="tm-cb-item-main">
+      <span class="tm-cb-idx">{% if page_obj %}{{ page_obj.start_index|add:forloop.counter0|stringformat:"02d" }}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %} /</span>
+      <img src="{{ item|cover_image }}" alt="" class="tm-item-list-thumb" loading="lazy">
+      <div style="min-width:0;">
+        <a href="{% url 'telemeta-item-detail' item.public_id %}" class="tm-cb-item-title">{{ item.title|default:item.public_id }}</a>
+        <div class="tm-mono tm-cb-item-code">{{ item.public_id }}</div>
+      </div>
+    </div>
+    <div class="tm-track-hide-sm tm-cb-item-col">
+      {% if item.collection %}<a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id|truncatewords:5 }}</a>{% else %}—{% endif %}
+    </div>
+    <div class="tm-track-hide-sm tm-cb-item-col">{{ item.location|default:"—" }}</div>
+    <div class="tm-mono tm-cb-item-year">{% if item.recorded_from_date %}{{ item.recorded_from_date|date:"Y" }}{% else %}—{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
 {% bootstrap_paginate page_obj %}
 {% else %}
 <div class="tm-panel">{% trans "No items found." %}</div>

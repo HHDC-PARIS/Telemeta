@@ -4,30 +4,51 @@
 {% block head_title %}{{ item.title|default:item.public_id }}{% endblock %}
 
 {% block content %}
-<!-- Item Header Strip -->
-<div style="margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-  <div style="display:flex; align-items:center; gap:1rem; min-width:0;">
-    <img class="tm-detail-thumb" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
-    <div style="min-width:0;">
-      <div class="tm-meta" style="margin-bottom:0.25rem;">
-        <a href="{% url 'telemeta-items' %}">&larr; {% trans "Recordings" %}</a>
-        {% if item.collection %}
-          <span>·</span>
-          <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}">{{ item.collection.title|default:item.collection.public_id }}</a>
-        {% endif %}
-        <span>·</span>
-        <span class="tm-badge tm-badge-mono">{{ item.public_id }}</span>
+<!-- Concept B item hero: 60% photo right, editorial text left -->
+<section class="tm-cb-hero tm-item-hero">
+  <div class="tm-hero-slides">
+    <div class="tm-hero-slide is-active">
+      <img class="tm-cb-hero-photo" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
+      <div class="tm-cb-hero-scrim"></div>
+      <div class="tm-cb-hero-overlay">
+        <div class="tm-cb-eyebrow">
+          <a href="{% url 'telemeta-items' %}" style="color:inherit;">&larr; {% trans "Items" %}</a>
+          {% if item.collection %} · <a href="{% url 'telemeta-collection-detail' item.collection.public_id %}" style="color:inherit;">{{ item.collection.title|default:item.collection.public_id|truncatechars:42 }}</a>{% endif %}
+        </div>
+        <h1 class="tm-cb-hero-title">{{ item.title|default:item.public_id }}</h1>
+        <p class="tm-cb-hero-desc">
+          {% if item.location %}{{ item.location }}{% endif %}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}{% if item.collector %} · {% trans "Recorded by" %} {{ item.collector|truncatechars:60 }}{% endif %}
+        </p>
+        <div class="tm-cb-meta-pills">
+          <span class="tm-mono">{{ item.code }}</span>
+          {% if item.approx_duration %}<span>{{ item.approx_duration }}</span>{% endif %}
+          {% if item.location %}<span>{{ item.location|upper }}</span>{% endif %}
+          <span>{% trans "ACADEMIC WORKBENCH" %}</span>
+        </div>
+        <div class="tm-cb-hero-actions">
+          {% if item.file %}
+          <button type="button" class="tm-cb-btn-white" data-stream-play
+                  data-code="{{ item.code }}" data-title="{{ item.title|default:item.public_id }}"
+                  data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+                  data-cover="{{ item|cover_image }}" data-url="{% url 'telemeta-item-detail' item.public_id %}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+            {% trans "LISTEN ARCHIVE" %}
+          </button>
+          {% endif %}
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'telemeta-toggle-saved' item.code %}" style="display:inline;margin:0;">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button type="submit" class="tm-cb-btn-outline">{% if item|saved_by:user %}&#9733; {% trans "SAVED" %}{% else %}&#9734; {% trans "SAVE RECORDING" %}{% endif %}</button>
+          </form>
+          <a class="tm-cb-btn-outline" href="{% url 'telemeta-field-notes' %}">{% trans "ADD FIELD NOTE" %}</a>
+          {% endif %}
+          <a class="tm-cb-btn-outline" href="{% url 'telemeta-item-edit-modern' item.public_id %}">{% trans "EDIT METADATA" %}</a>
+        </div>
       </div>
-      <h1 class="tm-section-title" style="font-size:1.7rem;">{{ item.title|default:item.public_id }}</h1>
     </div>
   </div>
-  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-    <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-edit-modern' item.public_id %}">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      {% trans "Edit Metadata" %}
-    </a>
-  </div>
-</div>
+</section>
+
 
 {% if item.file %}
 <!-- Studio Acoustic Workbench -->
