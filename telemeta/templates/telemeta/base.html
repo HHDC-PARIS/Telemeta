@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=24">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=26">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -278,12 +278,19 @@
         <input type="range" class="tm-dock-vol" min="0" max="1" step="0.05" value="1" data-dock-vol aria-label="Volume">
       </div>
       <div class="tm-cb-dock-links">
-        <button type="button" class="tm-cb-dock-txtbtn" data-queue-toggle>{% trans "Playlists" %}</button>
-        <span>|</span>
         <a href="/wiki/">{% trans "Acoustic Metadata" %}</a>
-        <span>|</span>
-        <button type="button" class="tm-cb-dock-txtbtn" data-dock-toggle>{% trans "Mini Player" %}</button>
       </div>
+    </div>
+
+    <!-- Always-Visible Playlist & Reduce/Hide Player Controls (Never hidden at any viewport width) -->
+    <div class="tm-cb-dock-always">
+      <button type="button" class="tm-dock-icon-btn" data-queue-toggle title="Show / Hide Playlist" aria-label="Show or hide playlist">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+      <button type="button" class="tm-dock-reduce-btn" data-dock-toggle title="Reduce to Mini Player" aria-label="Reduce to mini player">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>{% trans "Hide" %}</span>
+      </button>
     </div>
   </div>
 
