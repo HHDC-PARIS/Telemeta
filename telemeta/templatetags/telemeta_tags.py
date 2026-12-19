@@ -482,7 +482,7 @@ def cover_image(obj):
         pass
 
     cls_name = obj.__class__.__name__.lower()
-    v = '?v=12'
+    v = '?v=13'
 
     text = ' '.join([
         str(getattr(obj, 'code', '') or ''),
@@ -499,7 +499,13 @@ def cover_image(obj):
         return base + 'maqam.jpg' + v
     if any(k in text for k in ('china', 'chine', 'kun ch', 'hsi-pi', 'pang-ts', 'pipa', 'guqin')):
         return base + 'china.jpg' + v
-    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang', 'world', 'tana', 'manggarai', 'ngada', 'flores')):
+    if any(k in text for k in ('tana', 'manggarai', 'ngada', 'flores', '2000_008')):
+        return base + 'flores.jpg' + v
+    if any(k in text for k in ('vietnam', 'viet nam', 'cham', 'pô', '2001_008', 'orsht')):
+        return base + 'vietnam.jpg' + v
+    if any(k in text for k in ('cameroon', 'cameroun', 'yaake', '2000_005')):
+        return base + 'cameroon.jpg' + v
+    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang', 'world')):
         return base + 'bali.jpg' + v
     if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval', 'south_asia', 'south asia')):
         return base + 'india.jpg' + v
@@ -513,7 +519,7 @@ def cover_image(obj):
         return base + 'oiwake.jpg' + v
     if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
         return base + 'koto.jpg' + v
-    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012', 'fieldwork', 'cameroon', 'yaake')):
+    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012', 'fieldwork')):
         return base + 'guinea.jpg' + v
     if any(k in text for k in ('hungary', 'hongrie', 'csenki', '1964_013')):
         return base + 'hungary.jpg' + v
