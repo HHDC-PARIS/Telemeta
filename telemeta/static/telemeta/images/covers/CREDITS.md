@@ -24,3 +24,9 @@
 - `damascus.jpg` — File:Damascus, Syria, The Umayyad Mosque, The Courtyard, Islamic Art.jpg (CC BY 4.0, Wikimedia Commons; replaces an incorrect Lateran Basilica image)
 - `nativeamerica.jpg` — File:09519 Grand Canyon Dancers at Hopi House 1949 (5186171394).jpg (Public domain, Wikimedia Commons)
 - `europe_folk.jpg` — File:Transsylvania Folk dancers.jpg (CC BY-SA 4.0, Wikimedia Commons)
+
+## 2026-12-19 Expansion — Cartographic Data & Diverse Photography
+- **Geo Atlas Vector Map (`telemeta/static/telemeta/data/world_map_110m.json`)**:
+  Projected from **Natural Earth** `ne_110m_admin_0_countries.geojson` (public domain, https://www.naturalearthdata.com/).
+- **Expanded Regional Covers (`covers/`, 72 JPEGs)**, **Dedicated Organology Photos (`instruments/`, 42 JPEGs)**, and **Editorial Archive Photos (`editorial/`, 20 JPEGs)**:
+  Sourced from Wikimedia Commons and canonical Wikipedia PageImages (Creative Commons / Public Domain), resized to 720×480 landscape JPEGs. Each country/collection rotates deterministically across multiple authentic regional photographs; every instrument displays its actual organological photograph; Wiki chapters, Guide steps, Field Feed dispatches, and Newsletter use dedicated editorial imagery.

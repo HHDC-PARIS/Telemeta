@@ -1,90 +1,171 @@
 {% extends "telemeta/base.html" %}
-{% load i18n static %}
+{% load i18n %}
 
 {% block head_title %}{% trans "Geo Atlas" %}{% endblock %}
 
 {% block content %}
-<div class="tm-section-header tm-cb-section-head" style="margin-top:0.25rem;">
-  <div style="display:flex; align-items:baseline; gap:0.65rem; flex-wrap:wrap;">
-    <h1 class="tm-cb-section-title" style="font-size:2.1rem;">{% trans "GEO ATLAS" %}</h1>
-    <span class="tm-cb-section-sub">· {{ total_countries }} {% trans "COUNTRIES" %} · {{ total_geo_items }} {% trans "GEOLOCATED RECORDINGS" %}</span>
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Cartographic Fieldwork Index · Natural Earth 1:110m Atlas" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Geo Atlas" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Explore authentic CREM-CNRS and world archival field recordings across continents. Hover any highlighted country or gold pin to preview its holdings; click to open its recordings, or zoom directly into a region." %}
+  </p>
+</div>
+
+<!-- Horizontal Studio Summary Ribbon -->
+<div class="tm-meta-ribbon">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Continents & Regions" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ continents|length }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Documented Countries" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ total_countries }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Geotagged Recordings" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ total_geo_items }}</div>
+  </div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Projection" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:0.84rem;">Natural Earth 110m · Vector SVG</div>
   </div>
 </div>
 
-<!-- Zero-CDN Interactive Concept B SVG World Map -->
-<section class="tm-panel" style="padding:0; overflow:hidden; margin-bottom:1.85rem; background:#0b0f17; border:1px solid var(--tm-border-strong);">
-  <div style="display:flex; justify-content:space-between; align-items:center; padding:0.7rem 1.1rem; border-bottom:1px solid var(--tm-border); flex-wrap:wrap; gap:0.5rem;">
-    <span class="tm-mono" style="font-size:0.68rem; color:var(--tm-accent-bright); letter-spacing:0.1em; text-transform:uppercase;">{% trans "Interactive World Sound Map · Equirectangular Projection" %}</span>
-    <span class="tm-meta" style="font-size:0.74rem;">{% trans "Click any gold pin to explore recordings from that country" %}</span>
+<!-- Interactive Natural Earth 110m Cartographic Map -->
+<section id="tm-geo-atlas-wrap" style="background:linear-gradient(180deg, #06090f 0%, #0b111c 100%); border:1px solid var(--tm-border-strong); margin-bottom:2rem; overflow:hidden; position:relative;">
+  <!-- Top Controls Toolbar -->
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; padding:0.75rem 1.05rem; background:rgba(10,13,20,0.92); border-bottom:1px solid var(--tm-border);">
+    <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+      <span class="tm-mono" style="font-size:0.66rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--tm-accent-bright); margin-right:0.35rem;">{% trans "Focus" %}</span>
+      <button type="button" class="tm-btn tm-btn-sm tm-btn-primary" data-geo-region="world">{% trans "World" %}</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-region="europe">{% trans "Europe" %}</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-region="africa">{% trans "Africa" %}</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-region="mena">{% trans "Middle East" %}</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-region="asia">{% trans "Asia" %}</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-region="americas">{% trans "Americas" %}</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.35rem;">
+      <span class="tm-mono" style="font-size:0.66rem; color:#8f9bb0; margin-right:0.4rem;">{% trans "Drag to pan when zoomed" %}</span>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-zoom="in" title="Zoom in">+</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-zoom="out" title="Zoom out">−</button>
+      <button type="button" class="tm-btn tm-btn-sm" data-geo-zoom="reset" title="Reset view">↺</button>
+    </div>
   </div>
-  <svg viewBox="0 0 1000 500" role="img" aria-label="{% trans 'World map of archive field recordings' %}"
-       style="width:100%; height:auto; display:block; background:radial-gradient(ellipse at 50% 42%, #131a28 0%, #090d14 100%);">
-    <!-- Subtle Lat/Lon Graticule -->
-    <g stroke="rgba(255,255,255,0.05)" stroke-width="0.6">
-      <line x1="0" y1="100" x2="1000" y2="100"/><line x1="0" y1="175" x2="1000" y2="175"/>
-      <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(239,185,84,0.14)" stroke-dasharray="4 4"/>
-      <line x1="0" y1="325" x2="1000" y2="325"/><line x1="0" y1="400" x2="1000" y2="400"/>
-      <line x1="166" y1="0" x2="166" y2="500"/><line x1="333" y1="0" x2="333" y2="500"/>
-      <line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255,255,255,0.08)"/>
-      <line x1="666" y1="0" x2="666" y2="500"/><line x1="833" y1="0" x2="833" y2="500"/>
-    </g>
 
-    <!-- Stylized Continent Landmasses (accurate equirectangular silhouette) -->
-    <g fill="#192130" stroke="#2d3b54" stroke-width="1" stroke-linejoin="round">
-      <!-- North America -->
-      <path d="M56,92 L95,62 L145,56 L220,66 L295,88 L322,115 L312,135 L278,150 L256,178 L236,204 L216,216 L195,214 L182,194 L160,180 L146,158 L112,140 L84,122 L64,108 Z"/>
-      <!-- Greenland -->
-      <path d="M352,26 L418,22 L438,48 L412,78 L374,80 L356,56 Z"/>
-      <!-- Central America & Caribbean -->
-      <path d="M236,204 L258,214 L274,230 L264,236 L248,224 L232,212 Z"/>
-      <!-- South America -->
-      <path d="M276,232 L322,232 L364,254 L394,284 L392,318 L368,358 L342,398 L314,432 L298,426 L290,382 L276,338 L266,296 L264,256 Z"/>
-      <!-- Europe -->
-      <path d="M466,86 L496,68 L534,62 L572,68 L592,90 L578,118 L556,132 L532,140 L512,148 L492,144 L478,132 L470,118 Z"/>
-      <!-- UK & Ireland -->
-      <path d="M468,94 L478,92 L482,108 L470,112 Z"/>
-      <!-- Africa -->
-      <path d="M454,158 L498,152 L548,158 L592,174 L614,202 L608,238 L592,266 L584,306 L562,344 L540,356 L518,342 L506,304 L492,266 L464,242 L448,214 L446,184 Z"/>
-      <!-- Madagascar -->
-      <path d="M618,298 L630,296 L628,332 L614,334 Z"/>
-      <!-- Asia -->
-      <path d="M580,68 L660,54 L760,56 L868,72 L916,96 L898,128 L866,144 L848,176 L822,196 L798,212 L772,226 L750,248 L730,242 L722,216 L696,216 L682,194 L646,188 L624,174 L604,156 L584,132 Z"/>
-      <!-- India peninsula -->
-      <path d="M694,190 L724,194 L718,242 L704,250 L692,224 Z"/>
-      <!-- Japan -->
-      <path d="M862,130 L876,128 L882,150 L870,162 L860,150 Z"/>
-      <!-- Maritime SE Asia / Indonesia / Flores -->
-      <path d="M768,242 L808,248 L802,260 L768,256 Z"/>
-      <path d="M808,266 L856,268 L854,278 L808,276 Z"/>
-      <path d="M846,232 L868,236 L866,252 L846,248 Z"/>
-      <!-- Australia -->
-      <path d="M808,312 L868,302 L918,322 L928,362 L900,390 L852,386 L812,366 L802,336 Z"/>
-      <!-- New Zealand -->
-      <path d="M948,386 L962,382 L958,412 L942,414 Z"/>
-    </g>
+  <!-- Map Canvas -->
+  <div id="tm-geo-stage" style="position:relative; width:100%; aspect-ratio:1200 / 560; background:radial-gradient(ellipse at 50% 42%, #101929 0%, #070b12 72%, #05080d 100%); cursor:default; user-select:none; overflow:hidden;">
+    <svg id="tm-geo-svg" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet"
+         style="width:100%; height:100%; display:block;" role="img" aria-label="Interactive Natural Earth 110m ethnomusicology world map">
+      <defs>
+        <filter id="tm-pin-glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="2.6" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <style>
+          .tm-ne-country {
+            fill: #172030;
+            stroke: #2a364a;
+            stroke-width: 0.55;
+            vector-effect: non-scaling-stroke;
+            transition: fill 0.16s ease, stroke 0.16s ease;
+          }
+          .tm-ne-country.is-active {
+            fill: rgba(239, 185, 84, 0.28);
+            stroke: #efb954;
+            stroke-width: 1.05;
+            cursor: pointer;
+          }
+          .tm-ne-country.is-active:hover,
+          .tm-ne-country.is-active.is-hovered {
+            fill: rgba(239, 185, 84, 0.54);
+            stroke: #fde68a;
+            stroke-width: 1.35;
+          }
+          .tm-ne-country:not(.is-active):hover {
+            fill: #1f2b3f;
+          }
+          .tm-pin-ring {
+            fill: rgba(239, 185, 84, 0.22);
+            pointer-events: none;
+          }
+          .tm-pin-dot {
+            fill: #efb954;
+            stroke: #090d14;
+            stroke-width: 1.25;
+            vector-effect: non-scaling-stroke;
+            cursor: pointer;
+            transition: fill 0.15s ease, transform 0.15s ease;
+          }
+          .tm-pin-group:hover .tm-pin-dot,
+          .tm-pin-group.is-hovered .tm-pin-dot {
+            fill: #fef08a;
+          }
+        </style>
+      </defs>
 
-    <!-- Clickable Gold Country Pins -->
-    {% for m in map_markers %}
-    <a href="{{ m.url }}" style="cursor:pointer;">
-      <title>{{ m.name }} ({{ m.continent }}) — {{ m.items_count }} recording{% if m.items_count != 1 %}s{% endif %}</title>
-      <circle cx="{{ m.svg_x }}" cy="{{ m.svg_y }}" r="{{ m.radius|add:5 }}" fill="rgba(239,185,84,0.18)"/>
-      <circle cx="{{ m.svg_x }}" cy="{{ m.svg_y }}" r="{{ m.radius }}" fill="#efb954" stroke="#0a0c11" stroke-width="1.5"/>
-      <text x="{{ m.svg_x }}" y="{{ m.label_y }}" text-anchor="middle" fill="#f8fafc"
-            font-family="Inter, sans-serif" font-size="9.5" font-weight="600"
-            style="paint-order:stroke; stroke:#090d14; stroke-width:3px;">{{ m.name }}</text>
-    </a>
-    {% endfor %}
-  </svg>
+      <!-- Subtle 30° Lat/Lon Graticule -->
+      <g stroke="rgba(148,163,184,0.09)" stroke-width="0.6" vector-effect="non-scaling-stroke" fill="none" pointer-events="none">
+        <line x1="100" y1="0" x2="100" y2="560"/><line x1="200" y1="0" x2="200" y2="560"/>
+        <line x1="300" y1="0" x2="300" y2="560"/><line x1="400" y1="0" x2="400" y2="560"/>
+        <line x1="500" y1="0" x2="500" y2="560"/><line x1="600" y1="0" x2="600" y2="560"/>
+        <line x1="700" y1="0" x2="700" y2="560"/><line x1="800" y1="0" x2="800" y2="560"/>
+        <line x1="900" y1="0" x2="900" y2="560"/><line x1="1000" y1="0" x2="1000" y2="560"/>
+        <line x1="1100" y1="0" x2="1100" y2="560"/>
+        <line x1="0" y1="91.3" x2="1200" y2="91.3"/><line x1="0" y1="210.5" x2="1200" y2="210.5"/>
+        <line x1="0" y1="329.6" x2="1200" y2="329.6" stroke="rgba(239,185,84,0.18)" stroke-dasharray="4 5"/>
+        <line x1="0" y1="448.8" x2="1200" y2="448.8"/>
+      </g>
+
+      <!-- Country Polygons Layer (Populated from Natural Earth 110m JSON) -->
+      <g id="tm-geo-countries-layer"></g>
+
+      <!-- Gold Archive Pins Layer -->
+      <g id="tm-geo-pins-layer"></g>
+    </svg>
+
+    <!-- Loading Indicator -->
+    <div id="tm-geo-loading" class="tm-mono" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0.78rem; letter-spacing:0.12em; color:#8f9bb0; pointer-events:none;">
+      {% trans "LOADING NATURAL EARTH ATLAS..." %}
+    </div>
+
+    <!-- Interactive Floating Country HUD Tooltip -->
+    <div id="tm-geo-tooltip" style="display:none; position:absolute; z-index:20; pointer-events:none; width:240px; background:rgba(10,13,20,0.96); border:1px solid #efb954; box-shadow:0 16px 40px rgba(0,0,0,0.65); overflow:hidden;">
+      <div style="height:104px; width:100%; overflow:hidden; background:#070a10;">
+        <img id="tm-geo-tt-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
+      </div>
+      <div style="padding:0.7rem 0.85rem;">
+        <div id="tm-geo-tt-cont" class="tm-mono" style="font-size:0.62rem; text-transform:uppercase; letter-spacing:0.12em; color:#efb954;"></div>
+        <div id="tm-geo-tt-name" style="font-family:var(--tm-display); font-size:1.25rem; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:#f8fafc; line-height:1.1; margin:0.15rem 0 0.35rem;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="tm-geo-tt-count" class="tm-mono" style="font-size:0.72rem; color:#cbd5e1;"></span>
+          <span class="tm-mono" style="font-size:0.66rem; color:#efb954;">{% trans "OPEN →" %}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Legend Pill -->
+    <div style="position:absolute; left:1rem; bottom:0.85rem; display:flex; align-items:center; gap:0.95rem; padding:0.4rem 0.75rem; background:rgba(9,13,20,0.88); border:1px solid rgba(255,255,255,0.12); pointer-events:none;">
+      <span style="display:inline-flex; align-items:center; gap:0.35rem; font-size:0.68rem; color:#cbd5e1; font-family:var(--tm-mono);">
+        <span style="width:10px; height:10px; background:rgba(239,185,84,0.34); border:1px solid #efb954; display:inline-block;"></span>
+        {% trans "Archive Holdings" %}
+      </span>
+      <span style="display:inline-flex; align-items:center; gap:0.35rem; font-size:0.68rem; color:#cbd5e1; font-family:var(--tm-mono);">
+        <span style="width:8px; height:8px; border-radius:50%; background:#efb954; display:inline-block;"></span>
+        {% trans "Pin size = recordings" %}
+      </span>
+    </div>
+  </div>
 </section>
 
-<!-- Continent Cards -->
+<!-- Numbered Continent Cards -->
 {% if continents %}
 <div class="tm-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:1.1rem;">
   {% for group in continents %}
-  <article class="tm-panel" style="display:flex; flex-direction:column; gap:0.85rem;">
+  <article style="display:flex; flex-direction:column; gap:0.85rem; padding:1.25rem 1.35rem; background:var(--tm-surface); border:1px solid var(--tm-border-strong);">
     <div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.5rem; border-bottom:1px solid var(--tm-border); padding-bottom:0.55rem;">
       <h2 style="margin:0; font-family:var(--tm-display); text-transform:uppercase; font-size:1.45rem; letter-spacing:0.04em;">
-        <span class="tm-cb-idx" style="font-size:0.95rem; margin-right:0.35rem;">{{ forloop.counter|stringformat:"02d" }} /</span>
+        <span class="tm-mono" style="font-size:0.85rem; color:var(--tm-accent-bright); margin-right:0.35rem;">{{ forloop.counter|stringformat:"02d" }} /</span>
         <a href="{% url 'telemeta-geo-countries' group.continent.flatname %}" style="color:var(--tm-ink);">{{ group.continent.name }}</a>
       </h2>
       <span class="tm-mono tm-meta" style="font-size:0.7rem;">{{ group.countries|length }} {% trans "countries" %}</span>
@@ -92,7 +173,7 @@
     <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
       {% for country in group.countries %}
       <a class="tm-badge" href="{% url 'telemeta-geo-country-items' group.continent.flatname country.flatname %}"
-         style="padding:0.3rem 0.6rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink); font-size:0.76rem;">
+         style="padding:0.3rem 0.6rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border-strong); color:var(--tm-ink); font-size:0.76rem; text-decoration:none;">
         {{ country.name }}
       </a>
       {% endfor %}
@@ -106,6 +187,219 @@
   {% endfor %}
 </div>
 {% else %}
-<div class="tm-panel">{% trans "No geographic locations indexed yet." %}</div>
+<div style="padding:2rem 1rem; color:var(--tm-ink-muted); border-top:1px solid var(--tm-border);">{% trans "No geographic entries indexed yet." %}</div>
 {% endif %}
+
+<script>
+(function () {
+  var svg = document.getElementById('tm-geo-svg');
+  var stage = document.getElementById('tm-geo-stage');
+  var countriesLayer = document.getElementById('tm-geo-countries-layer');
+  var pinsLayer = document.getElementById('tm-geo-pins-layer');
+  var loadingEl = document.getElementById('tm-geo-loading');
+  var tooltip = document.getElementById('tm-geo-tooltip');
+  if (!svg || !countriesLayer || !pinsLayer) return;
+
+  var MARKERS = {{ map_markers_json|safe }};
+  var markerByAlias = {};
+  MARKERS.forEach(function (m) {
+    (m.aliases || [m.name]).forEach(function (a) {
+      markerByAlias[a.toLowerCase()] = m;
+    });
+    markerByAlias[m.name.toLowerCase()] = m;
+  });
+
+  var REGIONS = {
+    world:    [0, 0, 1200, 560],
+    europe:   [535, 70, 225, 130],
+    africa:   [495, 165, 250, 250],
+    mena:     [610, 145, 220, 145],
+    asia:     [735, 95, 420, 285],
+    americas: [60, 40, 415, 465]
+  };
+  var vb = [0, 0, 1200, 560];
+  var targetVb = vb.slice();
+  var animId = null;
+
+  function setViewBox(arr) {
+    vb = [
+      Math.max(0, Math.min(1200 - arr[2], arr[0])),
+      Math.max(0, Math.min(560 - arr[3], arr[1])),
+      Math.max(120, Math.min(1200, arr[2])),
+      Math.max(56, Math.min(560, arr[3]))
+    ];
+    svg.setAttribute('viewBox', vb.map(function (v) { return v.toFixed(1); }).join(' '));
+    stage.style.cursor = vb[2] < 1180 ? 'grab' : 'default';
+  }
+
+  function animateTo(dest) {
+    targetVb = dest.slice();
+    if (animId) cancelAnimationFrame(animId);
+    var start = vb.slice();
+    var t0 = performance.now();
+    var dur = 360;
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var ease = 1 - Math.pow(1 - p, 3);
+      setViewBox([
+        start[0] + (targetVb[0] - start[0]) * ease,
+        start[1] + (targetVb[1] - start[1]) * ease,
+        start[2] + (targetVb[2] - start[2]) * ease,
+        start[3] + (targetVb[3] - start[3]) * ease
+      ]);
+      if (p < 1) animId = requestAnimationFrame(step);
+    }
+    animId = requestAnimationFrame(step);
+  }
+
+  function showTooltip(m, clientX, clientY) {
+    if (!tooltip || !stage) return;
+    document.getElementById('tm-geo-tt-img').src = m.cover || '';
+    document.getElementById('tm-geo-tt-cont').textContent = m.continent + ' · ' + m.lat + '°, ' + m.lon + '°';
+    document.getElementById('tm-geo-tt-name').textContent = m.name;
+    document.getElementById('tm-geo-tt-count').textContent = m.items_count + ' recording' + (m.items_count === 1 ? '' : 's');
+    tooltip.style.display = 'block';
+    var rect = stage.getBoundingClientRect();
+    var x = clientX - rect.left + 16;
+    var y = clientY - rect.top - 30;
+    if (x + 250 > rect.width) x = clientX - rect.left - 256;
+    if (y + 185 > rect.height) y = rect.height - 195;
+    if (y < 10) y = 10;
+    tooltip.style.left = Math.max(8, x) + 'px';
+    tooltip.style.top = y + 'px';
+  }
+  function hideTooltip() {
+    if (tooltip) tooltip.style.display = 'none';
+  }
+
+  var polyByName = {};
+  var pinByName = {};
+
+  function setHoverState(name, on) {
+    var key = name.toLowerCase();
+    if (polyByName[key]) polyByName[key].classList.toggle('is-hovered', on);
+    if (pinByName[key]) pinByName[key].classList.toggle('is-hovered', on);
+  }
+
+  function renderWorld(countries) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var frag = document.createDocumentFragment();
+    countries.forEach(function (c) {
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', c.d);
+      p.setAttribute('class', 'tm-ne-country');
+      var m = markerByAlias[(c.name || '').toLowerCase()] || markerByAlias[(c.admin || '').toLowerCase()];
+      if (m) {
+        p.classList.add('is-active');
+        polyByName[m.name.toLowerCase()] = p;
+        p.addEventListener('mouseenter', function (ev) { setHoverState(m.name, true); showTooltip(m, ev.clientX, ev.clientY); });
+        p.addEventListener('mousemove', function (ev) { showTooltip(m, ev.clientX, ev.clientY); });
+        p.addEventListener('mouseleave', function () { setHoverState(m.name, false); hideTooltip(); });
+        p.addEventListener('click', function () { if (!didDrag) window.location.href = m.url; });
+      }
+      frag.appendChild(p);
+    });
+    countriesLayer.innerHTML = '';
+    countriesLayer.appendChild(frag);
+
+    var pfrag = document.createDocumentFragment();
+    MARKERS.forEach(function (m) {
+      var g = document.createElementNS(ns, 'g');
+      g.setAttribute('class', 'tm-pin-group');
+      var ring = document.createElementNS(ns, 'circle');
+      ring.setAttribute('cx', m.svg_x);
+      ring.setAttribute('cy', m.svg_y);
+      ring.setAttribute('r', (m.radius + 4.5).toFixed(1));
+      ring.setAttribute('class', 'tm-pin-ring');
+      var dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', m.svg_x);
+      dot.setAttribute('cy', m.svg_y);
+      dot.setAttribute('r', m.radius.toFixed(1));
+      dot.setAttribute('class', 'tm-pin-dot');
+      dot.setAttribute('filter', 'url(#tm-pin-glow)');
+      g.appendChild(ring);
+      g.appendChild(dot);
+      pinByName[m.name.toLowerCase()] = g;
+      g.addEventListener('mouseenter', function (ev) { setHoverState(m.name, true); showTooltip(m, ev.clientX, ev.clientY); });
+      g.addEventListener('mousemove', function (ev) { showTooltip(m, ev.clientX, ev.clientY); });
+      g.addEventListener('mouseleave', function () { setHoverState(m.name, false); hideTooltip(); });
+      g.addEventListener('click', function () { if (!didDrag) window.location.href = m.url; });
+      pfrag.appendChild(g);
+    });
+    pinsLayer.innerHTML = '';
+    pinsLayer.appendChild(pfrag);
+    if (loadingEl) loadingEl.style.display = 'none';
+  }
+
+  // Region focus buttons
+  document.querySelectorAll('[data-geo-region]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-geo-region');
+      document.querySelectorAll('[data-geo-region]').forEach(function (b) {
+        b.classList.toggle('tm-btn-primary', b === btn);
+      });
+      if (REGIONS[key]) animateTo(REGIONS[key]);
+    });
+  });
+
+  // Zoom controls
+  document.querySelectorAll('[data-geo-zoom]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var mode = btn.getAttribute('data-geo-zoom');
+      if (mode === 'reset') {
+        document.querySelectorAll('[data-geo-region]').forEach(function (b) {
+          b.classList.toggle('tm-btn-primary', b.getAttribute('data-geo-region') === 'world');
+        });
+        animateTo(REGIONS.world);
+        return;
+      }
+      var factor = mode === 'in' ? 0.68 : 1.45;
+      var nw = Math.min(1200, Math.max(160, vb[2] * factor));
+      var nh = nw * (560 / 1200);
+      var cx = vb[0] + vb[2] / 2;
+      var cy = vb[1] + vb[3] / 2;
+      animateTo([cx - nw / 2, cy - nh / 2, nw, nh]);
+    });
+  });
+
+  // Smooth click-drag panning when zoomed in
+  var dragging = false, didDrag = false, startX = 0, startY = 0, startVb = null;
+  stage.addEventListener('pointerdown', function (ev) {
+    if (vb[2] >= 1180) return;
+    dragging = true; didDrag = false;
+    startX = ev.clientX; startY = ev.clientY; startVb = vb.slice();
+    stage.style.cursor = 'grabbing';
+  });
+  window.addEventListener('pointermove', function (ev) {
+    if (!dragging) return;
+    var dx = ev.clientX - startX;
+    var dy = ev.clientY - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) didDrag = true;
+    var rect = stage.getBoundingClientRect();
+    setViewBox([
+      startVb[0] - dx * (startVb[2] / rect.width),
+      startVb[1] - dy * (startVb[3] / rect.height),
+      startVb[2], startVb[3]
+    ]);
+  });
+  window.addEventListener('pointerup', function () {
+    if (dragging) {
+      dragging = false;
+      stage.style.cursor = vb[2] < 1180 ? 'grab' : 'default';
+      setTimeout(function () { didDrag = false; }, 30);
+    }
+  });
+
+  if (window.__tmWorld110m) {
+    renderWorld(window.__tmWorld110m);
+  } else {
+    fetch('/static/telemeta/data/world_map_110m.json')
+      .then(function (r) { return r.json(); })
+      .then(function (data) { window.__tmWorld110m = data; renderWorld(data); })
+      .catch(function () {
+        if (loadingEl) loadingEl.textContent = 'Map geometry unavailable.';
+      });
+  }
+})();
+</script>
 {% endblock %}

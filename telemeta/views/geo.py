@@ -76,6 +76,14 @@ class GeoView(object):
             'germany': (51.165691, 10.451526),
         }
 
+        from telemeta.templatetags.telemeta_tags import cover_image
+
+        country_aliases = {
+            'united states': ['United States of America', 'United States'],
+            'democratic republic of the congo': ['Dem. Rep. Congo'],
+            'central african republic': ['Central African Rep.'],
+        }
+
         map_markers = []
         for group in continents:
             cont = group['continent']
@@ -84,21 +92,26 @@ class GeoView(object):
                 lon = float(country.longitude) if country.longitude else 0.0
                 if lat == 0.0 and lon == 0.0:
                     lat, lon = default_coords.get(country.name.lower(), (20.0, 10.0))
-                items_count = MediaItem.objects.filter(location=country).count()
-                svg_x = round((lon + 180.0) / 360.0 * 1000.0, 1)
-                svg_y = round((90.0 - lat) / 180.0 * 500.0, 1)
-                radius = min(13, max(5, 4 + (items_count // 4)))
-                label_y = round(svg_y + 18.0, 1) if country.name.lower() == 'hungary' else round(svg_y - 11.0, 1)
+                sample_qs = MediaItem.objects.filter(location=country)
+                items_count = sample_qs.count()
+                sample_item = sample_qs.first()
+                cover = cover_image(sample_item if sample_item else country)
+                clamped_lat = max(-58.0, min(83.0, lat))
+                svg_x = round((lon + 180.0) / 360.0 * 1200.0, 1)
+                svg_y = round((83.0 - clamped_lat) / 141.0 * 560.0, 1)
+                radius = min(10.5, max(4.5, 4.0 + (items_count ** 0.5) * 0.85))
+                aliases = country_aliases.get(country.name.lower(), [country.name])
                 map_markers.append({
                     'name': country.name,
+                    'aliases': aliases,
                     'continent': cont.name,
-                    'lat': lat,
-                    'lon': lon,
+                    'lat': round(lat, 3),
+                    'lon': round(lon, 3),
                     'svg_x': svg_x,
                     'svg_y': svg_y,
-                    'label_y': label_y,
-                    'radius': radius,
+                    'radius': round(radius, 1),
                     'items_count': items_count,
+                    'cover': cover,
                     'url': f'/geo/items/{cont.flatname()}/{country.flatname()}/',
                     'search_url': f'/search/quick/item/?location={country.name}',
                 })

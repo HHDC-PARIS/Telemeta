@@ -465,13 +465,20 @@ def settings_value(name):
     return getattr(settings, name, "")
 
 
+def _pick_cover(pool, obj, base, v):
+    key = str(getattr(obj, 'code', '') or getattr(obj, 'public_id', '') or getattr(obj, 'pk', '') or getattr(obj, 'title', '') or '')
+    idx = sum((i + 1) * ord(ch) for i, ch in enumerate(key)) % len(pool)
+    return base + pool[idx] + v
+
+
 @register.filter
 def cover_image(obj):
-    """Return an archival illustration URL for any Fonds, Corpus, Collection, Item, or Instrument."""
+    """Return a diverse, region-authentic archival photograph URL for any Fonds, Corpus, Collection, Item, or Instrument."""
     static_url = getattr(settings, 'STATIC_URL', '/static/')
     base = static_url.rstrip('/') + '/telemeta/images/covers/'
+    v = '?v=16'
     if obj is None:
-        return base + 'fonds.jpg'
+        return base + 'fonds.jpg' + v
 
     # Check if the object has an attached image in related media
     try:
@@ -482,8 +489,6 @@ def cover_image(obj):
         pass
 
     cls_name = obj.__class__.__name__.lower()
-    v = '?v=14'
-
     text = ' '.join([
         str(getattr(obj, 'code', '') or ''),
         str(getattr(obj, 'title', '') or ''),
@@ -491,52 +496,77 @@ def cover_image(obj):
         str(getattr(obj, 'location', '') or ''),
     ]).lower()
 
-    if any(k in text for k in ('hopi', 'omaha', 'thompson', 'canada', 'united states', 'hon\'hewachi', 'indian')):
-        return base + 'nativeamerica.jpg' + v
-    if any(k in text for k in ('greece', 'greek', 'romania', 'ukrain', 'germany', 'kalamatianos', 'europe_folk', 'fevgo', 'colind', 'minka', 'vesna')):
-        return base + 'europe_folk.jpg' + v
+    # Exact regional / tradition pools (all verified on disk in telemeta/static/telemeta/images/covers/)
+    if any(k in text for k in ('hopi',)):
+        return _pick_cover(['hopi_arizona.jpg', 'nativeamerica.jpg'], obj, base, v)
+    if any(k in text for k in ('omaha', 'hon\'hewachi')):
+        return _pick_cover(['omaha_plains.jpg', 'nativeamerica.jpg'], obj, base, v)
+    if any(k in text for k in ('thompson', 'canada')):
+        return _pick_cover(['canada_indigenous.jpg', 'nativeamerica.jpg'], obj, base, v)
+    if any(k in text for k in ('united states', 'americas', 'indian')):
+        return _pick_cover(['hopi_arizona.jpg', 'omaha_plains.jpg', 'canada_indigenous.jpg', 'nativeamerica.jpg'], obj, base, v)
+    if any(k in text for k in ('greece', 'greek', 'kalamatianos', 'fevgo')):
+        return _pick_cover(['greece_folk.jpg', 'europe_folk.jpg'], obj, base, v)
+    if any(k in text for k in ('romania', 'colind')):
+        return _pick_cover(['romania_folk.jpg', 'europe_folk.jpg'], obj, base, v)
+    if any(k in text for k in ('ukrain', 'vesna')):
+        return _pick_cover(['ukraine_folk.jpg', 'europe_folk.jpg'], obj, base, v)
+    if any(k in text for k in ('germany', 'minka')):
+        return _pick_cover(['germany_folk.jpg', 'europe_folk.jpg'], obj, base, v)
+    if any(k in text for k in ('poland', 'horachmim', '1909')):
+        return _pick_cover(['poland_folk.jpg', 'chant.jpg'], obj, base, v)
+    if any(k in text for k in ('egypt', 'cairo', 'nile', 'common_eg', 'commons_eg')):
+        return _pick_cover(['egypt_cairo.jpg', 'egypt_oud.jpg', 'egypt_qanun.jpg'], obj, base, v)
     if any(k in text for k in ('damas', 'syria', 'syrie', 'muezzin')):
-        return base + 'damascus.jpg' + v
+        return _pick_cover(['damascus.jpg', 'syria_oud.jpg'], obj, base, v)
     if any(k in text for k in ('tunisi', 'mezm', 'derwisch', 'maghreb')):
-        return base + 'tunisia.jpg' + v
+        return _pick_cover(['tunisia.jpg', 'tunisia_malouf.jpg', 'egypt_oud.jpg'], obj, base, v)
     if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle', 'mena')):
-        return base + 'maqam.jpg' + v
-    if any(k in text for k in ('china', 'chine', 'kun ch', 'hsi-pi', 'pang-ts', 'pipa', 'guqin')):
-        return base + 'china.jpg' + v
-    if any(k in text for k in ('tana', 'manggarai', 'ngada', 'flores', '2000_008')):
-        return base + 'flores.jpg' + v
-    if any(k in text for k in ('vietnam', 'viet nam', 'cham', 'pô', '2001_008', 'orsht')):
-        return base + 'vietnam.jpg' + v
-    if any(k in text for k in ('cameroon', 'cameroun', 'yaake', '2000_005')):
-        return base + 'cameroon.jpg' + v
-    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang', 'world')):
-        return base + 'bali.jpg' + v
-    if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval', 'south_asia', 'south asia')):
-        return base + 'india.jpg' + v
-    if any(k in text for k in ('spain', 'espagne', 'flamenco', 'granadina', 'fandanguillo', 'guajira', 'andalus')):
-        return base + 'spain.jpg' + v
-    if any(k in text for k in ('iran', 'persian', 'setar', 'santur')):
-        return base + 'iran.jpg' + v
-    if any(k in text for k in ('peru', 'bolivia', 'quechua', 'ande', 'charango', 'quena', 'americas', 'brazil', 'mexico')):
-        return base + 'andes.jpg' + v
+        return _pick_cover(['maqam.jpg', 'egypt_oud.jpg', 'egypt_qanun.jpg', 'syria_oud.jpg'], obj, base, v)
+    if any(k in text for k in ('china', 'chine', 'kun ch', 'hsi-pi', 'pang-ts', 'pipa', 'guqin', '1934_006')):
+        return _pick_cover(['china.jpg', 'china_opera.jpg', 'china_beijing_opera.jpg', 'china_guqin.jpg', 'china_pipa.jpg'], obj, base, v)
     if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen', 'nag-uta', 'ha-uta', 'urashima', 'umenimo', 'shinnai')):
-        return base + 'oiwake.jpg' + v
-    if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
-        return base + 'koto.jpg' + v
+        return _pick_cover(['oiwake.jpg', 'japan_shamisen.jpg', 'japan_kabuki.jpg', 'japan_shakuhachi.jpg', 'japan_gagaku.jpg'], obj, base, v)
+    if any(k in text for k in ('koto', 'japan', 'japon', 'jp', 'kyoto', 'sakura', 'hauta')):
+        return _pick_cover(['koto.jpg', 'japan_shamisen.jpg', 'japan_shakuhachi.jpg', 'japan_gagaku.jpg', 'japan_kabuki.jpg'], obj, base, v)
+    if any(k in text for k in ('tana', 'manggarai', 'ngada', 'flores', '2000_008')):
+        return _pick_cover(['flores.jpg', 'flores_village.jpg', 'flores_landscape.jpg', 'indonesia_angklung.jpg', 'indonesia_wayang.jpg'], obj, base, v)
+    if any(k in text for k in ('bali', 'djang', 'legong', 'kebiar', 'anklung', 'pengètjèt', 'seléndero')):
+        return _pick_cover(['bali.jpg', 'bali_dance.jpg', 'indonesia_bali_2.jpg', 'indonesia_angklung.jpg', 'indonesia_wayang.jpg', 'java_gamelan.jpg'], obj, base, v)
+    if any(k in text for k in ('java', 'jogjakarta', 'kraton', 'slendro', 'pelog', 'sundanes', 'gamelan', 'indonesia', '1932_006_008')):
+        return _pick_cover(['java_gamelan.jpg', 'java_kraton.jpg', 'indonesia_gamelan_2.jpg', 'indonesia_lombok.jpg', 'indonesia_wayang.jpg', 'indonesia_angklung.jpg', 'bali.jpg', 'bali_dance.jpg'], obj, base, v)
+    if any(k in text for k in ('vietnam', 'viet nam', 'cham', 'pô', '2001_008', 'orsht')):
+        return _pick_cover(['vietnam.jpg', 'vietnam_danbau.jpg'], obj, base, v)
+    if any(k in text for k in ('flûte', 'flute')) and any(k in text for k in ('cameroon', 'cameroun', '1946_001')):
+        return _pick_cover(['cameroon_flute.jpg', 'cameroon_landscape.jpg'], obj, base, v)
+    if any(k in text for k in ('cameroon', 'cameroun', 'yaake', '2000_005', '1946_001')):
+        return _pick_cover(['cameroon.jpg', 'cameroon_drums.jpg', 'cameroon_flute.jpg', 'cameroon_landscape.jpg', 'africa_balafon.jpg', 'africa_djembe.jpg', 'africa_mbira.jpg'], obj, base, v)
+    if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval', 'south_asia', 'south asia')):
+        return _pick_cover(['india.jpg', 'india_sitar.jpg', 'india_tabla.jpg', 'india_vina.jpg'], obj, base, v)
+    if any(k in text for k in ('spain', 'espagne', 'flamenco', 'granadina', 'fandanguillo', 'guajira', 'andalus')):
+        return _pick_cover(['spain.jpg', 'spain_flamenco.jpg', 'spain_seville.jpg', 'spain_cordoba.jpg'], obj, base, v)
+    if any(k in text for k in ('iran', 'persian', 'setar', 'santur')):
+        return _pick_cover(['iran.jpg', 'iran_santur.jpg'], obj, base, v)
+    if any(k in text for k in ('bolivia', 'quechua', 'cochabamba')):
+        return _pick_cover(['bolivia_quechua.jpg', 'andes.jpg'], obj, base, v)
+    if any(k in text for k in ('peru', 'ande', 'charango', 'quena', 'americas', 'brazil', 'mexico')):
+        return _pick_cover(['peru_panpipe.jpg', 'andes.jpg', 'bolivia_quechua.jpg'], obj, base, v)
     if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012', 'fieldwork')):
-        return base + 'guinea.jpg' + v
+        return _pick_cover(['guinea.jpg', 'africa_balafon.jpg', 'africa_djembe.jpg'], obj, base, v)
     if any(k in text for k in ('hungary', 'hongrie', 'csenki', '1964_013')):
-        return base + 'hungary.jpg' + v
+        return _pick_cover(['hungary.jpg', 'europe_folk.jpg'], obj, base, v)
     if any(k in text for k in ('breton', 'gavotte', 'finistere', 'finistère', 'fest-noz', 'france', 'fr_')):
-        return base + 'breton.jpg' + v
-    if any(k in text for k in ('chant', '1909', 'horachmim', 'poland', 'liturgical', 'europe')):
-        return base + 'chant.jpg' + v
+        return _pick_cover(['breton.jpg'], obj, base, v)
+    if any(k in text for k in ('chant', 'liturgical', 'europe')):
+        return _pick_cover(['chant.jpg', 'europe_folk.jpg', 'poland_folk.jpg'], obj, base, v)
     if any(k in text for k in ('griot', 'segou', 'mali_002')):
-        return base + 'griot.jpg' + v
+        return _pick_cover(['griot.jpg', 'mali_niger.jpg', 'africa_balafon.jpg'], obj, base, v)
     if any(k in text for k in ('mali', 'kora', 'africa', 'bamako', 'duga')):
-        return base + 'kora.jpg' + v
+        return _pick_cover(['kora.jpg', 'mali_niger.jpg', 'africa_balafon.jpg', 'africa_djembe.jpg'], obj, base, v)
+    if 'world' in text:
+        return _pick_cover(['india_vina.jpg', 'indonesia_angklung.jpg', 'africa_mbira.jpg'], obj, base, v)
     if 'fonds' in cls_name or 'crem' in text:
-        return base + 'fonds.jpg' + v
+        return _pick_cover(['fonds.jpg', 'java_kraton.jpg', 'spain_cordoba.jpg'], obj, base, v)
     return base + 'corpus.jpg' + v
 
 
