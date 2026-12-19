@@ -18,6 +18,77 @@
     return m + ':' + String(s).padStart(2, '0');
   }
 
+  // Proxy-safe image loader (mirrors the audio blob loader):
+  // After PJAX innerHTML swaps inside a proxied Preview iframe, raw <img src="/static/...">
+  // can bypass the proxy's HTML rewriter. Fetching via window.fetch() tunnels straight
+  // to Django and caches Blob object URLs in memory for instant reuse.
+  var blobImageCache = new Map();
+  var inFlightImages = new Map();
+
+  function isLocalAssetPath(raw) {
+    return !!raw && (raw.indexOf('/static/') === 0 || raw.indexOf('/media/') === 0);
+  }
+
+  function fetchImageBlob(rawUrl) {
+    if (!isLocalAssetPath(rawUrl) || !window.fetch || !window.URL || !URL.createObjectURL) {
+      return Promise.resolve(rawUrl);
+    }
+    if (blobImageCache.has(rawUrl)) {
+      return Promise.resolve(blobImageCache.get(rawUrl));
+    }
+    if (inFlightImages.has(rawUrl)) {
+      return inFlightImages.get(rawUrl);
+    }
+    var p = fetch(rawUrl, { credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      })
+      .then(function (blob) {
+        var objUrl = URL.createObjectURL(blob);
+        blobImageCache.set(rawUrl, objUrl);
+        return objUrl;
+      })
+      .finally(function () {
+        inFlightImages.delete(rawUrl);
+      });
+    inFlightImages.set(rawUrl, p);
+    return p;
+  }
+
+  function hydrateImageEl(img, explicitUrl) {
+    if (!img) return;
+    img.removeAttribute('loading');
+    img.decoding = 'async';
+    var raw = explicitUrl || img.getAttribute('data-tm-src') || img.getAttribute('src') || '';
+    if (!isLocalAssetPath(raw)) {
+      if (explicitUrl) img.src = explicitUrl;
+      return;
+    }
+    img.setAttribute('data-tm-src', raw);
+    if (blobImageCache.has(raw)) {
+      img.src = blobImageCache.get(raw);
+      return;
+    }
+    fetchImageBlob(raw)
+      .then(function (bUrl) {
+        if (bUrl && img.isConnected && img.getAttribute('data-tm-src') === raw) {
+          img.src = bUrl;
+        }
+      })
+      .catch(function () {});
+  }
+
+  function hydrateImages(container) {
+    if (!container) return;
+    container.querySelectorAll('img').forEach(function (img) {
+      hydrateImageEl(img);
+    });
+  }
+
+  window.tmHydrateImage = hydrateImageEl;
+  window.tmHydrateImages = hydrateImages;
+
   document.addEventListener('DOMContentLoaded', function () {
     var dock = document.getElementById('tm-stream-dock');
     if (!dock) return;
@@ -379,7 +450,7 @@
         var cover = t.cover || DEFAULT_COVER;
         html += '<button type="button" class="tm-queue-item' + active + '" data-queue-idx="' + i + '">' +
           '<span class="tm-cb-idx" style="font-size:0.75rem; min-width:1.65rem; flex-shrink:0;">' + idxStr + '</span>' +
-          '<img class="tm-queue-thumb" src="' + escapeHtml(cover) + '" onerror="this.onerror=null;this.src=\'' + DEFAULT_COVER + '\'" alt="">' +
+          '<img class="tm-queue-thumb" data-tm-src="' + escapeHtml(cover) + '" alt="">' +
           '<div style="min-width:0; flex:1;">' +
             '<div style="font-size:0.82rem; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.title) + '</div>' +
             '<div style="font-size:0.71rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(t.sub || t.code) + '</div>' +
@@ -388,6 +459,7 @@
         '</button>';
       });
       queueListEl.innerHTML = html;
+      hydrateImages(queueListEl);
       queueListEl.querySelectorAll('[data-queue-idx]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var idx = parseInt(btn.dataset.queueIdx, 10);
@@ -609,13 +681,6 @@
     var PREFETCH_TTL = 30000;
     var PREFETCH_MAX = 20;
     var hoverTimer = null;
-    function hydrateImages(container) {
-      if (!container) return;
-      container.querySelectorAll('img').forEach(function (img) {
-        img.removeAttribute('loading');
-        img.decoding = 'async';
-      });
-    }
 
     function normalizeKey(href) {
       try {
@@ -700,7 +765,7 @@
       main.classList.remove('is-leaving');
       main.classList.add('is-entering');
       main.innerHTML = newMain.innerHTML;
-      hydrateImages(main);
+      if (window.tmHydrateImages) window.tmHydrateImages(main);
       if (doc.title) document.title = doc.title;
 
       var curNav = document.querySelector('.tm-side-nav');
@@ -711,14 +776,14 @@
       var newProf = doc.querySelector('.tm-side-profile');
       if (curProf && newProf) {
         curProf.replaceWith(newProf);
-        hydrateImages(document.querySelector('.tm-side-profile'));
+        if (window.tmHydrateImages) window.tmHydrateImages(document.querySelector('.tm-side-profile'));
       }
 
       var curTopR = document.querySelector('.tm-topbar-right');
       var newTopR = doc.querySelector('.tm-topbar-right');
       if (curTopR && newTopR) {
         curTopR.innerHTML = newTopR.innerHTML;
-        hydrateImages(curTopR);
+        if (window.tmHydrateImages) window.tmHydrateImages(curTopR);
         syncThemeLabels();
       }
 

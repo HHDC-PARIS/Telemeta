@@ -254,7 +254,11 @@
 
   function showTooltip(m, clientX, clientY) {
     if (!tooltip || !stage) return;
-    document.getElementById('tm-geo-tt-img').src = m.cover || '';
+    var ttImg = document.getElementById('tm-geo-tt-img');
+    if (ttImg && m.cover) {
+      if (window.tmHydrateImage) { window.tmHydrateImage(ttImg, m.cover); }
+      else { ttImg.src = m.cover; }
+    }
     document.getElementById('tm-geo-tt-cont').textContent = m.continent + ' · ' + m.lat + '°, ' + m.lon + '°';
     document.getElementById('tm-geo-tt-name').textContent = m.name;
     document.getElementById('tm-geo-tt-count').textContent = m.items_count + ' recording' + (m.items_count === 1 ? '' : 's');
