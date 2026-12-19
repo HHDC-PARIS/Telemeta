@@ -3367,3 +3367,222 @@ body.tm-sidebar-collapsed .tm-dock {
     background: linear-gradient(180deg, rgba(14, 17, 24, 0.35) 0%, rgba(14, 17, 24, 0.94) 72%) !important;
   }
 }
+
+/* ================================================================
+   CONCEPT B — EXACT FLOATING WAVEFORM DOCK, UNOBSTRUCTED HERO CONTROLS
+   & GLOBAL CROSS-PAGE DESIGN UNIFICATION
+   ================================================================ */
+
+/* Move Hero prev/next arrows & dots neatly to bottom-right so ZERO controls overlap hero text */
+.tm-cb-hero .tm-slider-prev,
+.tm-cb-hero .tm-slider-next {
+  top: auto !important;
+  bottom: 16px !important;
+  transform: none !important;
+  width: 32px !important;
+  height: 32px !important;
+  background: rgba(11, 14, 20, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+.tm-cb-hero .tm-slider-prev {
+  left: auto !important;
+  right: 54px !important;
+}
+.tm-cb-hero .tm-slider-next {
+  right: 16px !important;
+}
+.tm-cb-hero .tm-slider-dots {
+  left: 3.5rem !important;
+  right: auto !important;
+  transform: none !important;
+  bottom: 18px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  gap: 6px !important;
+}
+.tm-cb-hero .tm-cb-hero-overlay {
+  padding: 2.1rem 2rem 3.2rem 3.5rem !important;
+}
+
+/* Exact Concept B Floating Rounded Studio Waveform Dock */
+.tm-cb-dock {
+  display: grid !important;
+  grid-template-columns: minmax(210px, 1.1fr) auto minmax(260px, 1.35fr) minmax(210px, 0.95fr) !important;
+  align-items: center !important;
+  gap: 1.15rem !important;
+  padding: 0.72rem 1.25rem !important;
+  min-height: 76px !important;
+}
+.tm-cb-dock-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.tm-cb-dock-left .tm-dock-cover {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 6px !important;
+  object-fit: cover;
+  display: block !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+.tm-cb-dock-format {
+  font-size: 0.65rem;
+  font-family: var(--tm-mono) !important;
+  color: var(--tm-accent-bright);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+.tm-cb-dock-transport {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.tm-cb-dock-transport .tm-dock-play-btn {
+  width: 38px !important;
+  height: 38px !important;
+  background: #ffffff !important;
+  color: #0b0e14 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+.tm-cb-dock-transport .tm-dock-play-btn:hover {
+  background: var(--tm-accent-bright) !important;
+  color: #0b0e14 !important;
+}
+.tm-cb-dock-wavewrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+.tm-cb-dock-wave-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.tm-cb-dock-canvas {
+  flex: 1;
+  width: 100%;
+  max-width: 310px;
+  height: 34px;
+  cursor: pointer;
+  display: block;
+}
+.tm-cb-dock-time {
+  font-family: var(--tm-mono) !important;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.tm-cb-dock-wave-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.68rem;
+}
+.tm-cb-dock-wave-sub a {
+  color: var(--tm-ink-subtle) !important;
+  letter-spacing: 0.04em;
+}
+.tm-cb-dock-wave-sub a:hover {
+  color: var(--tm-accent-bright) !important;
+}
+.tm-cb-dock-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.32rem;
+}
+.tm-cb-dock-volrow {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tm-cb-dock-links {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  color: rgba(148, 163, 184, 0.65);
+}
+.tm-cb-dock-links a,
+.tm-cb-dock-txtbtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.tm-cb-dock-links a:hover,
+.tm-cb-dock-txtbtn:hover {
+  color: var(--tm-accent-bright);
+}
+
+/* Global Cross-Page Concept B Unification (Every Subpage Matches Concept B Exactly) */
+.tm-editorial-banner {
+  background: #10141d !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  border-left: 3px solid var(--tm-accent-bright) !important;
+  box-shadow: none !important;
+  padding: 1.9rem 2.2rem !important;
+}
+body.tm-theme-light .tm-editorial-banner {
+  background: #141822 !important;
+}
+.tm-editorial-title,
+.tm-section-title,
+.tm-main > h1 {
+  font-family: var(--tm-display-cond) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em !important;
+}
+.tm-hero-eyebrow {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: var(--tm-accent-bright) !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.14em !important;
+}
+.tm-kpi-tile {
+  border-top: 2px solid var(--tm-accent-bright) !important;
+  box-shadow: none !important;
+}
+.tm-side-nav a {
+  border-left: none !important;
+  margin: 0.1rem 0.65rem !important;
+  padding: 0.52rem 0.75rem !important;
+  font-size: 0.84rem !important;
+}
+.tm-side-nav a.active {
+  background: #171c28 !important;
+  border-left: none !important;
+  color: var(--tm-accent-bright) !important;
+}
+body.tm-theme-light .tm-side-nav a.active {
+  background: #f0eee8 !important;
+  color: var(--tm-accent) !important;
+}
+.tm-side-group {
+  border-bottom: 1px solid var(--tm-border);
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+.tm-side-group:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 1080px) {
+  .tm-cb-dock {
+    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr) !important;
+  }
+  .tm-cb-dock-right {
+    display: none !important;
+  }
+}

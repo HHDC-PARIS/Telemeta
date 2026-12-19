@@ -239,15 +239,65 @@
       });
     }
 
+    // Concept B Floating Studio Waveform Canvas (interactive golden waveform scrubber)
+    var waveCanvas = document.getElementById('tm-dock-waveform');
+    var waveBars = [];
+    for (var wb = 0; wb < 76; wb++) {
+      // Deterministic acoustic envelope shape (natural studio waveform profile)
+      var env = Math.sin((wb / 75) * Math.PI);
+      var h = 0.16 + 0.78 * env * (0.35 + 0.65 * Math.abs(Math.sin(wb * 0.73) * Math.cos(wb * 0.31) + 0.35 * Math.sin(wb * 1.9)));
+      waveBars.push(Math.min(1, Math.max(0.12, h)));
+    }
+    function drawDockWaveform(progress) {
+      if (!waveCanvas) return;
+      var ctx = waveCanvas.getContext('2d');
+      var w = waveCanvas.width;
+      var h = waveCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+      var n = waveBars.length;
+      var step = w / n;
+      var barW = Math.max(1.5, step - 1.6);
+      var mid = h / 2;
+      var p = Math.max(0, Math.min(1, isFinite(progress) ? progress : 0));
+      var playX = p * w;
+
+      for (var i = 0; i < n; i++) {
+        var x = i * step + 0.5;
+        var bh = Math.max(3, waveBars[i] * (h - 4));
+        var played = x <= playX;
+        ctx.fillStyle = played ? '#e8b04f' : 'rgba(148, 163, 184, 0.32)';
+        ctx.fillRect(x, mid - bh / 2, barW, bh);
+      }
+      if (p > 0) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.max(0, playX - 1), 2, 2, h - 4);
+      }
+    }
+    drawDockWaveform(0);
+
+    if (waveCanvas) {
+      waveCanvas.addEventListener('click', function (ev) {
+        var rect = waveCanvas.getBoundingClientRect();
+        var frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = frac * audio.duration;
+          drawDockWaveform(frac);
+        }
+      });
+    }
+
     audio.addEventListener('timeupdate', function () {
       if (curEl) curEl.textContent = fmt(audio.currentTime);
       if (durEl && isFinite(audio.duration)) durEl.textContent = fmt(audio.duration);
-      if (seekEl && !seeking && isFinite(audio.duration) && audio.duration > 0) {
-        seekEl.value = Math.round((audio.currentTime / audio.duration) * 1000);
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        var frac = audio.currentTime / audio.duration;
+        drawDockWaveform(frac);
+        if (seekEl && !seeking) seekEl.value = Math.round(frac * 1000);
       }
     });
     audio.addEventListener('loadedmetadata', function () {
       if (durEl && isFinite(audio.duration)) durEl.textContent = fmt(audio.duration);
+      drawDockWaveform(0);
     });
     audio.addEventListener('play', updatePlayingIndicators);
     audio.addEventListener('pause', updatePlayingIndicators);

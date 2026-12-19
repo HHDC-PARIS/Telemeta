@@ -162,44 +162,47 @@
 {% endif %}
 
 {% if commons_items %}
-<!-- Shelf 3: World Traditional Music (Full-Bleed Borderless Cards) -->
+<!-- Concept B Row 3: WORLD TRADITIONAL INSTRUMENTS & VOCAL CHANTS -->
 <section class="tm-shelf-section" data-shelf-wrap>
-  <div class="tm-section-header">
-    <div>
-      <h2 class="tm-section-title">{% trans "World Traditional Instruments & Vocal Chants" %}</h2>
-      <div class="tm-meta">{% trans "Open-license recordings from Iraq, Japan, India, Iran, Peru, Mali, Poland & Brittany" %}</div>
+  <div class="tm-section-header tm-cb-section-head">
+    <div style="display:flex; align-items:baseline; gap:0.6rem; flex-wrap:wrap;">
+      <h2 class="tm-cb-section-title">{% trans "WORLD TRADITIONAL MUSIC" %}</h2>
+      <span class="tm-cb-section-sub">· {% trans "INSTRUMENTS & VOCAL CHANTS" %}</span>
     </div>
     <div class="tm-shelf-nav">
       <button type="button" class="tm-shelf-arrow" data-shelf-prev aria-label="Scroll left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <button type="button" class="tm-shelf-arrow" data-shelf-next aria-label="Scroll right">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
   </div>
-  <div class="tm-shelf" data-shelf>
+  <div class="tm-shelf tm-cb-shelf" data-shelf>
     {% for item in commons_items %}
-    <article class="tm-poster-card">
-      <a class="tm-poster-link" href="{% url 'telemeta-item-detail' item.public_id %}">
-        <img class="tm-poster-img" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" loading="lazy">
-        <div class="tm-poster-scrim"></div>
-        {% if item.recorded_from_date %}<span class="tm-poster-pill">{{ item.recorded_from_date|date:"Y" }}</span>{% endif %}
-        <div class="tm-poster-caption">
-          <div class="tm-poster-title">{{ item.title|default:item.public_id }}</div>
-          <div class="tm-poster-sub">{{ item.location|default:"World Archive" }}</div>
+    <article class="tm-cb-card">
+      <div class="tm-cb-card-media">
+        <a href="{% url 'telemeta-item-detail' item.public_id %}">
+          <img src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}" loading="lazy">
+        </a>
+        <button type="button" class="tm-album-play"
+                data-stream-play
+                data-code="{{ item.code }}"
+                data-title="{{ item.title|default:item.public_id }}"
+                data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+                data-cover="{{ item|cover_image }}"
+                data-url="{% url 'telemeta-item-detail' item.public_id %}"
+                aria-label="Play {{ item.title|default:item.public_id }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </button>
+      </div>
+      <a href="{% url 'telemeta-item-detail' item.public_id %}" class="tm-cb-card-body">
+        <div class="tm-cb-card-title">
+          <span class="tm-cb-idx">{{ forloop.counter|stringformat:"02d" }} /</span>
+          <span>{{ item.title|default:item.public_id|truncatechars:34 }}</span>
         </div>
+        <div class="tm-cb-card-sub">{{ item.location|default:"World Archive" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}</div>
       </a>
-      <button type="button" class="tm-album-play"
-              data-stream-play
-              data-code="{{ item.code }}"
-              data-title="{{ item.title|default:item.public_id }}"
-              data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
-              data-cover="{{ item|cover_image }}"
-              data-url="{% url 'telemeta-item-detail' item.public_id %}"
-              aria-label="Play {{ item.title|default:item.public_id }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-      </button>
     </article>
     {% endfor %}
   </div>
@@ -207,11 +210,14 @@
 {% endif %}
 
 {% if quick_tracks %}
-<!-- Spotify-style Quick-Play Tracklist -->
+<!-- Concept B Quick Stream Queue -->
 <section>
-  <div class="tm-section-header">
-    <h2 class="tm-section-title">{% trans "Quick Stream Queue" %}</h2>
-    <a href="{% url 'telemeta-items' %}" style="font-size:0.85rem; font-weight:600;">{% trans "Browse all" %} {{ items_count|default:0 }} {% trans "recordings" %} &rarr;</a>
+  <div class="tm-section-header tm-cb-section-head">
+    <div style="display:flex; align-items:baseline; gap:0.6rem; flex-wrap:wrap;">
+      <h2 class="tm-cb-section-title">{% trans "QUICK STREAM QUEUE" %}</h2>
+      <span class="tm-cb-section-sub">· {{ items_count|default:0 }} {% trans "ARCHIVED RECORDINGS" %}</span>
+    </div>
+    <a href="{% url 'telemeta-items' %}" class="tm-cb-view-all">{% trans "VIEW ALL RECORDINGS" %} &rarr;</a>
   </div>
   <div class="tm-tracklist">
     {% for item in quick_tracks %}
@@ -227,7 +233,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
       </button>
       <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
-        <img src="{{ item|cover_image }}" alt="" style="width:44px; height:32px; object-fit:cover; border-radius:7px; flex-shrink:0;" loading="lazy">
+        <img src="{{ item|cover_image }}" alt="" style="width:58px; height:36px; object-fit:cover; border-radius:0; flex-shrink:0;" loading="lazy">
         <div style="min-width:0;">
           <a href="{% url 'telemeta-item-detail' item.public_id %}" style="display:block; color:var(--tm-ink); font-weight:650; font-size:0.89rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ item.title|default:item.public_id }}</a>
           <div style="font-size:0.76rem; color:var(--tm-ink-subtle); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ item.collector|default:item.public_id }}</div>

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=21">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=22">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -221,50 +221,57 @@
     </div>
   </aside>
 
-  <!-- Persistent Bottom Global Streaming Player Dock -->
-  <div id="tm-stream-dock" class="tm-dock" role="region" aria-label="Now Playing">
-    <div class="tm-dock-left">
-      <img class="tm-dock-cover" data-dock-cover src="{% static 'telemeta/images/covers/bali.jpg' %}" alt="" style="display:none;">
+  <!-- Concept B Floating Rounded Studio Waveform Audio Dock -->
+  <div id="tm-stream-dock" class="tm-dock tm-cb-dock" role="region" aria-label="Now Playing">
+    <div class="tm-cb-dock-left">
+      <img class="tm-dock-cover" data-dock-cover src="{% static 'telemeta/images/covers/bali.jpg' %}" alt="">
       <div class="tm-dock-meta">
         <a class="tm-dock-title" data-dock-title href="{% url 'telemeta-items' %}">{% trans "Select any recording to stream" %}</a>
-        <div class="tm-dock-sub" data-dock-sub>{% trans "CREM-CNRS · Wikimedia Commons · Instant playback" %}</div>
+        <div class="tm-dock-sub" data-dock-sub>{% trans "CREM-CNRS · Field Recordings" %}</div>
+        <div class="tm-cb-dock-format">44.1 kHz · PCM / MP3</div>
       </div>
     </div>
 
-    <div class="tm-dock-center">
-      <div class="tm-dock-buttons">
-        <button type="button" class="tm-dock-icon-btn" data-dock-prev title="Previous track" aria-label="Previous">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-        </button>
-        <button type="button" class="tm-dock-play-btn" data-dock-play title="Play / Pause" aria-label="Play or pause">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        </button>
-        <button type="button" class="tm-dock-icon-btn" data-dock-next title="Next track" aria-label="Next">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
+    <div class="tm-cb-dock-transport">
+      <button type="button" class="tm-dock-icon-btn" data-dock-prev title="Previous track" aria-label="Previous">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button type="button" class="tm-dock-play-btn" data-dock-play title="Play / Pause" aria-label="Play or pause">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </button>
+      <button type="button" class="tm-dock-icon-btn" data-dock-next title="Next track" aria-label="Next">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </div>
+
+    <div class="tm-cb-dock-wavewrap">
+      <div class="tm-cb-dock-wave-row">
+        <canvas id="tm-dock-waveform" class="tm-cb-dock-canvas" width="280" height="34" title="Click or drag to seek"></canvas>
+        <input type="range" min="0" max="1000" value="0" data-dock-seek aria-label="Seek audio" style="display:none;">
+        <div class="tm-cb-dock-time">
+          <span data-dock-cur>0:00</span> <span style="opacity:0.45;">/</span> <span data-dock-dur>0:00</span>
+        </div>
       </div>
-      <div class="tm-dock-progress">
-        <span data-dock-cur>0:00</span>
-        <input type="range" min="0" max="1000" value="0" data-dock-seek aria-label="Seek audio">
-        <span data-dock-dur>0:00</span>
+      <div class="tm-cb-dock-wave-sub">
+        <a data-dock-workbench href="{% url 'telemeta-items' %}">{% trans "Spectrogram View" %}</a>
+        <span class="tm-dock-status" data-dock-status></span>
       </div>
     </div>
 
-    <div class="tm-dock-right">
-      <span class="tm-dock-status" data-dock-status></span>
-      <button type="button" class="tm-dock-icon-btn" data-queue-toggle title="Show / Hide Playlist" aria-label="Playlist queue">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      </button>
-      <button type="button" class="tm-dock-icon-btn" data-dock-mute title="Mute" aria-label="Mute">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-      </button>
-      <input type="range" class="tm-dock-vol" min="0" max="1" step="0.05" value="1" data-dock-vol aria-label="Volume">
-      <a class="tm-btn tm-btn-sm" data-dock-workbench href="{% url 'telemeta-items' %}" style="display:none; white-space:nowrap;">
-        {% trans "Workbench" %} →
-      </a>
-      <button type="button" class="tm-dock-icon-btn" data-dock-toggle title="Reduce to Mini Player" aria-label="Reduce to mini player">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
+    <div class="tm-cb-dock-right">
+      <div class="tm-cb-dock-volrow">
+        <button type="button" class="tm-dock-icon-btn" data-dock-mute title="Mute" aria-label="Mute">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <input type="range" class="tm-dock-vol" min="0" max="1" step="0.05" value="1" data-dock-vol aria-label="Volume">
+      </div>
+      <div class="tm-cb-dock-links">
+        <button type="button" class="tm-cb-dock-txtbtn" data-queue-toggle>{% trans "Playlist" %}</button>
+        <span>|</span>
+        <a href="/wiki/">{% trans "Acoustic Metadata" %}</a>
+        <span>|</span>
+        <button type="button" class="tm-cb-dock-txtbtn" data-dock-toggle>{% trans "Mini Player" %}</button>
+      </div>
     </div>
   </div>
 
@@ -275,7 +282,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=19"></script>
-  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=19"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=22"></script>
+  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=22"></script>
 </body>
 </html>
