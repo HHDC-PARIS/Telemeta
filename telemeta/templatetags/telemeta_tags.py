@@ -482,7 +482,7 @@ def cover_image(obj):
         pass
 
     cls_name = obj.__class__.__name__.lower()
-    v = '?v=13'
+    v = '?v=14'
 
     text = ' '.join([
         str(getattr(obj, 'code', '') or ''),
@@ -491,6 +491,10 @@ def cover_image(obj):
         str(getattr(obj, 'location', '') or ''),
     ]).lower()
 
+    if any(k in text for k in ('hopi', 'omaha', 'thompson', 'canada', 'united states', 'hon\'hewachi', 'indian')):
+        return base + 'nativeamerica.jpg' + v
+    if any(k in text for k in ('greece', 'greek', 'romania', 'ukrain', 'germany', 'kalamatianos', 'europe_folk', 'fevgo', 'colind', 'minka', 'vesna')):
+        return base + 'europe_folk.jpg' + v
     if any(k in text for k in ('damas', 'syria', 'syrie', 'muezzin')):
         return base + 'damascus.jpg' + v
     if any(k in text for k in ('tunisi', 'mezm', 'derwisch', 'maghreb')):
@@ -513,7 +517,7 @@ def cover_image(obj):
         return base + 'spain.jpg' + v
     if any(k in text for k in ('iran', 'persian', 'setar', 'santur')):
         return base + 'iran.jpg' + v
-    if any(k in text for k in ('peru', 'ande', 'charango', 'quena', 'americas', 'brazil', 'mexico')):
+    if any(k in text for k in ('peru', 'bolivia', 'quechua', 'ande', 'charango', 'quena', 'americas', 'brazil', 'mexico')):
         return base + 'andes.jpg' + v
     if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen', 'nag-uta', 'ha-uta', 'urashima', 'umenimo', 'shinnai')):
         return base + 'oiwake.jpg' + v

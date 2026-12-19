@@ -59,6 +59,7 @@ export_extensions = "|".join(item_view.list_export_extensions())
 from telemeta.views import workbench as workbench_views
 from telemeta.views import scholarly as scholarly_views
 import telemeta.views.community as community_views
+import telemeta.views.library as library_views
 
 urlpatterns = [
     url(r'^$', home_view.home, name="telemeta-home"),
@@ -73,6 +74,11 @@ urlpatterns = [
     url(r'^members/profile/(?P<username>[A-Za-z0-9@+._-]+)/$', community_views.member_profile_view, name="telemeta-member-profile"),
     url(r'^workspaces/$', community_views.workspace_list_view, name="telemeta-workspaces"),
     url(r'^workspaces/(?P<slug>[A-Za-z0-9_-]+)/$', community_views.workspace_detail_view, name="telemeta-workspace-detail"),
+    url(r'^library/saved/$', library_views.saved_recordings_view, name="telemeta-saved-recordings"),
+    url(r'^library/saved/toggle/(?P<public_id>[A-Za-z0-9._-]+)/$', library_views.toggle_saved_view, name="telemeta-toggle-saved"),
+    url(r'^library/notes/$', library_views.field_notes_view, name="telemeta-field-notes"),
+    url(r'^library/transcriptions/$', library_views.transcription_logs_view, name="telemeta-transcription-logs"),
+    url(r'^taxonomy/$', library_views.acoustic_taxonomy_view, name="telemeta-acoustic-taxonomy"),
     url(r'^messages/$', community_views.messages_view, name="telemeta-messages"),
     url(r'^workbench/upload/$', workbench_views.item_upload, name="telemeta-item-upload"),
     url(r'^workbench/items/(?P<public_id>[A-Za-z0-9._-]+)/edit/$', workbench_views.item_edit_modern, name="telemeta-item-edit-modern"),

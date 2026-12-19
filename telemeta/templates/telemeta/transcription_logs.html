@@ -1,0 +1,10 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+{% block head_title %}{% trans "Transcription Logs" %}{% endblock %}
+{% block content %}
+{% trans "Annotation Workflow" as eyebrow %}{% trans "Transcription Logs" as heading %}
+{% trans "Keep time-stamped transcriptions, translations and ELAN-style annotation logs for the recordings you study." as lead %}
+{% trans "No transcription logs yet. Add a time-stamped transcription on the right." as empty_text %}
+{% trans "New Transcription Log" as form_title %}{% trans "Transcription / translation" as body_label %}
+{% include "telemeta/_notes_page.html" %}
+{% endblock %}

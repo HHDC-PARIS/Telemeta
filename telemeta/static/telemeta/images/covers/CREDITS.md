@@ -22,3 +22,5 @@
 - `vietnam.jpg` — File:Cham monk with folk musicians in the traditional ceremony, Central Vietnam.jpg (CC BY-SA 4.0, Wikimedia Commons)
 - `cameroon.jpg` — File:Musiciens traditionnels Cameroun 09.jpg (CC BY-SA 4.0, Wikimedia Commons)
 - `damascus.jpg` — File:Damascus, Syria, The Umayyad Mosque, The Courtyard, Islamic Art.jpg (CC BY 4.0, Wikimedia Commons; replaces an incorrect Lateran Basilica image)
+- `nativeamerica.jpg` — File:09519 Grand Canyon Dancers at Hopi House 1949 (5186171394).jpg (Public domain, Wikimedia Commons)
+- `europe_folk.jpg` — File:Transsylvania Folk dancers.jpg (CC BY-SA 4.0, Wikimedia Commons)

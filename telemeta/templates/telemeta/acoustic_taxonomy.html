@@ -1,0 +1,26 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+{% block head_title %}{% trans "Acoustic Taxonomy" %}{% endblock %}
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Hornbostel–Sachs Classification" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Acoustic Taxonomy" %}</h1>
+  <p class="tm-editorial-lead">{% trans "The archive's instruments ordered by how they produce sound. Browse the full instrument list or jump to the classes below." %}
+    <a href="{% url 'telemeta-instruments' %}">{% trans "All instruments" %} ({{ total }})</a></p>
+</div>
+<div class="tm-grid">
+  {% for c in classes %}
+  <section class="tm-panel">
+    <h2 style="margin-top:0;"><span class="tm-mono" style="color:var(--tm-accent);">{{ c.code }}</span> · {{ c.title }}
+      <span class="tm-meta" style="font-size:.8rem;">({{ c.count }})</span></h2>
+    <p class="tm-meta">{{ c.blurb }}</p>
+    {% for g in c.groups %}
+    <h3 style="margin:1rem 0 .35rem;"><span class="tm-mono">{{ g.code }}</span> {{ g.title }}</h3>
+    {% if g.instruments %}
+    <div class="tm-chip-row">{% for n in g.instruments %}<span class="tm-badge">{{ n }}</span> {% endfor %}</div>
+    {% else %}<div class="tm-meta" style="font-size:.8rem;">{% trans "No instruments recorded yet in this group." %}</div>{% endif %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

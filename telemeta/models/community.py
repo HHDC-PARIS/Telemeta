@@ -230,3 +230,44 @@ class DirectMessage(models.Model):
 
     def __str__(self):
         return f'{self.subject} ({self.sender.username} -> {self.recipient.username})'
+
+
+class SavedRecording(models.Model):
+    """A recording bookmarked by a member (sidebar: Saved Recordings)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_recordings')
+    item = models.ForeignKey('telemeta.MediaItem', on_delete=models.CASCADE, related_name='saved_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        app_label = 'telemeta'
+        ordering = ['-created_at']
+        unique_together = [('user', 'item')]
+
+    def __str__(self):
+        return f'{self.user} saved {self.item_id}'
+
+
+class FieldNote(models.Model):
+    """Private member note or transcription log attached to a recording
+    (sidebar: My Field Notes / Transcription Logs)."""
+
+    KIND_NOTE = 'note'
+    KIND_TRANSCRIPTION = 'transcription'
+    KIND_CHOICES = [(KIND_NOTE, 'Field note'), (KIND_TRANSCRIPTION, 'Transcription log')]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='field_notes')
+    item = models.ForeignKey('telemeta.MediaItem', on_delete=models.SET_NULL, null=True, blank=True, related_name='field_notes')
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES, default=KIND_NOTE)
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    timecode = models.CharField(max_length=16, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        app_label = 'telemeta'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.get_kind_display()}: {self.title}'

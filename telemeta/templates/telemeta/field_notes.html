@@ -1,0 +1,10 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+{% block head_title %}{% trans "My Field Notes" %}{% endblock %}
+{% block content %}
+{% trans "Private Research Journal" as eyebrow %}{% trans "My Field Notes" as heading %}
+{% trans "Observations, listening notes and fieldwork remarks, linked to archive recordings. Only you can see them." as lead %}
+{% trans "No field notes yet. Write your first listening note on the right." as empty_text %}
+{% trans "New Field Note" as form_title %}{% trans "Note" as body_label %}
+{% include "telemeta/_notes_page.html" %}
+{% endblock %}

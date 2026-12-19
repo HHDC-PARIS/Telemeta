@@ -1,0 +1,47 @@
+{% load i18n %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{{ eyebrow }}</div>
+  <h1 class="tm-editorial-title">{{ heading }}</h1>
+  <p class="tm-editorial-lead">{{ lead }}</p>
+</div>
+
+<div class="tm-detail-layout" style="grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);">
+  <div>
+    {% for n in notes %}
+    <article class="tm-panel" style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;gap:.75rem;align-items:baseline;">
+        <h2 style="margin:0;font-size:1.05rem;">{{ n.title }}</h2>
+        <span class="tm-meta" style="font-size:.75rem;white-space:nowrap;">{{ n.created_at|date:"M j, Y · H:i" }}</span>
+      </div>
+      {% if n.item %}
+      <div class="tm-meta" style="margin:.3rem 0 .6rem;font-size:.82rem;">
+        <a href="{% url 'telemeta-item-detail' n.item.public_id %}">{{ n.item.title|default:n.item.code|truncatechars:70 }}</a>
+        {% if n.timecode %}<span class="tm-mono"> · @ {{ n.timecode }}</span>{% endif %}
+      </div>
+      {% endif %}
+      <p style="margin:0 0 .8rem;line-height:1.65;white-space:pre-line;">{{ n.body }}</p>
+      <form method="post" style="margin:0;">{% csrf_token %}
+        <input type="hidden" name="action" value="delete"><input type="hidden" name="note_id" value="{{ n.pk }}">
+        <button type="submit" class="tm-btn tm-btn-sm">{% trans "Delete" %}</button>
+      </form>
+    </article>
+    {% empty %}
+    <div class="tm-panel"><p class="tm-meta" style="margin:0;">{{ empty_text }}</p></div>
+    {% endfor %}
+  </div>
+  <aside>
+    <div class="tm-panel">
+      <h2 style="margin-top:0;font-size:1.08rem;">{{ form_title }}</h2>
+      <form method="post">{% csrf_token %}
+        <div class="tm-field"><label>{% trans "Title" %}</label><input type="text" name="title" required></div>
+        <div class="tm-field"><label>{% trans "Recording (optional)" %}</label>
+          <select name="item_code"><option value="">— {% trans "None" %} —</option>
+            {% for it in sample_items %}<option value="{{ it.code }}">{{ it.title|default:it.code|truncatechars:56 }}</option>{% endfor %}
+          </select></div>
+        <div class="tm-field"><label>{% trans "Timecode (mm:ss)" %}</label><input type="text" name="timecode" placeholder="01:24"></div>
+        <div class="tm-field"><label>{{ body_label }}</label><textarea name="body" rows="6" required></textarea></div>
+        <button type="submit" class="tm-btn tm-btn-primary" style="width:100%;">{% trans "Save entry" %}</button>
+      </form>
+    </div>
+  </aside>
+</div>
