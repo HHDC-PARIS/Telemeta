@@ -854,7 +854,7 @@
 
       main.classList.remove('is-entering');
       main.classList.add('is-leaving');
-      var fadeWait = new Promise(function (resolve) { window.setTimeout(resolve, 160); });
+      var fadeWait = new Promise(function (resolve) { window.setTimeout(resolve, 250); });
 
       var dataPromise;
       if (!skipCache && cached && (Date.now() - cached.ts) < PREFETCH_TTL) {
