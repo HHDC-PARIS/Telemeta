@@ -11,10 +11,10 @@
     {{ policy.notice }}
   </p>
   <div style="margin-top:0.85rem; display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-    <span class="tm-badge {% if policy.members_only %}tm-badge-accent{% endif %}" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.28);">
-      {% if policy.members_only %}🔒 {% trans "Current Mode: Members-Only (Private Archive)" %}{% else %}🌐 {% trans "Current Mode: Open Public Access" %}{% endif %}
+    <span class="tm-badge {% if policy.members_only %}tm-badge-accent{% endif %}">
+      {% if policy.members_only %}&#128274; {% trans "Current Mode: Members-Only (Private Archive)" %}{% else %}&#127760; {% trans "Current Mode: Open Public Access" %}{% endif %}
     </span>
-    <span class="tm-badge" style="background:rgba(255,255,255,0.12); color:#e2e8f0; border-color:rgba(255,255,255,0.2);">
+    <span class="tm-badge">
       {{ member_count }} {% trans "Registered Members" %}
     </span>
   </div>
@@ -22,11 +22,76 @@
 
 <div class="tm-detail-grid">
   <div>
+    {% if not user.is_authenticated %}
+    <!-- Direct Member Sign In (Shown First) -->
+    <div class="tm-panel" style="border-left:3px solid var(--tm-accent-bright);">
+      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.4rem;">{% trans "Member Sign In" %}</h2>
+      <p style="font-size:0.86rem; color:var(--tm-ink-muted); margin-top:0;">
+        {% trans "Sign in directly with your Telemeta researcher or super-admin account to access your profile, library, notes, and private collections." %}
+      </p>
+      <form method="post" action="/members/" data-no-pjax>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="login_member">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <div class="tm-grid tm-grid-2" style="gap:0.85rem;">
+          <div class="tm-field">
+            <label for="login_user">{% trans "Username" %}</label>
+            <input id="login_user" type="text" name="username" required autocomplete="username" placeholder="e.g. sidy_seye">
+          </div>
+          <div class="tm-field">
+            <label for="login_pass">{% trans "Password" %}</label>
+            <input id="login_pass" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+          </div>
+        </div>
+        <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+          <button type="submit" class="tm-cb-btn-white">{% trans "Sign In" %}</button>
+          <a class="tm-cb-btn-outline" href="{% url 'telemeta-login' %}?next={{ next_url|urlencode }}">{% trans "Standard Login Page" %}</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- New Member Registration -->
+    <div class="tm-panel">
+      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.25rem;">{% trans "Create a Researcher / Member Account" %}</h2>
+      <form method="post" action="/members/">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="register_member">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <div class="tm-field">
+          <label for="reg_user">{% trans "Username" %}</label>
+          <input id="reg_user" type="text" name="username" required placeholder="e.g. dr_dupont">
+        </div>
+        <div class="tm-field">
+          <label for="reg_email">{% trans "Academic / Institutional Email" %}</label>
+          <input id="reg_email" type="email" name="email" placeholder="researcher@cnrs.fr">
+        </div>
+        <div class="tm-field">
+          <label for="reg_pass">{% trans "Password (min. 6 characters)" %}</label>
+          <input id="reg_pass" type="password" name="password" required minlength="6">
+        </div>
+        <button type="submit" class="tm-btn tm-btn-primary">{% trans "Register & Sign In" %}</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="tm-panel" style="border-left:3px solid var(--tm-accent-bright);">
+      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.35rem;">{% trans "Active Member Session" %}</h2>
+      <p style="font-size:0.9rem; color:var(--tm-ink-muted); margin-top:0;">
+        {% trans "Signed in as" %} <strong>{{ user.get_full_name|default:user.username }}</strong> (<code>{{ user.username }}</code>){% if user.email %} · {{ user.email }}{% endif %}.
+        {% trans "You have full access to all recordings, spectrograms, and member-restricted collections." %}
+      </p>
+      <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+        <a class="tm-cb-btn-white" href="/members/profile/{{ user.username }}/">{% trans "My Profile & CV" %}</a>
+        <a class="tm-cb-btn-outline" href="/">{% trans "Return to Home" %}</a>
+        <a class="tm-cb-btn-outline" href="{% url 'telemeta-logout' %}" data-no-pjax>{% trans "Sign out" %}</a>
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Access Mode Control -->
     <div class="tm-panel">
-      <h2>{% trans "Archive Access Policy (Open vs. Members-Only)" %}</h2>
-      <p style="font-size:0.88rem; color:var(--tm-ink-muted); margin-top:0;">
-        {% trans "Toggle site-wide Members-Only protection. When enabled, unauthenticated visitors are redirected to this Member Portal before accessing recordings, spectrograms, search, or collections." %}
+      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.2rem;">{% trans "Archive Access Policy (Open vs. Members-Only)" %}</h2>
+      <p style="font-size:0.86rem; color:var(--tm-ink-muted); margin-top:0;">
+        {% trans "Toggle site-wide Members-Only protection. When enabled, unauthenticated visitors are redirected to this Member Portal before accessing recordings, spectrograms, search, or collections. Sign in as an administrator to enable Members-Only Mode." %}
       </p>
       <form method="post" action="/members/">
         {% csrf_token %}
@@ -46,55 +111,15 @@
         </div>
       </form>
     </div>
-
-    {% if not user.is_authenticated %}
-    <!-- New Member Registration -->
-    <div class="tm-panel">
-      <h2>{% trans "Create a Researcher / Member Account" %}</h2>
-      <form method="post" action="/members/">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="register_member">
-        <input type="hidden" name="next" value="{{ next_url }}">
-        <div class="tm-field">
-          <label for="reg_user">{% trans "Username" %}</label>
-          <input id="reg_user" type="text" name="username" required placeholder="e.g. dr_dupont">
-        </div>
-        <div class="tm-field">
-          <label for="reg_email">{% trans "Academic / Institutional Email" %}</label>
-          <input id="reg_email" type="email" name="email" placeholder="researcher@cnrs.fr">
-        </div>
-        <div class="tm-field">
-          <label for="reg_pass">{% trans "Password (min. 6 characters)" %}</label>
-          <input id="reg_pass" type="password" name="password" required minlength="6">
-        </div>
-        <div style="display:flex; gap:0.6rem; align-items:center;">
-          <button type="submit" class="tm-btn tm-btn-primary">{% trans "Register & Sign In" %}</button>
-          <a class="tm-btn" href="{% url 'telemeta-login' %}?next={{ next_url|urlencode }}">{% trans "Already a member? Sign in" %}</a>
-        </div>
-      </form>
-    </div>
-    {% else %}
-    <div class="tm-panel">
-      <h2>{% trans "Active Member Session" %}</h2>
-      <p style="font-size:0.9rem; color:var(--tm-ink-muted); margin-top:0;">
-        {% trans "Signed in as" %} <strong>{{ user.username }}</strong>{% if user.email %} ({{ user.email }}){% endif %}.
-        {% trans "You have full access to all recordings, spectrograms, and member-restricted collections." %}
-      </p>
-      <div style="display:flex; gap:0.5rem;">
-        <a class="tm-btn tm-btn-primary tm-btn-sm" href="/">{% trans "Return to Archive" %}</a>
-        <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-logout' %}">{% trans "Sign out" %}</a>
-      </div>
-    </div>
-    {% endif %}
   </div>
 
   <aside>
     <div class="tm-panel">
-      <h3>{% trans "Registered Members" %} ({{ member_count }})</h3>
+      <h3 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.15rem;">{% trans "Registered Members" %} ({{ member_count }})</h3>
       {% for m in recent_members %}
-      <div style="padding:0.45rem 0; border-bottom:1px solid var(--tm-border); display:flex; justify-content:space-between; font-size:0.86rem;">
-        <strong>{{ m.username }}</strong>
-        <span class="tm-badge">{% if m.is_staff %}Staff{% else %}Member{% endif %}</span>
+      <div style="padding:0.5rem 0; border-bottom:1px solid var(--tm-border); display:flex; justify-content:space-between; align-items:center; font-size:0.86rem;">
+        <a href="/members/profile/{{ m.username }}/" style="font-weight:600; color:var(--tm-ink);">{{ m.username }}</a>
+        <span class="tm-badge">{% if m.is_superuser %}Admin{% elif m.is_staff %}Staff{% else %}Member{% endif %}</span>
       </div>
       {% empty %}
       <p class="tm-meta">{% trans "No registered members yet." %}</p>

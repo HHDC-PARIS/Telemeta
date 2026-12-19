@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=32">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=33">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
@@ -137,9 +137,9 @@
 
       <!-- Member Profile Block Below Playlists, Before Institutional License (like Concept A) -->
       {% if user.is_authenticated %}
-      <a href="/members/profile/{{ user.username }}/" class="tm-side-profile">
+      <a href="/members/profile/{{ user.username }}/" class="tm-side-profile{% if '/members/profile' in request.path or '/members/directory' in request.path %} active{% endif %}">
         {% if user.researcher_profile.avatar_url %}
-        <img src="{{ user.researcher_profile.avatar_url }}" alt="{{ user.username }}" class="tm-side-avatar" style="object-fit:cover; padding:0;">
+        <img src="{{ user.researcher_profile.avatar_url }}" alt="{{ user.username }}" class="tm-side-avatar" style="border-radius:50%; object-fit:cover; padding:0;">
         {% else %}
         <span class="tm-side-avatar">{{ user.username|slice:":2"|upper }}</span>
         {% endif %}
@@ -149,7 +149,7 @@
         </div>
       </a>
       {% else %}
-      <a href="/members/directory/" class="tm-side-profile">
+      <a href="/members/directory/" class="tm-side-profile{% if '/members/profile' in request.path or '/members/directory' in request.path %} active{% endif %}">
         <span class="tm-side-avatar">TM</span>
         <div style="min-width:0;">
           <div class="tm-side-profile-name">{% trans "Scholar Profiles" %}</div>
@@ -329,7 +329,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=24"></script>
-  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=23"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=25"></script>
+  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=24"></script>
 </body>
 </html>

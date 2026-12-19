@@ -741,7 +741,14 @@
     window.addEventListener('resize', drawOverlay);
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('[data-tm-waveform]').forEach(initWorkbench);
-  });
+  function bootWorkbenches() {
+    document.querySelectorAll('[data-tm-waveform]').forEach(function (el) {
+      if (el.dataset.tmWorkbenchBound === '1') return;
+      el.dataset.tmWorkbenchBound = '1';
+      initWorkbench(el);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', bootWorkbenches);
+  document.addEventListener('telemeta:pjax-loaded', bootWorkbenches);
 })();

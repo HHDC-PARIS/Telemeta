@@ -4,168 +4,209 @@
 {% block head_title %}{{ profile }} — {% trans "Researcher Profile" %}{% endblock %}
 
 {% block content %}
-<div class="tm-editorial-banner">
-  <div style="display:flex; align-items:center; gap:1.35rem; flex-wrap:wrap;">
+<!-- Modern Concept B Borderless Studio Profile Header -->
+<header style="padding:1.25rem 0 1.6rem; border-bottom:1px solid var(--tm-border-strong); margin-bottom:1.5rem;">
+  <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
     {% if profile.avatar_url %}
     <img src="{{ profile.avatar_url }}" alt="{{ profile }}"
-         style="width:84px; height:84px; object-fit:cover; border:2px solid var(--tm-accent-bright); background:var(--tm-surface-alt); flex-shrink:0; display:block;">
+         style="width:96px; height:96px; border-radius:50%; object-fit:cover; border:2px solid var(--tm-accent-bright); background:var(--tm-surface-alt); flex-shrink:0; display:block;">
     {% else %}
-    <div style="width:84px; height:84px; background:var(--tm-accent-soft); border:2px solid var(--tm-accent-bright); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-size:1.65rem; font-weight:700; flex-shrink:0;">
+    <div style="width:96px; height:96px; border-radius:50%; background:var(--tm-accent-soft); border:2px solid var(--tm-accent-bright); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:700; flex-shrink:0;">
       {{ profile.initials }}
     </div>
     {% endif %}
-    <div style="flex:1; min-width:240px;">
-      <div class="tm-hero-eyebrow">
+
+    <div style="flex:1; min-width:260px;">
+      <div class="tm-cb-eyebrow" style="color:var(--tm-accent-bright); margin-bottom:0.35rem;">
         {{ profile.academic_title }}{% if profile.is_verified %} · {% trans "Verified Scholar" %}{% endif %}{% if target_user.is_superuser %} · {% trans "Super-Admin" %}{% endif %}
       </div>
-      <h1 class="tm-editorial-title" style="margin:0.2rem 0 0.35rem;">{{ profile }}</h1>
-      <p class="tm-editorial-lead">
+      <h1 style="font-family:var(--tm-display); font-size:clamp(2rem, 3.2vw, 2.75rem); font-weight:700; line-height:1.02; text-transform:uppercase; letter-spacing:0.015em; margin:0 0 0.45rem; color:var(--tm-ink);">
+        {{ profile }}
+      </h1>
+      <p style="margin:0; font-size:0.9rem; color:var(--tm-ink-muted);">
         {{ profile.institution|default:"Independent Ethnomusicologist" }}{% if profile.department %} · {{ profile.department }}{% endif %}{% if profile.location %} · {{ profile.location }}{% endif %}
       </p>
     </div>
-    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+
+    <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
       {% if is_own_profile %}
-      <a class="tm-btn tm-btn-sm tm-btn-primary" href="/members/profile/edit/">{% trans "Edit Profile" %}</a>
+      <a class="tm-cb-btn-white" href="/members/profile/edit/">{% trans "Edit Profile" %}</a>
       {% if user.is_superuser %}
-      <a class="tm-btn tm-btn-sm" href="/admin/">{% trans "Django Admin" %}</a>
+      <a class="tm-cb-btn-outline" href="/admin/" data-no-pjax>{% trans "Django Admin" %}</a>
       {% endif %}
       {% else %}
       <form method="post" action="/members/profile/{{ target_user.username }}/" style="margin:0;">
         {% csrf_token %}
         <input type="hidden" name="action" value="toggle_follow">
-        <button type="submit" class="tm-btn tm-btn-sm {% if not is_following %}tm-btn-primary{% else %}tm-btn-ghost-light{% endif %}">
+        <button type="submit" class="{% if not is_following %}tm-cb-btn-white{% else %}tm-cb-btn-outline{% endif %}">
           {% if is_following %}{% trans "Following ✓" %}{% else %}+ {% trans "Follow" %}{% endif %}
         </button>
       </form>
-      <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/messages/?to={{ target_user.username }}">{% trans "Send Message" %}</a>
+      <a class="tm-cb-btn-outline" href="/messages/?to={{ target_user.username }}">{% trans "Send Message" %}</a>
       {% endif %}
     </div>
   </div>
-</div>
 
-<div class="tm-kpi-strip" style="margin-bottom:1.5rem;">
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Followers" %}</div>
-    <div class="tm-kpi-val">{{ profile.followers.count }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Saved Recordings" %}</div>
-    <div class="tm-kpi-val">{{ saved_count }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Field Notes & Logs" %}</div>
-    <div class="tm-kpi-val">{{ notes_count|add:transcriptions_count }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Workspaces" %}</div>
-    <div class="tm-kpi-val">{{ workspaces|length }}</div>
-  </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "ORCID iD" %}</div>
-    <div class="tm-kpi-val" style="font-size:0.9rem; font-family:var(--tm-mono);">{{ profile.orcid|default:"—" }}</div>
-  </div>
-</div>
-
-{% if is_own_profile or user.is_superuser %}
-<div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:1.35rem;">
-  <a class="tm-cb-btn-outline" href="{% url 'telemeta-field-notes' %}">{% trans "My Field Notes" %} ({{ notes_count }})</a>
-  <a class="tm-cb-btn-outline" href="{% url 'telemeta-saved-recordings' %}">{% trans "Saved Recordings" %} ({{ saved_count }})</a>
-  <a class="tm-cb-btn-outline" href="{% url 'telemeta-transcription-logs' %}">{% trans "Transcription Logs" %} ({{ transcriptions_count }})</a>
-  <a class="tm-cb-btn-outline" href="/messages/">{% trans "Messages" %}</a>
-  {% if user.is_superuser %}
-  <a class="tm-cb-btn-white" href="/admin/">{% trans "Super-Admin Console" %}</a>
-  {% endif %}
-</div>
-{% endif %}
-
-<div class="tm-detail-layout" style="grid-template-columns:minmax(270px, 0.92fr) minmax(0, 1.78fr);">
-  <aside>
-    <div class="tm-panel" style="margin-bottom:1rem;">
-      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.25rem;">{% trans "Academic Biography" %}</h2>
-      <p style="line-height:1.68; white-space:pre-line;">{{ profile.bio|default:"No biography added yet." }}</p>
-      <dl class="tm-dl" style="margin-top:0.95rem;">
-        <dt>{% trans "Regions" %}</dt>
-        <dd>{{ profile.research_regions|default:"—" }}</dd>
-        <dt>{% trans "Topics" %}</dt>
-        <dd>{{ profile.research_topics|default:"—" }}</dd>
-        {% if profile.website %}
-        <dt>{% trans "Website" %}</dt>
-        <dd><a href="{{ profile.website }}" target="_blank" rel="noopener">{{ profile.website }}</a></dd>
-        {% endif %}
-      </dl>
+  <!-- Compact Inline KPI Strip -->
+  <div style="display:flex; gap:2rem; flex-wrap:wrap; margin-top:1.4rem; padding-top:1.1rem; border-top:1px solid var(--tm-border);">
+    <div>
+      <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-ink-subtle); font-weight:600;">{% trans "Followers" %}</div>
+      <div style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700; color:var(--tm-ink); line-height:1.15;">{{ profile.followers.count }}</div>
     </div>
-
-    {% if academic_links %}
-    <div class="tm-panel" style="margin-bottom:1rem;">
-      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.25rem;">{% trans "Academic Platforms & Citations" %}</h2>
-      <div style="display:flex; flex-direction:column; gap:0.55rem;">
-        {% for link in academic_links %}
-        <a href="{{ link.url }}" target="_blank" rel="noopener"
-           style="display:flex; align-items:flex-start; justify-content:space-between; gap:0.65rem; padding:0.55rem 0.65rem; background:var(--tm-surface-alt); border:1px solid var(--tm-border); color:var(--tm-ink); font-size:0.82rem; line-height:1.4;">
-          <span style="min-width:0; overflow-wrap:anywhere;">{{ link.label }}</span>
-          <span style="color:var(--tm-accent-bright); flex-shrink:0; font-family:var(--tm-mono);">&#8599;</span>
-        </a>
-        {% endfor %}
-      </div>
+    <div>
+      <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-ink-subtle); font-weight:600;">{% trans "Saved Recordings" %}</div>
+      <div style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700; color:var(--tm-ink); line-height:1.15;">{{ saved_count }}</div>
+    </div>
+    <div>
+      <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-ink-subtle); font-weight:600;">{% trans "Field Notes & Logs" %}</div>
+      <div style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700; color:var(--tm-ink); line-height:1.15;">{{ notes_count|add:transcriptions_count }}</div>
+    </div>
+    <div>
+      <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-ink-subtle); font-weight:600;">{% trans "Workspaces" %}</div>
+      <div style="font-family:var(--tm-display); font-size:1.45rem; font-weight:700; color:var(--tm-ink); line-height:1.15;">{{ workspaces|length }}</div>
+    </div>
+    {% if profile.orcid %}
+    <div>
+      <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-ink-subtle); font-weight:600;">{% trans "ORCID iD" %}</div>
+      <div class="tm-mono" style="font-size:0.86rem; color:var(--tm-accent-bright); margin-top:0.2rem;">{{ profile.orcid }}</div>
     </div>
     {% endif %}
+  </div>
+</header>
 
-    <div class="tm-panel">
-      <h3 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.15rem;">{% trans "Collaborative Workspaces" %}</h3>
-      {% for ws in workspaces %}
-      <div style="padding:0.55rem 0; border-bottom:1px solid var(--tm-border);">
-        <a href="/workspaces/{{ ws.slug }}/" style="font-weight:650; color:var(--tm-ink);">{{ ws.title }}</a>
-        <div class="tm-meta" style="font-size:0.78rem;">{{ ws.region|default:ws.discipline }}</div>
+<!-- Concept B Studio Tabs (Replaces Legacy Stacked Blog Columns) -->
+<div class="tm-ui-tabs" data-ui-tabs="member-profile" style="margin-bottom:1.75rem;">
+  <button type="button" class="tm-ui-tab is-active" data-tab-btn="cv">{% trans "Curriculum Vitae & Bio" %}</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="citations">{% trans "Academic Platforms & Citations" %} ({{ academic_links|length }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="notes">{% trans "Published Research Notes" %} ({{ posts|length }})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="workspaces">{% trans "Workspaces & Library" %}</button>
+</div>
+
+<!-- Tab 1: Curriculum Vitae & Biography (Clean Borderless Reading Flow) -->
+<section class="tm-tab-pane is-active" data-tab-pane="cv">
+  <div style="max-width:960px;">
+    <div style="padding-bottom:1.6rem; margin-bottom:1.8rem; border-bottom:1px solid var(--tm-border);">
+      <h2 style="font-family:var(--tm-display); font-size:1.35rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--tm-ink); margin:0 0 0.75rem;">
+        {% trans "Academic Biography" %}
+      </h2>
+      <p style="font-size:0.95rem; line-height:1.75; color:var(--tm-ink-muted); white-space:pre-line; margin:0 0 1.25rem;">
+        {{ profile.bio|default:"No biography added yet." }}
+      </p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:1rem; padding-top:1rem; border-top:1px solid var(--tm-border);">
+        <div>
+          <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-accent-bright); font-weight:600; margin-bottom:0.2rem;">{% trans "Research Regions" %}</div>
+          <div style="font-size:0.86rem; color:var(--tm-ink);">{{ profile.research_regions|default:"—" }}</div>
+        </div>
+        <div>
+          <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-accent-bright); font-weight:600; margin-bottom:0.2rem;">{% trans "Research Topics" %}</div>
+          <div style="font-size:0.86rem; color:var(--tm-ink);">{{ profile.research_topics|default:"—" }}</div>
+        </div>
+        {% if profile.website %}
+        <div>
+          <div style="font-size:0.64rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--tm-accent-bright); font-weight:600; margin-bottom:0.2rem;">{% trans "Website" %}</div>
+          <a href="{{ profile.website }}" target="_blank" rel="noopener" style="font-size:0.86rem; word-break:normal; overflow-wrap:break-word;">{{ profile.website }} &#8599;</a>
+        </div>
+        {% endif %}
       </div>
-      {% empty %}
-      <p class="tm-meta">{% trans "Not a member of any public workspaces yet." %}</p>
-      {% endfor %}
     </div>
-  </aside>
 
-  <div>
     {% if resume_sections %}
-    <div class="tm-panel" style="margin-bottom:1.15rem;">
-      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:0.75rem; border-bottom:1px solid var(--tm-border-strong); padding-bottom:0.65rem; margin-bottom:1rem; flex-wrap:wrap;">
-        <h2 style="margin:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.45rem;">{% trans "Complete Curriculum Vitae / Resume" %}</h2>
+    <div>
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin-bottom:1.35rem; flex-wrap:wrap;">
+        <h2 style="font-family:var(--tm-display); font-size:1.55rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--tm-ink); margin:0;">
+          {% trans "Complete Curriculum Vitae / Resume" %}
+        </h2>
         <span class="tm-mono" style="font-size:0.68rem; color:var(--tm-accent-bright); text-transform:uppercase;">{% trans "Verified Public Record" %}</span>
       </div>
-      {% for section in resume_sections %}
-      <div style="margin-bottom:1.25rem; padding-bottom:1rem; {% if not forloop.last %}border-bottom:1px solid var(--tm-border);{% endif %}">
-        <h3 style="margin:0 0 0.55rem; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.06em; font-size:1.08rem; color:var(--tm-accent-bright);">
-          <span class="tm-cb-idx" style="font-size:0.9rem; margin-right:0.35rem;">{{ forloop.counter|stringformat:"02d" }} /</span>
-          {{ section.heading }}
-        </h3>
-        {% for para in section.paragraphs %}
-        <p style="margin:0 0 0.5rem; font-size:0.88rem; line-height:1.65; color:var(--tm-ink-muted);">{{ para }}</p>
-        {% endfor %}
-        {% if section.items %}
-        <ul style="margin:0.35rem 0 0; padding-left:1.2rem; display:flex; flex-direction:column; gap:0.45rem;">
-          {% for item in section.items %}
-          <li style="font-size:0.88rem; line-height:1.62; color:var(--tm-ink);">{{ item }}</li>
+
+      <div style="display:flex; flex-direction:column; gap:1.85rem;">
+        {% for section in resume_sections %}
+        <div style="border-left:2px solid var(--tm-accent); padding-left:1.35rem;">
+          <h3 style="margin:0 0 0.65rem; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.05em; font-size:1.18rem; color:var(--tm-accent-bright);">
+            <span class="tm-cb-idx" style="font-size:0.95rem; margin-right:0.35rem;">{{ forloop.counter|stringformat:"02d" }} /</span>
+            {{ section.heading }}
+          </h3>
+          {% for para in section.paragraphs %}
+          <p style="margin:0 0 0.55rem; font-size:0.9rem; line-height:1.7; color:var(--tm-ink-muted);">{{ para }}</p>
           {% endfor %}
-        </ul>
-        {% endif %}
+          {% if section.items %}
+          <ul style="margin:0.25rem 0 0; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.55rem;">
+            {% for item in section.items %}
+            <li style="font-size:0.9rem; line-height:1.68; color:var(--tm-ink);">{{ item }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+        {% endfor %}
       </div>
-      {% endfor %}
     </div>
     {% endif %}
-
-    <div class="tm-panel">
-      <h2 style="margin-top:0; font-family:var(--tm-display); text-transform:uppercase; letter-spacing:0.04em; font-size:1.3rem;">{% trans "Published Research Notes & Findings" %}</h2>
-      {% for post in posts %}
-      <div style="padding:0.85rem 0; border-bottom:1px solid var(--tm-border);">
-        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
-          <span class="tm-badge tm-badge-accent">{{ post.get_category_display }}</span>
-          <span class="tm-meta" style="font-size:0.75rem;">{{ post.created_at|date:"M j, Y" }}</span>
-        </div>
-        <h3 style="margin:0.4rem 0 0.35rem; font-size:1.05rem;">{{ post.title }}</h3>
-        <p style="margin:0; line-height:1.6;">{{ post.body }}</p>
-      </div>
-      {% empty %}
-      <p class="tm-meta">{% trans "No research posts published yet." %}</p>
-      {% endfor %}
-    </div>
   </div>
-</div>
+</section>
+
+<!-- Tab 2: Academic Platforms & Citations -->
+<section class="tm-tab-pane" data-tab-pane="citations">
+  {% if academic_links %}
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:0.9rem;">
+    {% for link in academic_links %}
+    <a href="{{ link.url }}" target="_blank" rel="noopener"
+       style="display:flex; align-items:flex-start; justify-content:space-between; gap:0.85rem; padding:1rem 1.15rem; background:var(--tm-surface); border:1px solid var(--tm-border); color:var(--tm-ink); transition:border-color 0.16s ease, background 0.16s ease;">
+      <div style="min-width:0;">
+        <div class="tm-cb-idx" style="font-size:0.78rem; margin-bottom:0.25rem;">{{ forloop.counter|stringformat:"02d" }} /</div>
+        <div style="font-size:0.9rem; font-weight:600; line-height:1.45; overflow-wrap:break-word;">{{ link.label }}</div>
+      </div>
+      <span style="color:var(--tm-accent-bright); font-family:var(--tm-mono); font-size:1.05rem; flex-shrink:0;">&#8599;</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="tm-meta">{% trans "No external academic links added yet." %}</p>
+  {% endif %}
+</section>
+
+<!-- Tab 3: Published Research Notes -->
+<section class="tm-tab-pane" data-tab-pane="notes">
+  <div style="max-width:900px;">
+    {% for post in posts %}
+    <article style="padding:1.25rem 0; border-bottom:1px solid var(--tm-border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+        <span class="tm-badge tm-badge-accent">{{ post.get_category_display }}</span>
+        <span class="tm-mono tm-meta" style="font-size:0.74rem;">{{ post.created_at|date:"M j, Y" }}</span>
+      </div>
+      <h3 style="margin:0.25rem 0 0.45rem; font-family:var(--tm-display); font-size:1.3rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--tm-ink);">{{ post.title }}</h3>
+      <p style="margin:0; font-size:0.92rem; line-height:1.7; color:var(--tm-ink-muted);">{{ post.body }}</p>
+    </article>
+    {% empty %}
+    <p class="tm-meta">{% trans "No research posts published yet." %}</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Tab 4: Workspaces & Personal Library -->
+<section class="tm-tab-pane" data-tab-pane="workspaces">
+  {% if is_own_profile or user.is_superuser %}
+  <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.6rem;">
+    <a class="tm-cb-btn-outline" href="{% url 'telemeta-field-notes' %}">{% trans "My Field Notes" %} ({{ notes_count }})</a>
+    <a class="tm-cb-btn-outline" href="{% url 'telemeta-saved-recordings' %}">{% trans "Saved Recordings" %} ({{ saved_count }})</a>
+    <a class="tm-cb-btn-outline" href="{% url 'telemeta-transcription-logs' %}">{% trans "Transcription Logs" %} ({{ transcriptions_count }})</a>
+    <a class="tm-cb-btn-outline" href="/messages/">{% trans "Messages" %}</a>
+    {% if user.is_superuser %}
+    <a class="tm-cb-btn-white" href="/admin/" data-no-pjax>{% trans "Super-Admin Console" %}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1rem;">
+    {% for ws in workspaces %}
+    <a href="/workspaces/{{ ws.slug }}/"
+       style="display:block; padding:1.1rem 1.2rem; background:var(--tm-surface); border:1px solid var(--tm-border); color:var(--tm-ink);">
+      <div class="tm-cb-idx" style="font-size:0.8rem; margin-bottom:0.25rem;">{{ forloop.counter|stringformat:"02d" }} /</div>
+      <div style="font-family:var(--tm-display); font-size:1.25rem; text-transform:uppercase; letter-spacing:0.03em; font-weight:700; margin-bottom:0.25rem;">{{ ws.title }}</div>
+      <div class="tm-meta" style="font-size:0.8rem;">{{ ws.region|default:ws.discipline }}</div>
+    </a>
+    {% empty %}
+    <p class="tm-meta">{% trans "Not a member of any public workspaces yet." %}</p>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

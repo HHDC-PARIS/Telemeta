@@ -261,5 +261,15 @@ class TestModernViewsAndApi(TestCase):
         self.assertEqual(self.client.get('/archives/corpus/').status_code, 200)
         self.assertEqual(self.client.get('/archives/fonds/').status_code, 200)
 
+        # 5. Verify direct member sign-in on /members/
+        login_res = self.client.post('/members/', {
+            'action': 'login_member',
+            'username': 'scholar_test',
+            'password': 'pw',
+            'next': '/members/',
+        })
+        self.assertEqual(login_res.status_code, 302)
+        self.assertIn('/members/profile/scholar_test/', login_res['Location'])
+
 
 

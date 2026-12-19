@@ -396,29 +396,33 @@
       });
     }
 
-    // Bind Player Dock Hide / Show toggle
+    // Bind Player Dock Hide / Show toggle (delegated so swapped DOM always works)
     try {
       if (localStorage.getItem('tm_dock_hidden') === '1') {
         document.body.classList.add('tm-dock-hidden');
       }
     } catch (e) {}
 
-    document.querySelectorAll('[data-dock-toggle]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-dock-toggle]')) {
         var hidden = document.body.classList.toggle('tm-dock-hidden');
         if (hidden && queueDrawer) queueDrawer.classList.remove('is-open');
         try { localStorage.setItem('tm_dock_hidden', hidden ? '1' : '0'); } catch (e) {}
-      });
-    });
-
-    // Bind Playlist / Queue Viewer toggle
-    document.querySelectorAll('[data-queue-toggle]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+        return;
+      }
+      if (ev.target.closest('[data-queue-toggle]')) {
         buildQueue();
         renderQueue();
         if (queueDrawer) queueDrawer.classList.toggle('is-open');
-      });
+      }
     });
+
+    // Expose queue/player refresh hooks for PJAX soft navigation
+    window.__tmAfterPjax = function () {
+      buildQueue();
+      renderQueue();
+      updatePlayingIndicators();
+    };
 
     // Restore last played track metadata into the dock on page load (idle)
     buildQueue();
@@ -435,12 +439,128 @@
 })();
 
 
-/* Hamburger Sidebar Hide/Show, Featured Hero Slider & Horizontal Shelf Scroll Controls */
+/* Hamburger Sidebar Hide/Show, Theme Toggle, Idempotent Page Widgets & Zero-Flash PJAX Navigation */
 (function () {
   'use strict';
 
+  function syncThemeLabels() {
+    var isLight = document.body.classList.contains('tm-theme-light');
+    document.querySelectorAll('[data-theme-label]').forEach(function (el) {
+      el.textContent = isLight ? 'Switch to Midnight Studio' : 'Switch to Light Gallery';
+    });
+  }
+
+  function initPageWidgets() {
+    // 1. Featured Hero Slider (Continuous smooth cross-fade + progress bar)
+    document.querySelectorAll('[data-hero-slider]').forEach(function (slider) {
+      if (slider.dataset.tmBound === '1') return;
+      slider.dataset.tmBound = '1';
+      var slides = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-slide]'));
+      var dots = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-dot]'));
+      var prevBtn = slider.querySelector('[data-hero-prev]');
+      var nextBtn = slider.querySelector('[data-hero-next]');
+      if (slides.length <= 1) return;
+
+      var idx = 0;
+      var timer = null;
+      var INTERVAL_MS = 5500;
+
+      function restartDotProgress(activeDot) {
+        dots.forEach(function (d) { d.classList.remove('is-progressing'); });
+        if (activeDot) {
+          void activeDot.offsetWidth;
+          activeDot.classList.add('is-progressing');
+        }
+      }
+
+      function goTo(n) {
+        idx = (n + slides.length) % slides.length;
+        slides.forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
+        dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+        restartDotProgress(dots[idx]);
+      }
+
+      function startAuto() {
+        stopAuto();
+        restartDotProgress(dots[idx]);
+        timer = window.setInterval(function () {
+          if (!document.body.contains(slider)) { stopAuto(); return; }
+          goTo(idx + 1);
+        }, INTERVAL_MS);
+      }
+
+      function stopAuto() {
+        if (timer) { window.clearInterval(timer); timer = null; }
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', function () { goTo(idx - 1); startAuto(); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { goTo(idx + 1); startAuto(); });
+      dots.forEach(function (d, i) {
+        d.addEventListener('click', function () { goTo(i); startAuto(); });
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopAuto();
+        else if (document.body.contains(slider)) startAuto();
+      });
+
+      startAuto();
+    });
+
+    // 2. Left / Right Scrolling on Collections & Archive Shelves
+    document.querySelectorAll('[data-shelf-wrap]').forEach(function (wrap) {
+      if (wrap.dataset.tmBound === '1') return;
+      wrap.dataset.tmBound = '1';
+      var shelf = wrap.querySelector('[data-shelf]');
+      var prev = wrap.querySelector('[data-shelf-prev]');
+      var next = wrap.querySelector('[data-shelf-next]');
+      if (!shelf) return;
+
+      function scrollShelf(dir) {
+        var step = Math.max(260, Math.floor(shelf.clientWidth * 0.78));
+        shelf.scrollBy({ left: dir * step, behavior: 'smooth' });
+      }
+
+      if (prev) prev.addEventListener('click', function () { scrollShelf(-1); });
+      if (next) next.addEventListener('click', function () { scrollShelf(1); });
+    });
+
+    // 3. Interactive Tab Containers (Item Inspector, Profile, Ethnomusicology Wiki)
+    document.querySelectorAll('[data-ui-tabs]').forEach(function (tabBar) {
+      if (tabBar.dataset.tmBound === '1') return;
+      tabBar.dataset.tmBound = '1';
+      var btns = Array.prototype.slice.call(tabBar.querySelectorAll('[data-tab-btn]'));
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.dataset.tabBtn;
+          btns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          var parent = tabBar.parentElement || document;
+          parent.querySelectorAll('[data-tab-pane]').forEach(function (pane) {
+            pane.classList.toggle('is-active', pane.dataset.tabPane === target);
+          });
+        });
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    // 1. Left Sidebar Hamburger Hide / Show
+    // 1. Theme initialization + delegated toggle listener
+    try {
+      if (localStorage.getItem('tm_ui_theme') === 'light') {
+        document.body.classList.add('tm-theme-light');
+      }
+    } catch (e) {}
+    syncThemeLabels();
+
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-theme-toggle]')) {
+        var isLight = document.body.classList.toggle('tm-theme-light');
+        try { localStorage.setItem('tm_ui_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+        syncThemeLabels();
+      }
+    });
+
+    // 2. Left Sidebar Hamburger Hide / Show
     var toggleBtn = document.querySelector('[data-sidebar-toggle]');
     var backdrop = document.querySelector('[data-sidebar-backdrop]');
     var isMobile = function () { return window.innerWidth <= 960; };
@@ -478,117 +598,111 @@
       }
     });
 
-    // 2. Main Page Featured Hero Slider (Continuous smooth cross-fade + progress bar)
-    document.querySelectorAll('[data-hero-slider]').forEach(function (slider) {
-      var slides = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-slide]'));
-      var dots = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-dot]'));
-      var prevBtn = slider.querySelector('[data-hero-prev]');
-      var nextBtn = slider.querySelector('[data-hero-next]');
-      if (slides.length <= 1) return;
+    initPageWidgets();
 
-      var idx = 0;
-      var timer = null;
-      var INTERVAL_MS = 5500;
+    // 3. Zero-Flash PJAX Soft Navigation (keeps sidebar, topbar & playing audio dock live)
+    var SKIP_PREFIXES = ['/admin', '/login', '/logout', '/accounts', '/api', '/oai', '/geo'];
+    var pjaxAbort = null;
 
-      function restartDotProgress(activeDot) {
-        dots.forEach(function (d) { d.classList.remove('is-progressing'); });
-        if (activeDot) {
-          void activeDot.offsetWidth;
-          activeDot.classList.add('is-progressing');
-        }
-      }
-
-      function goTo(n) {
-        idx = (n + slides.length) % slides.length;
-        slides.forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
-        dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
-        restartDotProgress(dots[idx]);
-      }
-
-      function startAuto() {
-        stopAuto();
-        restartDotProgress(dots[idx]);
-        timer = window.setInterval(function () { goTo(idx + 1); }, INTERVAL_MS);
-      }
-
-      function stopAuto() {
-        if (timer) { window.clearInterval(timer); timer = null; }
-      }
-
-      if (prevBtn) prevBtn.addEventListener('click', function () { goTo(idx - 1); startAuto(); });
-      if (nextBtn) nextBtn.addEventListener('click', function () { goTo(idx + 1); startAuto(); });
-      dots.forEach(function (d, i) {
-        d.addEventListener('click', function () { goTo(i); startAuto(); });
-      });
-
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden) stopAuto();
-        else startAuto();
-      });
-
-      startAuto();
-    });
-
-    // 3. Left / Right Scrolling on Collections & Archive Shelves
-    document.querySelectorAll('[data-shelf-wrap]').forEach(function (wrap) {
-      var shelf = wrap.querySelector('[data-shelf]');
-      var prev = wrap.querySelector('[data-shelf-prev]');
-      var next = wrap.querySelector('[data-shelf-next]');
-      if (!shelf) return;
-
-      function scrollShelf(dir) {
-        var step = Math.max(260, Math.floor(shelf.clientWidth * 0.78));
-        shelf.scrollBy({ left: dir * step, behavior: 'smooth' });
-      }
-
-      if (prev) prev.addEventListener('click', function () { scrollShelf(-1); });
-      if (next) next.addEventListener('click', function () { scrollShelf(1); });
-    });
-  });
-})();
-
-
-/* Theme Switcher (Concept B Midnight Studio default <-> Concept A Light Gallery) + Interactive UI Tabs */
-(function () {
-  'use strict';
-
-  document.addEventListener('DOMContentLoaded', function () {
-    // 1. Theme Switcher
-    var themeBtns = document.querySelectorAll('[data-theme-toggle]');
-    function syncThemeLabels() {
-      var isLight = document.body.classList.contains('tm-theme-light');
-      document.querySelectorAll('[data-theme-label]').forEach(function (el) {
-        el.textContent = isLight ? 'Switch to Midnight Studio' : 'Switch to Light Gallery';
-      });
+    function shouldIntercept(anchor) {
+      if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-pjax')) return false;
+      if (anchor.target && anchor.target !== '_self') return false;
+      var rawHref = anchor.getAttribute('href') || '';
+      if (!rawHref || rawHref.charAt(0) === '#' || rawHref.indexOf('mailto:') === 0 || rawHref.indexOf('javascript:') === 0) return false;
+      var url;
+      try { url = new URL(anchor.href, window.location.href); } catch (e) { return false; }
+      if (url.origin !== window.location.origin) return false;
+      if (SKIP_PREFIXES.some(function (p) { return url.pathname.indexOf(p) === 0; })) return false;
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return false;
+      return true;
     }
-    try {
-      if (localStorage.getItem('tm_ui_theme') === 'light') {
-        document.body.classList.add('tm-theme-light');
-      }
-    } catch (e) {}
-    syncThemeLabels();
 
-    themeBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var isLight = document.body.classList.toggle('tm-theme-light');
-        try { localStorage.setItem('tm_ui_theme', isLight ? 'light' : 'dark'); } catch (e) {}
-        syncThemeLabels();
-      });
+    function pjaxNavigate(href, push) {
+      var main = document.querySelector('.tm-main');
+      if (!main || !window.fetch || !window.DOMParser) {
+        window.location.href = href;
+        return;
+      }
+
+      if (pjaxAbort) { try { pjaxAbort.abort(); } catch (e) {} }
+      pjaxAbort = window.AbortController ? new AbortController() : null;
+      main.classList.add('is-transitioning');
+
+      fetch(href, {
+        credentials: 'same-origin',
+        signal: pjaxAbort ? pjaxAbort.signal : undefined,
+        headers: { 'X-Requested-With': 'TelemetaPJAX' }
+      })
+        .then(function (res) {
+          if (!res.ok) { window.location.href = res.url || href; return null; }
+          var finalUrl = res.url || href;
+          var parsedFinal = new URL(finalUrl, window.location.href);
+          if (SKIP_PREFIXES.some(function (p) { return parsedFinal.pathname.indexOf(p) === 0; })) {
+            window.location.href = finalUrl;
+            return null;
+          }
+          return res.text().then(function (html) { return { html: html, url: finalUrl }; });
+        })
+        .then(function (payload) {
+          if (!payload) return;
+          var doc = new DOMParser().parseFromString(payload.html, 'text/html');
+          var newMain = doc.querySelector('.tm-main');
+          if (!newMain || newMain.querySelector('script')) {
+            window.location.href = payload.url;
+            return;
+          }
+
+          main.innerHTML = newMain.innerHTML;
+          if (doc.title) document.title = doc.title;
+
+          var curNav = document.querySelector('.tm-side-nav');
+          var newNav = doc.querySelector('.tm-side-nav');
+          if (curNav && newNav) curNav.innerHTML = newNav.innerHTML;
+
+          var curProf = document.querySelector('.tm-side-profile');
+          var newProf = doc.querySelector('.tm-side-profile');
+          if (curProf && newProf) curProf.replaceWith(newProf);
+
+          var curTopR = document.querySelector('.tm-topbar-right');
+          var newTopR = doc.querySelector('.tm-topbar-right');
+          if (curTopR && newTopR) {
+            curTopR.innerHTML = newTopR.innerHTML;
+            syncThemeLabels();
+          }
+
+          if (push) {
+            window.history.pushState({ pjax: true }, '', payload.url);
+          }
+
+          document.body.classList.remove('tm-sidebar-open');
+          window.scrollTo(0, 0);
+
+          initPageWidgets();
+          if (window.__tmAfterPjax) window.__tmAfterPjax();
+          document.dispatchEvent(new CustomEvent('telemeta:pjax-loaded', { detail: { url: payload.url } }));
+
+          window.requestAnimationFrame(function () {
+            main.classList.remove('is-transitioning');
+          });
+        })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          main.classList.remove('is-transitioning');
+          window.location.href = href;
+        });
+    }
+
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented || ev.button !== 0) return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var anchor = ev.target.closest('a[href]');
+      if (!shouldIntercept(anchor)) return;
+      ev.preventDefault();
+      pjaxNavigate(anchor.href, true);
     });
 
-    // 2. Interactive Tab Containers (Item Inspector & Ethnomusicology Wiki)
-    document.querySelectorAll('[data-ui-tabs]').forEach(function (tabBar) {
-      var btns = Array.prototype.slice.call(tabBar.querySelectorAll('[data-tab-btn]'));
-      btns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var target = btn.dataset.tabBtn;
-          btns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-          var parent = tabBar.parentElement || document;
-          parent.querySelectorAll('[data-tab-pane]').forEach(function (pane) {
-            pane.classList.toggle('is-active', pane.dataset.tabPane === target);
-          });
-        });
-      });
+    window.addEventListener('popstate', function () {
+      pjaxNavigate(window.location.href, false);
     });
   });
 })();

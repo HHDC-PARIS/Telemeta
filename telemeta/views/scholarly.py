@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from html import unescape
 
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
 
@@ -172,21 +172,35 @@ def guide_view(request):
 
 
 def members_access_view(request):
-    """Members-Only Access Portal: Toggle Members-Only Gate, Register Member Account & Sign In."""
+    """Members-Only Access Portal: Member Sign In, Register Account & Toggle Members-Only Gate."""
     policy = get_access_policy()
     next_url = request.GET.get('next') or request.POST.get('next') or '/'
 
     if request.method == 'POST':
         action = request.POST.get('action')
-        if action == 'toggle_policy':
+        if action == 'login_member':
+            username = (request.POST.get('username') or '').strip()
+            password = request.POST.get('password') or ''
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)
+                messages.success(request, f'Welcome back, {user.get_full_name() or user.username}!')
+                dest = next_url if next_url and next_url not in ('/members/', '/members') else f'/members/profile/{user.username}/'
+                return redirect(dest)
+            messages.error(request, 'Invalid username or password. Please try again.')
+
+        elif action == 'toggle_policy':
             new_state = request.POST.get('members_only') == '1'
             notice = request.POST.get('notice')
+            if new_state and not (request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)):
+                messages.error(request, 'Please sign in as an administrator (e.g. sidy_seye) before enabling Members-Only Mode.')
+                return redirect('telemeta-members')
             policy = save_access_policy(new_state, notice=notice)
             state_txt = 'Members-Only (Private Archive)' if policy['members_only'] else 'Open Public Access'
             messages.success(request, f'Archive access policy updated to: {state_txt}.')
             return redirect('telemeta-members')
 
-        if action == 'register_member':
+        elif action == 'register_member':
             username = (request.POST.get('username') or '').strip()
             email = (request.POST.get('email') or '').strip()
             password = (request.POST.get('password') or '').strip()
