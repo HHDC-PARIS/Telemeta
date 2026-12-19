@@ -609,25 +609,11 @@
     var PREFETCH_TTL = 30000;
     var PREFETCH_MAX = 20;
     var hoverTimer = null;
-    var staticPrefix = '';
-    (function () {
-      var cssLink = document.querySelector('link[href*="/static/telemeta/css/modern.css"]');
-      if (cssLink) {
-        var h = cssLink.getAttribute('href') || '';
-        var idx = h.indexOf('/static/');
-        if (idx > 0) staticPrefix = h.slice(0, idx);
-      }
-    })();
-
     function hydrateImages(container) {
       if (!container) return;
       container.querySelectorAll('img').forEach(function (img) {
         img.removeAttribute('loading');
         img.decoding = 'async';
-        var raw = img.getAttribute('src') || '';
-        if (staticPrefix && raw.indexOf('/static/') === 0) {
-          img.setAttribute('src', staticPrefix + raw);
-        }
       });
     }
 
@@ -803,7 +789,7 @@
 
       main.classList.remove('is-entering');
       main.classList.add('is-leaving');
-      var fadeWait = new Promise(function (resolve) { window.setTimeout(resolve, 125); });
+      var fadeWait = new Promise(function (resolve) { window.setTimeout(resolve, 160); });
 
       var dataPromise;
       if (!skipCache && cached && (Date.now() - cached.ts) < PREFETCH_TTL) {
