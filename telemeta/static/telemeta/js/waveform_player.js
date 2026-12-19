@@ -33,9 +33,10 @@
   }
 
   var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  function hzToNoteCents(freq) {
+  function hzToNoteCents(freq, a4Ref) {
     if (!freq || freq <= 20) return '';
-    var midiFloat = 69 + 12 * Math.log2(freq / 440);
+    var ref = parseFloat(a4Ref || 440) || 440;
+    var midiFloat = 69 + 12 * Math.log2(freq / ref);
     var midiNear = Math.round(midiFloat);
     var cents = Math.round((midiFloat - midiNear) * 100);
     var note = NOTE_NAMES[((midiNear % 12) + 12) % 12];
@@ -77,6 +78,11 @@
 
     var grapherBtns = root.querySelectorAll('[data-grapher]');
     var runDspBtn = root.querySelector('[data-run-dsp]');
+    var exportPngLink = root.querySelector('[data-export-png]');
+    var specFmaxSel = root.querySelector('[data-spec-fmax]');
+    var specDbSel = root.querySelector('[data-spec-db]');
+    var specWinSel = root.querySelector('[data-spec-win]');
+    var specA4Sel = root.querySelector('[data-spec-a4]');
     var dspPanel = document.querySelector('[data-dsp-panel]');
     var markersBar = root.querySelector('.tm-markers-list');
     var annotationsList = document.querySelector('[data-annotations-list]');
@@ -100,6 +106,27 @@
     var loopEnabled = false;
     var rafId = null;
 
+    function getSpecQuery() {
+      var parts = [];
+      if (specFmaxSel && specFmaxSel.value) parts.push('fmax=' + encodeURIComponent(specFmaxSel.value));
+      if (specDbSel && specDbSel.value) parts.push('db=' + encodeURIComponent(specDbSel.value));
+      if (specWinSel && specWinSel.value) parts.push('win=' + encodeURIComponent(specWinSel.value));
+      if (specA4Sel && specA4Sel.value) parts.push('a4=' + encodeURIComponent(specA4Sel.value));
+      return parts.length ? ('&' + parts.join('&')) : '';
+    }
+
+    function getEffectiveFmax() {
+      if (specFmaxSel && specFmaxSel.value) {
+        var v = parseFloat(specFmaxSel.value);
+        if (isFinite(v) && v >= 500) return Math.min(nyquistHz, v);
+      }
+      return nyquistHz;
+    }
+
+    function getA4Ref() {
+      return (specA4Sel && specA4Sel.value) ? parseFloat(specA4Sel.value) : 440;
+    }
+
     function getDuration() {
       return (audio && isFinite(audio.duration) && audio.duration > 0) ? audio.duration : knownDuration;
     }
@@ -118,17 +145,27 @@
       imgEl.onload = function () { setStatus(''); drawOverlay(); };
       imgEl.onerror = function () { setStatus('Grapher image unavailable'); };
 
+      var q = getSpecQuery();
+      var targetGid = (gid === 'dual_stacked') ? 'spectrogram_log' : gid;
+      if (exportPngLink) {
+        exportPngLink.href = grapherBase + targetGid + '.png?w=1800&h=420' + q + '&download=1';
+      }
+
       if (gid === 'dual_stacked' && imgTopEl) {
         imgTopEl.style.display = 'block';
         imgTopEl.src = grapherBase + 'waveform_centroid.png?w=1200&h=150';
         imgEl.style.height = '240px';
-        imgEl.src = grapherBase + 'spectrogram_log.png?w=1200&h=240';
+        imgEl.src = grapherBase + 'spectrogram_log.png?w=1200&h=240' + q;
       } else {
         if (imgTopEl) imgTopEl.style.display = 'none';
         imgEl.style.height = '280px';
-        imgEl.src = grapherBase + gid + '.png?w=1200&h=280';
+        imgEl.src = grapherBase + gid + '.png?w=1200&h=280' + q;
       }
     }
+
+    [specFmaxSel, specDbSel, specWinSel, specA4Sel].forEach(function (sel) {
+      if (sel) sel.addEventListener('change', function () { loadGrapher(currentGrapher); });
+    });
 
     function applyZoom() {
       if (stage) {
@@ -614,17 +651,25 @@
         var tSec = xRatio * dur;
         var txt = 'Cursor: ' + formatTime(tSec, true);
 
+        var effFmax = getEffectiveFmax();
+        var a4Ref = getA4Ref();
         if (currentGrapher === 'spectrogram_log' || currentGrapher === 'spectrogram_broadband' || currentGrapher === 'spectrogram_praat' || currentGrapher === 'dual_stacked') {
-          var fLog = 50.0 * Math.pow(Math.min(nyquistHz, 11025) / 50.0, yRatio);
+          var fLog = 50.0 * Math.pow(effFmax / 50.0, yRatio);
           var fStr = fLog >= 1000 ? (fLog / 1000).toFixed(2) + ' kHz' : Math.round(fLog) + ' Hz';
-          txt += ' · ' + fStr + ' (' + hzToNoteCents(fLog) + ')';
+          txt += ' · ' + fStr + ' (' + hzToNoteCents(fLog, a4Ref) + ')';
         } else if (currentGrapher === 'spectrogram_linear') {
-          var fLin = yRatio * Math.min(nyquistHz, 11025);
+          var fLin = yRatio * effFmax;
           var flStr = fLin >= 1000 ? (fLin / 1000).toFixed(2) + ' kHz' : Math.round(fLin) + ' Hz';
-          txt += ' · ' + flStr + ' (' + hzToNoteCents(fLin) + ')';
+          txt += ' · ' + flStr + ' (' + hzToNoteCents(fLin, a4Ref) + ')';
         } else if (currentGrapher === 'pitch_rms') {
           var fPitch = 65.0 * Math.pow(1200.0 / 65.0, yRatio);
-          txt += ' · ~' + Math.round(fPitch) + ' Hz (' + hzToNoteCents(fPitch) + ')';
+          txt += ' · ~' + Math.round(fPitch) + ' Hz (' + hzToNoteCents(fPitch, a4Ref) + ')';
+        } else if (currentGrapher === 'pitch_histogram') {
+          var cVal = Math.round(xRatio * 1200);
+          txt = 'Scale Position: ' + cVal + ' ¢ (A4=' + a4Ref + ' Hz)';
+        } else if (currentGrapher === 'ltas_formant') {
+          var fLtas = Math.round(xRatio * effFmax);
+          txt = 'LTAS Frequency: ' + fLtas + ' Hz (' + hzToNoteCents(fLtas, a4Ref) + ')';
         }
         hoverReadout.textContent = txt;
       });

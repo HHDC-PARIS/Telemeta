@@ -20,15 +20,70 @@
 
 <!-- Interactive Wiki Section Tabs -->
 <div class="tm-ui-tabs" data-ui-tabs="wiki">
-  <button type="button" class="tm-ui-tab is-active" data-tab-btn="fields">{% trans "Fields of Research" %} ({{ research_fields|length }})</button>
+  <button type="button" class="tm-ui-tab is-active" data-tab-btn="history">{% trans "Complete History" %} ({{ history_chapters|length }} {% trans "Chapters" %})</button>
+  <button type="button" class="tm-ui-tab" data-tab-btn="fields">{% trans "Fields of Research" %} ({{ research_fields|length }})</button>
   <button type="button" class="tm-ui-tab" data-tab-btn="glossary">{% trans "Glossary A–Z" %} ({{ glossary_terms|length }})</button>
   <button type="button" class="tm-ui-tab" data-tab-btn="syllabus">{% trans "12-Week Syllabus" %} ({{ syllabus_weeks|length }})</button>
   <button type="button" class="tm-ui-tab" data-tab-btn="scholars">{% trans "Researchers & Academics" %} ({{ scholars|length }})</button>
   <button type="button" class="tm-ui-tab" data-tab-btn="resources">{% trans "Archives, Journals & Study Resources" %}</button>
 </div>
 
+<!-- Tab 0: Complete, Unabridged History of Ethnomusicology -->
+<section class="tm-tab-pane is-active" data-tab-pane="history">
+  <!-- Chapter Jump Index -->
+  <div class="tm-panel" style="margin-bottom:1.25rem;">
+    <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.09em; font-weight:700; color:var(--tm-accent-bright); margin-bottom:0.6rem;">
+      {% trans "Chronological Table of Contents — Antiquity to Present" %}
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+      {% for ch in history_chapters %}
+      <a class="tm-btn tm-btn-sm" href="#{{ ch.id }}">
+        <strong style="margin-right:0.25rem;">{{ ch.num }}.</strong> {{ ch.era }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:1.35rem;">
+    {% for ch in history_chapters %}
+    <article id="{{ ch.id }}" class="tm-panel" style="margin-bottom:0; border-left:3px solid var(--tm-accent);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">
+        <span class="tm-badge tm-badge-accent">Chapter {{ ch.num }} · {{ ch.era }}</span>
+      </div>
+      <h2 style="margin:0.2rem 0 0.35rem; font-size:1.35rem; letter-spacing:-0.02em;">{{ ch.title }}</h2>
+      <p style="margin:0 0 1rem; font-size:0.94rem; color:var(--tm-accent-bright); font-weight:500;">{{ ch.subtitle }}</p>
+
+      {% for para in ch.paragraphs %}
+      <p style="margin:0 0 0.9rem; font-size:0.93rem; line-height:1.74; color:var(--tm-ink-muted);">{{ para }}</p>
+      {% endfor %}
+
+      <div class="tm-grid tm-grid-2" style="gap:0.9rem; margin-top:1rem; padding-top:0.9rem; border-top:1px solid var(--tm-border);">
+        <div>
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Key Figures" %}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+            {% for fig in ch.key_figures %}
+            <span class="tm-badge">{{ fig }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:700; color:var(--tm-ink-subtle); margin-bottom:0.45rem;">{% trans "Landmark Works & Milestones" %}</div>
+          <ul style="margin:0; padding-left:1.1rem; font-size:0.84rem; line-height:1.55;">
+            {% for work in ch.landmark_works %}
+            <li>{{ work }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="tm-panel">{% trans "No matching history chapters." %}</div>
+    {% endfor %}
+  </div>
+</section>
+
 <!-- Tab 1: Fields of Research -->
-<section class="tm-tab-pane is-active" data-tab-pane="fields">
+<section class="tm-tab-pane" data-tab-pane="fields">
   <div class="tm-grid">
     {% for f in research_fields %}
     <article class="tm-panel" style="margin-bottom:0; display:flex; flex-direction:column; gap:0.6rem;">

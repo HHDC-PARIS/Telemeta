@@ -41,24 +41,66 @@
   <div class="tm-workbench-toolbar">
     <div class="tm-segmented" role="tablist" aria-label="Acoustic visualization mode">
       <button type="button" class="tm-seg-btn tm-btn-primary" data-grapher="dual_stacked">{% trans "Stacked" %}</button>
-      <button type="button" class="tm-seg-btn" data-grapher="waveform_centroid">{% trans "Centroid" %}</button>
       <button type="button" class="tm-seg-btn" data-grapher="spectrogram_log">{% trans "Narrowband" %}</button>
       <button type="button" class="tm-seg-btn" data-grapher="spectrogram_broadband">{% trans "Broadband" %}</button>
-      <button type="button" class="tm-seg-btn" data-grapher="spectrogram_praat">{% trans "Praat" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="spectrogram_praat">{% trans "Praat Gray" %}</button>
       <button type="button" class="tm-seg-btn" data-grapher="spectrogram_linear">{% trans "Linear" %}</button>
-      <button type="button" class="tm-seg-btn" data-grapher="waveform_simple">{% trans "Peak/RMS" %}</button>
       <button type="button" class="tm-seg-btn" data-grapher="pitch_rms">{% trans "Pitch F0" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="pitch_histogram">{% trans "Scale (¢)" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="onset_rhythm">{% trans "Onsets/IOI" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="ltas_formant">{% trans "LTAS/Formants" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="waveform_centroid">{% trans "Centroid" %}</button>
+      <button type="button" class="tm-seg-btn" data-grapher="waveform_simple">{% trans "Peak/RMS" %}</button>
     </div>
     <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
       <button type="button" class="tm-ctrl-btn" data-run-dsp>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         {% trans "Re-run DSP" %}
       </button>
+      <a class="tm-ctrl-btn" data-export-png href="/archives/items/{{ item.public_id }}/grapher/spectrogram_log.png?w=1800&h=420&download=1" download>
+        {% trans "Export PNG" %}
+      </a>
       <a class="tm-ctrl-btn" href="{% url 'telemeta-item-audio-stream' item.public_id %}?format=original" download>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        {% trans "Download" %}
+        {% trans "Audio" %}
       </a>
     </div>
+  </div>
+
+  <!-- Academic Spectrogram & Ethnomusicology Calibration Bar (Praat / Sonic Visualiser / Tarsos Standards) -->
+  <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.65rem; padding:0.45rem 0.65rem; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09); border-radius:10px; font-size:0.76rem; color:#cbd5e1;">
+    <label style="display:inline-flex; align-items:center; gap:0.35rem;">
+      <span>Max Freq</span>
+      <select class="tm-speed-select" data-spec-fmax style="font-size:0.75rem; padding:0.2rem 0.4rem;">
+        <option value="">Nyquist (Full)</option>
+        <option value="8000" selected>8 kHz (Music)</option>
+        <option value="4000">4 kHz (Vocal/Formant)</option>
+      </select>
+    </label>
+    <label style="display:inline-flex; align-items:center; gap:0.35rem;">
+      <span>Dynamic Range</span>
+      <select class="tm-speed-select" data-spec-db style="font-size:0.75rem; padding:0.2rem 0.4rem;">
+        <option value="55">55 dB (Crisp)</option>
+        <option value="70" selected>70 dB (Praat Std)</option>
+        <option value="90">90 dB (Deep Floor)</option>
+      </select>
+    </label>
+    <label style="display:inline-flex; align-items:center; gap:0.35rem;">
+      <span>Window</span>
+      <select class="tm-speed-select" data-spec-win style="font-size:0.75rem; padding:0.2rem 0.4rem;">
+        <option value="hann" selected>Hann</option>
+        <option value="hamming">Hamming</option>
+        <option value="blackman">Blackman</option>
+      </select>
+    </label>
+    <label style="display:inline-flex; align-items:center; gap:0.35rem;">
+      <span>A4 Calibration</span>
+      <select class="tm-speed-select" data-spec-a4 style="font-size:0.75rem; padding:0.2rem 0.4rem;">
+        <option value="440" selected>440 Hz (ISO)</option>
+        <option value="432">432 Hz</option>
+        <option value="415">415 Hz (Baroque)</option>
+      </select>
+    </label>
   </div>
 
   <!-- Zoomable High-Res Scientific Grapher + Interactive Canvas Overlay -->

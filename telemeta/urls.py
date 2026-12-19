@@ -58,6 +58,7 @@ export_extensions = "|".join(item_view.list_export_extensions())
 
 from telemeta.views import workbench as workbench_views
 from telemeta.views import scholarly as scholarly_views
+import telemeta.views.community as community_views
 
 urlpatterns = [
     url(r'^$', home_view.home, name="telemeta-home"),
@@ -66,6 +67,13 @@ urlpatterns = [
     url(r'^guide/$', scholarly_views.guide_view, name="telemeta-guide"),
     url(r'^members/$', scholarly_views.members_access_view, name="telemeta-members"),
     url(r'^newsletter/$', scholarly_views.newsletter_view, name="telemeta-newsletter"),
+    url(r'^community/$', community_views.community_feed_view, name="telemeta-community"),
+    url(r'^members/directory/$', community_views.member_directory_view, name="telemeta-member-directory"),
+    url(r'^members/profile/edit/$', community_views.member_profile_edit_view, name="telemeta-member-profile-edit"),
+    url(r'^members/profile/(?P<username>[A-Za-z0-9@+._-]+)/$', community_views.member_profile_view, name="telemeta-member-profile"),
+    url(r'^workspaces/$', community_views.workspace_list_view, name="telemeta-workspaces"),
+    url(r'^workspaces/(?P<slug>[A-Za-z0-9_-]+)/$', community_views.workspace_detail_view, name="telemeta-workspace-detail"),
+    url(r'^messages/$', community_views.messages_view, name="telemeta-messages"),
     url(r'^workbench/upload/$', workbench_views.item_upload, name="telemeta-item-upload"),
     url(r'^workbench/items/(?P<public_id>[A-Za-z0-9._-]+)/edit/$', workbench_views.item_edit_modern, name="telemeta-item-edit-modern"),
     url(r'^workbench/collections/new/$', workbench_views.collection_create, name="telemeta-collection-create"),

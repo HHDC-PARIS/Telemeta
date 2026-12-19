@@ -1,0 +1,68 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Research Workspaces" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Collaborative Project Rooms · Shared Corpora & Field Notes" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Collaborative Research Workspaces" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Organize multi-researcher seminars, comparative scale studies, and transcription teams around shared playable archive recordings, live field notes, and milestone trackers." %}
+  </p>
+</div>
+
+<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.75fr) minmax(280px, 0.95fr);">
+  <div class="tm-grid tm-grid-2">
+    {% for ws in workspaces %}
+    <div class="tm-panel" style="display:flex; flex-direction:column; gap:0.55rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+        <span class="tm-badge tm-badge-accent">{{ ws.region|default:ws.discipline }}</span>
+        <span class="tm-meta" style="font-size:0.75rem;">{{ ws.members.count }} members · {{ ws.shared_items.count }} items</span>
+      </div>
+      <h2 style="margin:0.2rem 0 0; font-size:1.12rem;">
+        <a href="/workspaces/{{ ws.slug }}/" style="color:var(--tm-ink);">{{ ws.title }}</a>
+      </h2>
+      <p style="margin:0; font-size:0.86rem; line-height:1.55;">{{ ws.description|truncatewords:28 }}</p>
+      <div style="margin-top:auto; padding-top:0.65rem; border-top:1px solid var(--tm-border); display:flex; justify-content:space-between; align-items:center;">
+        <span class="tm-meta" style="font-size:0.76rem;">Lead: <a href="/members/profile/{{ ws.owner.username }}/">{{ ws.owner.username }}</a></span>
+        <a class="tm-btn tm-btn-sm tm-btn-primary" href="/workspaces/{{ ws.slug }}/">{% trans "Open Room →" %}</a>
+      </div>
+    </div>
+    {% empty %}
+    <div class="tm-panel">{% trans "No workspaces created yet." %}</div>
+    {% endfor %}
+  </div>
+
+  <aside>
+    <div class="tm-panel">
+      <h2 style="margin-top:0; font-size:1.08rem;">{% trans "Launch New Workspace" %}</h2>
+      {% if user.is_authenticated %}
+      <form method="post" action="/workspaces/">
+        {% csrf_token %}
+        <div class="tm-field">
+          <label>{% trans "Workspace Title" %}</label>
+          <input type="text" name="title" required placeholder="e.g. West African Polyrhythm Lab">
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Region / Cultural Area" %}</label>
+          <input type="text" name="region" placeholder="e.g. West Africa / Maghreb / Balkans">
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Methodological Focus" %}</label>
+          <input type="text" name="discipline" placeholder="e.g. Microtonal Scale Analysis, ELAN Transcription">
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Description" %}</label>
+          <textarea name="description" rows="3" placeholder="Describe research goals and shared corpus scope..."></textarea>
+        </div>
+        <button type="submit" class="tm-btn tm-btn-primary" style="width:100%;">{% trans "Create Workspace" %}</button>
+      </form>
+      {% else %}
+      <p class="tm-meta" style="margin-bottom:0.85rem;">{% trans "Sign in as a Telemeta member to create collaborative workspaces and invite fellow scholars." %}</p>
+      <a class="tm-btn tm-btn-sm tm-btn-primary" href="/members/">{% trans "Sign In or Register" %}</a>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

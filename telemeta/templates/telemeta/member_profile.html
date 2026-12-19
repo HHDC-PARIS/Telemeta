@@ -1,0 +1,103 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{{ profile }} — {% trans "Researcher Profile" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div style="display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap;">
+    <div style="width:72px; height:72px; background:rgba(232,106,51,0.25); border:2px solid var(--tm-accent-bright); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:700; flex-shrink:0;">
+      {{ profile.initials }}
+    </div>
+    <div style="flex:1; min-width:240px;">
+      <div class="tm-hero-eyebrow">{{ profile.academic_title }}{% if profile.is_verified %} · Verified Scholar{% endif %}</div>
+      <h1 class="tm-editorial-title" style="margin:0.2rem 0 0.35rem;">{{ profile }}</h1>
+      <p class="tm-editorial-lead">
+        {{ profile.institution|default:"Independent Ethnomusicologist" }}{% if profile.department %} · {{ profile.department }}{% endif %}{% if profile.location %} · {{ profile.location }}{% endif %}
+      </p>
+    </div>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      {% if is_own_profile %}
+      <a class="tm-btn tm-btn-sm tm-btn-primary" href="/members/profile/edit/">{% trans "Edit Profile" %}</a>
+      {% else %}
+      <form method="post" action="/members/profile/{{ target_user.username }}/" style="margin:0;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_follow">
+        <button type="submit" class="tm-btn tm-btn-sm {% if not is_following %}tm-btn-primary{% else %}tm-btn-ghost-light{% endif %}">
+          {% if is_following %}{% trans "Following ✓" %}{% else %}+ {% trans "Follow" %}{% endif %}
+        </button>
+      </form>
+      <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/messages/?to={{ target_user.username }}">{% trans "Send Message" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="tm-kpi-strip" style="margin-bottom:1.5rem;">
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Followers" %}</div>
+    <div class="tm-kpi-val">{{ profile.followers.count }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Following" %}</div>
+    <div class="tm-kpi-val">{{ profile.following.count }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Workspaces" %}</div>
+    <div class="tm-kpi-val">{{ workspaces|length }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "ORCID iD" %}</div>
+    <div class="tm-kpi-val" style="font-size:0.95rem; font-family:var(--tm-mono);">{{ profile.orcid|default:"—" }}</div>
+  </div>
+</div>
+
+<div class="tm-detail-layout" style="grid-template-columns:minmax(260px, 0.95fr) minmax(0, 1.75fr);">
+  <aside>
+    <div class="tm-panel" style="margin-bottom:1rem;">
+      <h2 style="margin-top:0; font-size:1.05rem;">{% trans "Academic Biography" %}</h2>
+      <p style="line-height:1.65;">{{ profile.bio|default:"No biography added yet." }}</p>
+      <dl class="tm-dl" style="margin-top:0.85rem;">
+        <dt>{% trans "Regions" %}</dt>
+        <dd>{{ profile.research_regions|default:"—" }}</dd>
+        <dt>{% trans "Topics" %}</dt>
+        <dd>{{ profile.research_topics|default:"—" }}</dd>
+        {% if profile.website %}
+        <dt>{% trans "Website" %}</dt>
+        <dd><a href="{{ profile.website }}" target="_blank" rel="noopener">{{ profile.website }}</a></dd>
+        {% endif %}
+      </dl>
+    </div>
+
+    <div class="tm-panel">
+      <h3 style="margin-top:0; font-size:1rem;">{% trans "Collaborative Workspaces" %}</h3>
+      {% for ws in workspaces %}
+      <div style="padding:0.55rem 0; border-bottom:1px solid var(--tm-border);">
+        <a href="/workspaces/{{ ws.slug }}/" style="font-weight:650; color:var(--tm-ink);">{{ ws.title }}</a>
+        <div class="tm-meta" style="font-size:0.78rem;">{{ ws.region|default:ws.discipline }}</div>
+      </div>
+      {% empty %}
+      <p class="tm-meta">{% trans "Not a member of any public workspaces yet." %}</p>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <div>
+    <div class="tm-panel">
+      <h2 style="margin-top:0; font-size:1.1rem;">{% trans "Published Research Notes & Findings" %}</h2>
+      {% for post in posts %}
+      <div style="padding:0.85rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <span class="tm-badge tm-badge-accent">{{ post.get_category_display }}</span>
+          <span class="tm-meta" style="font-size:0.75rem;">{{ post.created_at|date:"M j, Y" }}</span>
+        </div>
+        <h3 style="margin:0.4rem 0 0.35rem; font-size:1.05rem;">{{ post.title }}</h3>
+        <p style="margin:0; line-height:1.6;">{{ post.body }}</p>
+      </div>
+      {% empty %}
+      <p class="tm-meta">{% trans "No research posts published yet." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

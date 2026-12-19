@@ -12,6 +12,7 @@ from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
 
+from telemeta.data.ethnomusicology_history import HISTORY_CHAPTERS
 from telemeta.data.ethnomusicology_wiki import (
     ACADEMIC_RESOURCES,
     GLOSSARY_TERMS,
@@ -99,15 +100,24 @@ def _fetch_live_feeds(force=False):
 
 
 def wiki_view(request):
-    """Full Ethnomusicology Wiki: Fields, Glossary, 12-Week Syllabus, Scholars & Academic Resources."""
+    """Full Ethnomusicology Wiki: Complete History, Fields, Glossary, 12-Week Syllabus, Scholars & Academic Resources."""
     q = (request.GET.get('q') or '').strip().lower()
 
+    history_chapters = HISTORY_CHAPTERS
     fields = RESEARCH_FIELDS
     glossary = GLOSSARY_TERMS
     scholars = SCHOLARS_DIRECTORY
     syllabus = SYLLABUS_WEEKS
 
     if q:
+        history_chapters = [
+            ch for ch in history_chapters
+            if q in (
+                ch['era'] + ' ' + ch['title'] + ' ' + ch['subtitle'] + ' '
+                + ' '.join(ch['key_figures']) + ' ' + ' '.join(ch['landmark_works']) + ' '
+                + ' '.join(ch['paragraphs'])
+            ).lower()
+        ]
         fields = [f for f in fields if q in (f['title'] + ' ' + f['summary'] + ' ' + ' '.join(f['key_topics'])).lower()]
         glossary = [g for g in glossary if q in (g[0] + ' ' + g[1] + ' ' + g[2]).lower()]
         scholars = [s for s in scholars if q in (s['name'] + ' ' + s['affiliation'] + ' ' + s['focus'] + ' ' + s['work']).lower()]
@@ -115,6 +125,7 @@ def wiki_view(request):
 
     return render(request, 'telemeta/wiki.html', {
         'wiki_query': request.GET.get('q', ''),
+        'history_chapters': history_chapters,
         'research_fields': fields,
         'glossary_terms': glossary,
         'syllabus_weeks': syllabus,

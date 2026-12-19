@@ -1,12 +1,106 @@
 {% extends "telemeta/base.html" %}
 {% load i18n %}
 
-{% block content %}
-{% if messages %}
- {% for message in messages %}
-  <h1>{{ message }}</h1>
-  <p>{{ description }}
- {% endfor %}
-{% endif %}
-{% endblock %}
+{% block head_title %}{% trans "Researcher Messaging" %}{% endblock %}
 
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Direct Scholar Communication · Share Recordings & Notes" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Telemeta Researcher Messaging" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Exchange private fieldwork notes, coordinate transcriptions, and share direct links to archival recordings with fellow Telemeta members." %}
+  </p>
+</div>
+
+<div class="tm-detail-layout" style="grid-template-columns:minmax(0, 1.45fr) minmax(280px, 1fr);">
+  <div>
+    {% if user.is_authenticated %}
+    <div class="tm-panel" style="margin-bottom:1.25rem;">
+      <h2 style="margin-top:0; font-size:1.1rem;">{% trans "Inbox" %} ({{ inbox|length }})</h2>
+      {% for msg in inbox %}
+      <div style="padding:0.85rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <strong style="color:var(--tm-ink);">{{ msg.subject }}</strong>
+          <span class="tm-meta" style="font-size:0.75rem;">{{ msg.created_at|date:"M j, Y · H:i" }}</span>
+        </div>
+        <div class="tm-meta" style="font-size:0.8rem; margin:0.2rem 0 0.45rem;">
+          From: <a href="/members/profile/{{ msg.sender.username }}/">{{ msg.sender.username }}</a>
+        </div>
+        <p style="margin:0; line-height:1.6;">{{ msg.body }}</p>
+        {% if msg.linked_item %}
+        <div style="margin-top:0.55rem; font-size:0.82rem;">
+          Attached Recording: <a href="{% url 'telemeta-item-detail' msg.linked_item.public_id %}" style="font-weight:650;">{{ msg.linked_item.title|default:msg.linked_item.public_id }}</a>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p class="tm-meta">{% trans "Your inbox is empty. Start a conversation with any scholar using the form on the right." %}</p>
+      {% endfor %}
+    </div>
+
+    <div class="tm-panel">
+      <h2 style="margin-top:0; font-size:1.1rem;">{% trans "Sent Messages" %} ({{ sent|length }})</h2>
+      {% for msg in sent %}
+      <div style="padding:0.75rem 0; border-bottom:1px solid var(--tm-border);">
+        <div style="display:flex; justify-content:space-between; gap:0.5rem;">
+          <strong style="color:var(--tm-ink);">{{ msg.subject }}</strong>
+          <span class="tm-meta" style="font-size:0.75rem;">{{ msg.created_at|date:"M j, Y · H:i" }}</span>
+        </div>
+        <div class="tm-meta" style="font-size:0.8rem; margin:0.2rem 0 0.4rem;">
+          To: <a href="/members/profile/{{ msg.recipient.username }}/">{{ msg.recipient.username }}</a>
+        </div>
+        <p style="margin:0; font-size:0.88rem; line-height:1.55;">{{ msg.body }}</p>
+      </div>
+      {% empty %}
+      <p class="tm-meta">{% trans "No sent messages yet." %}</p>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="tm-panel">
+      <h2 style="margin-top:0;">{% trans "Members-Only Direct Messaging" %}</h2>
+      <p class="tm-meta" style="margin-bottom:1rem;">{% trans "Sign in to access your researcher inbox, message ethnomusicologists, and share archival items directly." %}</p>
+      <a class="tm-btn tm-btn-primary" href="/members/">{% trans "Sign In or Register" %}</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside>
+    <div class="tm-panel">
+      <h2 style="margin-top:0; font-size:1.08rem;">{% trans "Compose Message" %}</h2>
+      {% if user.is_authenticated %}
+      <form method="post" action="/messages/">
+        {% csrf_token %}
+        <div class="tm-field">
+          <label>{% trans "Recipient Scholar" %}</label>
+          <select name="recipient" required>
+            {% for prof in recipients %}
+            <option value="{{ prof.user.username }}" {% if preselect_to == prof.user.username %}selected{% endif %}>{{ prof }} ({{ prof.institution|default:prof.user.username }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Subject" %}</label>
+          <input type="text" name="subject" required placeholder="e.g. Question on 1968 Guinea polyrhythm recording">
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Message" %}</label>
+          <textarea name="body" rows="5" required placeholder="Write your message..."></textarea>
+        </div>
+        <div class="tm-field">
+          <label>{% trans "Attach Archive Recording (Optional)" %}</label>
+          <select name="linked_item_code">
+            <option value="">— None —</option>
+            {% for it in sample_items %}
+            <option value="{{ it.code }}">{{ it.title|default:it.code|truncatechars:56 }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="tm-btn tm-btn-primary" style="width:100%;">{% trans "Send Direct Message" %}</button>
+      </form>
+      {% else %}
+      <p class="tm-meta">{% trans "Sign in to compose and send messages to Telemeta members." %}</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

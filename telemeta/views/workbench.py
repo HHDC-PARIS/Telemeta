@@ -220,20 +220,35 @@ def item_grapher_png(request, public_id, grapher_id):
 
     width = int(request.GET.get('w', 1200))
     height = int(request.GET.get('h', 260))
+    fmax_raw = request.GET.get('fmax', '').strip()
+    fmax = float(fmax_raw) if fmax_raw.isdigit() and int(fmax_raw) >= 500 else None
+    db_raw = request.GET.get('db', '70').strip()
+    db_range = float(db_raw) if db_raw.isdigit() else 70.0
+    window = request.GET.get('win', 'hann').strip().lower()
+    if window not in ('hann', 'hamming', 'blackman'):
+        window = 'hann'
+    a4_raw = request.GET.get('a4', '440').strip()
+    a4_hz = float(a4_raw) if a4_raw.isdigit() and 380 <= int(a4_raw) <= 480 else 440.0
 
     cache_dir = os.path.join(getattr(settings, 'TELEMETA_CACHE_DIR', '/tmp/telemeta_cache'), 'graphers')
     os.makedirs(cache_dir, exist_ok=True)
-    cache_path = os.path.join(cache_dir, f'{item.code}_{grapher_id}_{width}x{height}.png')
+    fmax_tag = int(fmax) if fmax else 'nyq'
+    cache_path = os.path.join(cache_dir, f'{item.code}_{grapher_id}_{width}x{height}_{fmax_tag}_{int(db_range)}_{window}_{int(a4_hz)}.png')
 
     src_mtime = os.path.getmtime(item.file.path)
     if os.path.exists(cache_path) and os.path.getmtime(cache_path) >= src_mtime:
         with open(cache_path, 'rb') as f:
             png_bytes = f.read()
     else:
-        png_bytes = render_grapher_png(item.file.path, grapher_id=grapher_id, width=width, height=height)
+        png_bytes = render_grapher_png(
+            item.file.path, grapher_id=grapher_id, width=width, height=height,
+            fmax=fmax, db_range=db_range, window=window, a4_hz=a4_hz,
+        )
         with open(cache_path, 'wb') as f:
             f.write(png_bytes)
 
     resp = HttpResponse(png_bytes, content_type='image/png')
     resp['Cache-Control'] = 'public, max-age=3600'
+    if request.GET.get('download') == '1':
+        resp['Content-Disposition'] = f'attachment; filename="{item.code}_{grapher_id}.png"'
     return resp

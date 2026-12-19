@@ -1,0 +1,64 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Edit Academic Profile" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Researcher Identity · ORCID & Affiliation" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Edit Your Academic Profile" %}</h1>
+  <p class="tm-editorial-lead">{% trans "Keep your institutional affiliation, fieldwork regions, instruments, and ORCID iD up to date for collaborators." %}</p>
+</div>
+
+<div class="tm-panel" style="max-width:780px;">
+  <form method="post" action="/members/profile/edit/">
+    {% csrf_token %}
+    <div class="tm-grid tm-grid-2" style="gap:0.85rem;">
+      <div class="tm-field">
+        <label>{% trans "Display Name" %}</label>
+        <input type="text" name="display_name" value="{{ profile.display_name }}" required>
+      </div>
+      <div class="tm-field">
+        <label>{% trans "Academic Title / Role" %}</label>
+        <input type="text" name="academic_title" value="{{ profile.academic_title }}">
+      </div>
+      <div class="tm-field">
+        <label>{% trans "Institution / Archive" %}</label>
+        <input type="text" name="institution" value="{{ profile.institution }}" placeholder="e.g. CREM-CNRS / Université Paris Nanterre">
+      </div>
+      <div class="tm-field">
+        <label>{% trans "Department / Lab" %}</label>
+        <input type="text" name="department" value="{{ profile.department }}">
+      </div>
+      <div class="tm-field">
+        <label>{% trans "Location" %}</label>
+        <input type="text" name="location" value="{{ profile.location }}" placeholder="Paris, France">
+      </div>
+      <div class="tm-field">
+        <label>{% trans "ORCID iD" %}</label>
+        <input type="text" name="orcid" value="{{ profile.orcid }}" placeholder="0000-0002-1825-0097">
+      </div>
+      <div class="tm-field">
+        <label>{% trans "Research Regions" %}</label>
+        <input type="text" name="research_regions" value="{{ profile.research_regions }}" placeholder="West Africa, Central Africa, Maghreb">
+      </div>
+      <div class="tm-field">
+        <label>{% trans "Research Topics & Instruments" %}</label>
+        <input type="text" name="research_topics" value="{{ profile.research_topics }}" placeholder="Polyrhythm, Kora, Microtonal Maqam">
+      </div>
+    </div>
+    <div class="tm-field">
+      <label>{% trans "Website / Institutional Page" %}</label>
+      <input type="url" name="website" value="{{ profile.website }}" placeholder="https://...">
+    </div>
+    <div class="tm-field">
+      <label>{% trans "Academic Biography" %}</label>
+      <textarea name="bio" rows="4">{{ profile.bio }}</textarea>
+    </div>
+    <div style="display:flex; gap:0.6rem;">
+      <button type="submit" class="tm-btn tm-btn-primary">{% trans "Save Profile" %}</button>
+      <a class="tm-btn" href="/members/profile/{{ user.username }}/">{% trans "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

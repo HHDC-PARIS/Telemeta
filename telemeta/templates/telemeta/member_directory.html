@@ -1,0 +1,52 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Scholar Directory" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Telemeta 2.0 Members · Academic Directory" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Ethnomusicologists & Sound Archivists" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Connect with field researchers, computational musicologists, and archival curators by region, institution, or specialty." %}
+  </p>
+  <form method="get" action="/members/directory/" style="display:flex; gap:0.5rem; max-width:520px; margin-top:1rem;">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search by name, institution, region, instrument..." style="flex:1; padding:0.55rem 0.85rem; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.22); color:#fff;">
+    <button type="submit" class="tm-btn tm-btn-primary">{% trans "Filter" %}</button>
+  </form>
+</div>
+
+<div class="tm-grid tm-grid-3">
+  {% for prof in profiles %}
+  <div class="tm-panel" style="display:flex; flex-direction:column; gap:0.6rem;">
+    <div style="display:flex; align-items:center; gap:0.85rem;">
+      <div style="width:46px; height:46px; background:var(--tm-accent-soft); border:1px solid var(--tm-accent); color:var(--tm-accent-bright); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.95rem; flex-shrink:0;">
+        {{ prof.initials }}
+      </div>
+      <div style="min-width:0;">
+        <a href="/members/profile/{{ prof.user.username }}/" style="font-weight:700; font-size:1.02rem; color:var(--tm-ink);">{{ prof }}</a>
+        <div class="tm-meta" style="font-size:0.8rem;">{{ prof.academic_title }}</div>
+      </div>
+    </div>
+    {% if prof.institution %}
+    <div style="font-size:0.84rem; color:var(--tm-ink-muted);">{{ prof.institution }}{% if prof.location %} · {{ prof.location }}{% endif %}</div>
+    {% endif %}
+    {% if prof.research_regions %}
+    <div style="font-size:0.78rem; color:var(--tm-accent-bright);">{{ prof.research_regions }}</div>
+    {% endif %}
+    {% if prof.bio %}
+    <p style="margin:0; font-size:0.84rem; line-height:1.5;">{{ prof.bio|truncatewords:22 }}</p>
+    {% endif %}
+    <div style="margin-top:auto; padding-top:0.65rem; border-top:1px solid var(--tm-border); display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+      <span class="tm-meta" style="font-size:0.76rem;">{{ prof.followers.count }} followers</span>
+      <div style="display:flex; gap:0.4rem;">
+        <a class="tm-btn tm-btn-sm" href="/members/profile/{{ prof.user.username }}/">{% trans "Profile" %}</a>
+        <a class="tm-btn tm-btn-sm tm-btn-primary" href="/messages/?to={{ prof.user.username }}">{% trans "Message" %}</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="tm-panel">{% trans "No researchers matched your search." %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

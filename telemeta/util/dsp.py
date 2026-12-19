@@ -250,17 +250,16 @@ def analyze_audio(file_path):
     }
 
 
-def _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=False, praat_gray=False):
-    """Render high-resolution STFT spectrogram (Narrowband ~46ms or Broadband ~6ms) with Hz grid, dB bar & time ruler."""
+def _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=False, praat_gray=False,
+                        fmax=None, db_range=70.0, window='hann'):
+    """Render high-resolution STFT spectrogram (Narrowband ~46ms or Broadband ~8ms) with Hz grid, dB bar & time ruler."""
     duration = len(samples) / float(sr) if sr else 0.0
-    # Downsample to <= 22050 Hz for clean 0-11 kHz musicology spectrum & fast rendering on long recordings
     if sr > 22050:
         decim = int(round(sr / 22050.0))
         if decim >= 2:
             samples = samples[::decim]
             sr = sr // decim
 
-    # Narrowband (~46ms, 1024-2048pt) resolves harmonics/vibrato; Broadband (~6-10ms, 128-256pt) resolves attacks/formants
     if broadband:
         nperseg = min(256, max(64, int(sr * 0.008)))
     else:
@@ -268,24 +267,27 @@ def _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=Fa
     nperseg = min(nperseg, max(64, len(samples) // 4))
     hop = max(32, len(samples) // max(width, 600))
     noverlap = max(0, min(nperseg - 1, nperseg - hop))
+    win_name = window if window in ('hann', 'hamming', 'blackman') else 'hann'
 
     freqs, _, Sxx = signal.spectrogram(
-        samples, fs=sr, window='hann', nperseg=nperseg, noverlap=noverlap, scaling='spectrum'
+        samples, fs=sr, window=win_name, nperseg=nperseg, noverlap=noverlap, scaling='spectrum'
     )
     db = 10.0 * np.log10(np.maximum(Sxx, 1e-12))
+    db_span = max(30.0, min(110.0, float(db_range or 70.0)))
     db_max = float(np.percentile(db, 99.5)) if db.size else 0.0
-    db_min = db_max - 70.0
+    db_min = db_max - db_span
     norm = np.clip((db - db_min) / max(1e-6, db_max - db_min), 0.0, 1.0)
 
     nyq = sr / 2.0
+    eff_fmax = min(nyq, float(fmax)) if fmax and float(fmax) >= 500 else nyq
     f_min = 50.0
-    plot_h = height - 18  # reserve 18px bottom for time ruler
-    plot_w = width - 48   # reserve 48px right for dB colorbar
+    plot_h = height - 18
+    plot_w = width - 48
 
     if log_scale:
-        target_freqs = np.geomspace(f_min, nyq, plot_h)
+        target_freqs = np.geomspace(f_min, eff_fmax, plot_h)
     else:
-        target_freqs = np.linspace(0.0, nyq, plot_h)
+        target_freqs = np.linspace(0.0, eff_fmax, plot_h)
 
     t_len = norm.shape[1]
     freq_interp = np.empty((plot_h, t_len), dtype=np.float32)
@@ -309,21 +311,21 @@ def _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=Fa
     lbl_fg = (15, 23, 42) if praat_gray else (226, 232, 240)
 
     if log_scale:
-        ticks = [f for f in [100, 220, 440, 880, 2000, 4000, 8000] if f_min < f < nyq]
+        ticks = [f for f in [100, 220, 440, 880, 2000, 4000, 8000] if f_min < f < eff_fmax]
         for f in ticks:
-            frac = (math.log(f) - math.log(f_min)) / (math.log(nyq) - math.log(f_min))
+            frac = (math.log(f) - math.log(f_min)) / (math.log(eff_fmax) - math.log(f_min))
             y = int(round((1.0 - frac) * (plot_h - 1)))
             draw.line([(0, y), (plot_w - 1, y)], fill=grid_col, width=1)
             label = f'{f // 1000}kHz' if f >= 1000 else (f'{f}Hz (A4)' if f == 440 else f'{f}Hz')
             draw.rectangle([(4, max(2, y - 11)), (64 if f == 440 else 44, min(plot_h - 2, y + 1))], fill=lbl_bg)
             draw.text((6, max(2, y - 11)), label, fill=lbl_fg)
     else:
-        step = 2000 if nyq >= 8000 else 1000
-        for f in range(step, int(nyq), step):
-            frac = f / nyq
+        step = 2000 if eff_fmax >= 8000 else (1000 if eff_fmax >= 3000 else 500)
+        for f in range(step, int(eff_fmax), step):
+            frac = f / eff_fmax
             y = int(round((1.0 - frac) * (plot_h - 1)))
             draw.line([(0, y), (plot_w - 1, y)], fill=grid_col, width=1)
-            label = f'{f // 1000} kHz'
+            label = f'{f / 1000:.1f}k' if f >= 1000 else f'{f}Hz'
             draw.rectangle([(4, max(2, y - 11)), (48, min(plot_h - 2, y + 1))], fill=lbl_bg)
             draw.text((6, max(2, y - 11)), label, fill=lbl_fg)
 
@@ -335,8 +337,8 @@ def _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=Fa
         c = tuple(int(v) for v in lut[max(0, min(255, val))])
         draw.line([(bar_x0, y), (bar_x1, y)], fill=c)
     draw.text((bar_x1 + 3, 10), '0dB', fill=lbl_fg)
-    draw.text((bar_x1 + 3, plot_h // 2 - 5), '-35', fill=grid_col)
-    draw.text((bar_x1 + 3, plot_h - 22), '-70', fill=grid_col)
+    draw.text((bar_x1 + 3, plot_h // 2 - 5), f'-{int(db_span // 2)}', fill=grid_col)
+    draw.text((bar_x1 + 3, plot_h - 22), f'-{int(db_span)}', fill=grid_col)
 
     _draw_time_ruler(draw, duration, 0, plot_w, height, light_bg=praat_gray)
     return canvas
@@ -466,24 +468,202 @@ def _render_pitch_rms(samples, sr, width, height):
     return img
 
 
-def render_grapher_png(file_path, grapher_id='spectrogram_log', width=1200, height=260):
+def _render_pitch_histogram(samples, sr, width, height, a4_hz=440.0):
+    """Render 0-1200 cent octave-folded microtonal scale histogram (Tarsos / Ellis Cents standard)."""
+    img = Image.new('RGB', (width, height), (11, 14, 22))
+    draw = ImageDraw.Draw(img)
+    plot_h = height - 28
+    margin_x = 42
+    plot_w = width - margin_x - 20
+
+    # Sample up to 60s across 160 frames for fast empirical scale estimation
+    ana = samples[:min(len(samples), sr * 60)]
+    frame_len = max(512, int(sr * 0.08))
+    n_frames = min(180, max(20, len(ana) // max(1, frame_len // 2)))
+    starts = np.linspace(0, max(0, len(ana) - frame_len), n_frames).astype(int)
+
+    cents_vals = []
+    ref_c0 = float(a4_hz or 440.0) * (2.0 ** (-57.0 / 12.0))
+    for s0 in starts:
+        seg = ana[s0:s0 + frame_len]
+        if len(seg) < 256:
+            continue
+        f0 = _estimate_f0_frame(seg, sr)
+        if f0 and f0 > 40.0:
+            c = (1200.0 * math.log2(f0 / ref_c0)) % 1200.0
+            cents_vals.append(c)
+
+    # 12-TET reference grid (100-cent intervals)
+    notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+    for i in range(12):
+        x = int(margin_x + (i / 12.0) * plot_w)
+        draw.line([(x, 22), (x, plot_h)], fill=(38, 48, 68), width=1)
+        draw.text((x + 3, plot_h + 6), f'{notes[i]} ({i * 100}c)', fill=(148, 163, 184))
+
+    bins = 120  # 10-cent resolution
+    if cents_vals:
+        hist, _ = np.histogram(cents_vals, bins=bins, range=(0.0, 1200.0))
+        # Smooth slightly for visual clarity
+        kernel = np.array([0.2, 0.6, 0.2])
+        smooth = np.convolve(hist.astype(float), kernel, mode='same')
+        hmax = float(np.max(smooth)) or 1.0
+        bar_w = max(2, int(plot_w / bins) - 1)
+        for b in range(bins):
+            frac = smooth[b] / hmax
+            bh = int(frac * (plot_h - 32))
+            x0 = int(margin_x + (b / float(bins)) * plot_w)
+            y0 = plot_h - bh
+            col = (232, 106, 51) if frac > 0.55 else (56, 189, 248)
+            draw.rectangle([(x0, y0), (x0 + bar_w, plot_h)], fill=col)
+
+        # Annotate top 5 empirical microtonal scale peaks
+        peaks, _ = signal.find_peaks(smooth, height=hmax * 0.25, distance=5)
+        peaks = sorted(peaks, key=lambda p: smooth[p], reverse=True)[:5]
+        for p in peaks:
+            c_val = int(p * 10 + 5)
+            px = int(margin_x + (p / float(bins)) * plot_w)
+            py = max(24, plot_h - int((smooth[p] / hmax) * (plot_h - 32)) - 14)
+            draw.text((max(margin_x, px - 14), py), f'{c_val}c', fill=(253, 186, 116))
+    else:
+        draw.text((margin_x + 20, plot_h // 2), 'Insufficient pitched frames detected for scale histogram.', fill=(148, 163, 184))
+
+    draw.text((margin_x, 5), f'Microtonal Scale & Pitch-Class Histogram (0-1200 cents | A4={int(a4_hz or 440)}Hz | {len(cents_vals)} voiced frames)', fill=(226, 232, 240))
+    return img
+
+
+def _render_onset_rhythm(samples, sr, width, height):
+    """Render Spectral Flux Onset Strength & Rhythmic IOI Envelope (Arom / Polak standard)."""
+    img = Image.new('RGB', (width, height), (11, 14, 22))
+    draw = ImageDraw.Draw(img)
+    duration = len(samples) / float(sr) if sr else 0.0
+    plot_h = height - 18
+
+    nperseg = min(1024, max(256, len(samples) // 16))
+    noverlap = int(nperseg * 0.75)
+    _, times, Sxx = signal.spectrogram(samples, fs=sr, window='hann', nperseg=nperseg, noverlap=noverlap)
+    mag = np.sqrt(np.maximum(Sxx, 1e-12))
+    flux = np.maximum(0.0, np.diff(mag, axis=1)).sum(axis=0) if mag.shape[1] > 1 else np.zeros(1)
+    fmax = float(np.percentile(flux, 99.0)) if flux.size else 1.0
+    fmax = max(fmax, 1e-6)
+    norm = np.clip(flux / fmax, 0.0, 1.0)
+
+    # Resample flux curve to image width
+    xs = np.linspace(0, len(norm) - 1, width).astype(int) if len(norm) > 1 else np.zeros(width, dtype=int)
+    pts = []
+    for x in range(width):
+        y = int(plot_h - 8 - norm[xs[x]] * (plot_h - 32))
+        pts.append((x, y))
+        draw.line([(x, plot_h), (x, y)], fill=(28, 45, 72))
+    if len(pts) > 1:
+        draw.line(pts, fill=(56, 189, 248), width=2)
+
+    # Detected onset peaks
+    thresh = float(np.mean(flux) + 1.15 * np.std(flux))
+    peaks, _ = signal.find_peaks(flux, height=thresh, distance=max(1, int(0.14 * sr / max(1, nperseg - noverlap))))
+    for pk in peaks:
+        x = int((pk / max(1, len(flux) - 1)) * (width - 1))
+        draw.line([(x, 22), (x, plot_h)], fill=(232, 106, 51), width=1)
+
+    bpm_txt = ''
+    if len(peaks) >= 2 and times.size > 1:
+        iois = np.diff(times[peaks])
+        med = float(np.median(iois))
+        if med > 0:
+            bpm_txt = f' | Median IOI: {med * 1000:.0f} ms (~{60.0 / med:.1f} BPM)'
+    draw.text((10, 5), f'Spectral Flux Onset Envelope | {len(peaks)} attacks detected{bpm_txt}', fill=(226, 232, 240))
+    _draw_time_ruler(draw, duration, 0, width, height, light_bg=False)
+    return img
+
+
+def _render_ltas_formant(samples, sr, width, height, fmax=8000.0):
+    """Render Long-Term Average Spectrum (LTAS) & Vocal/Organological Timbre Envelope."""
+    img = Image.new('RGB', (width, height), (11, 14, 22))
+    draw = ImageDraw.Draw(img)
+    plot_h = height - 28
+    margin_x = 46
+    plot_w = width - margin_x - 20
+
+    nperseg = min(4096, max(512, len(samples) // 4))
+    freqs, Pxx = signal.welch(samples, fs=sr, window='hann', nperseg=nperseg)
+    eff_fmax = min(sr / 2.0, float(fmax or 8000.0))
+    mask = freqs <= eff_fmax
+    freqs = freqs[mask]
+    db = 10.0 * np.log10(np.maximum(Pxx[mask], 1e-12))
+    db_max = float(np.max(db)) if db.size else 0.0
+    db_min = db_max - 65.0
+    norm = np.clip((db - db_min) / max(1e-6, db_max - db_min), 0.0, 1.0)
+
+    # Frequency grid
+    step = 1000 if eff_fmax >= 4000 else 500
+    for f in range(0, int(eff_fmax) + 1, step):
+        x = int(margin_x + (f / eff_fmax) * plot_w)
+        draw.line([(x, 22), (x, plot_h)], fill=(34, 43, 62), width=1)
+        lbl = f'{f // 1000}kHz' if f >= 1000 else f'{f}Hz'
+        draw.text((x + 2, plot_h + 6), lbl, fill=(148, 163, 184))
+
+    # dB grid
+    for d in (0, -20, -40, -60):
+        frac = (65.0 + d) / 65.0
+        y = int(plot_h - frac * (plot_h - 26))
+        draw.line([(margin_x, y), (margin_x + plot_w, y)], fill=(30, 38, 54), width=1)
+        draw.text((6, y - 5), f'{d}dB', fill=(148, 163, 184))
+
+    # Plot raw LTAS + smoothed spectral/formant envelope
+    if len(freqs) > 4:
+        pts = []
+        for i in range(len(freqs)):
+            x = int(margin_x + (freqs[i] / eff_fmax) * plot_w)
+            y = int(plot_h - norm[i] * (plot_h - 26))
+            pts.append((x, y))
+        draw.line(pts, fill=(96, 165, 250), width=1)
+
+        # Smoothed envelope (formant/resonance contour)
+        win = max(5, len(norm) // 35)
+        env = np.convolve(norm, np.ones(win) / win, mode='same')
+        env_pts = [(int(margin_x + (freqs[i] / eff_fmax) * plot_w), int(plot_h - env[i] * (plot_h - 26))) for i in range(len(freqs))]
+        draw.line(env_pts, fill=(232, 106, 51), width=3)
+
+        # Highlight top 3 spectral resonance / formant peaks
+        pks, _ = signal.find_peaks(env, distance=max(3, len(env) // 16), prominence=0.05)
+        pks = sorted(pks, key=lambda idx: env[idx], reverse=True)[:3]
+        for idx in pks:
+            px, py = env_pts[idx]
+            draw.ellipse([(px - 3, py - 3), (px + 3, py + 3)], fill=(253, 186, 116))
+            draw.text((px + 5, max(22, py - 12)), f'{int(freqs[idx])}Hz', fill=(253, 186, 116))
+
+    draw.text((margin_x, 5), f'Long-Term Average Spectrum (LTAS) & Formant Envelope (0-{int(eff_fmax)} Hz)', fill=(226, 232, 240))
+    return img
+
+
+def render_grapher_png(file_path, grapher_id='spectrogram_log', width=1200, height=260,
+                       fmax=None, db_range=70.0, window='hann', a4_hz=440.0):
     """Render the requested ethnomusicology grapher and return PNG bytes."""
     samples, sr, _ = load_pcm(file_path)
     width = max(400, min(2400, int(width)))
     height = max(120, min(600, int(height)))
 
     if grapher_id == 'spectrogram_log':
-        img = _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=False, praat_gray=False)
+        img = _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=False, praat_gray=False,
+                                  fmax=fmax, db_range=db_range, window=window)
     elif grapher_id == 'spectrogram_broadband':
-        img = _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=True, praat_gray=False)
+        img = _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=True, praat_gray=False,
+                                  fmax=fmax, db_range=db_range, window=window)
     elif grapher_id == 'spectrogram_praat':
-        img = _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=False, praat_gray=True)
+        img = _render_spectrogram(samples, sr, width, height, log_scale=True, broadband=False, praat_gray=True,
+                                  fmax=fmax, db_range=db_range, window=window)
     elif grapher_id == 'spectrogram_linear':
-        img = _render_spectrogram(samples, sr, width, height, log_scale=False, broadband=False, praat_gray=False)
+        img = _render_spectrogram(samples, sr, width, height, log_scale=False, broadband=False, praat_gray=False,
+                                  fmax=fmax, db_range=db_range, window=window)
     elif grapher_id == 'waveform_centroid':
         img = _render_waveform(samples, sr, width, height, centroid_color=True)
     elif grapher_id == 'pitch_rms':
         img = _render_pitch_rms(samples, sr, width, height)
+    elif grapher_id == 'pitch_histogram':
+        img = _render_pitch_histogram(samples, sr, width, height, a4_hz=a4_hz)
+    elif grapher_id == 'onset_rhythm':
+        img = _render_onset_rhythm(samples, sr, width, height)
+    elif grapher_id == 'ltas_formant':
+        img = _render_ltas_formant(samples, sr, width, height, fmax=fmax or 8000.0)
     else:
         img = _render_waveform(samples, sr, width, height, centroid_color=False)
 

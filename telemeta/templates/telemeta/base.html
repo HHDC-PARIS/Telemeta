@@ -86,11 +86,27 @@
 
         <div class="tm-side-group">
           <div class="tm-side-label">{% trans "Research Studio" %}</div>
+          <a href="/community/"{% if '/community' in request.path %} class="active"{% endif %}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>{% trans "Research Network" %}</span>
+          </a>
+          <a href="/workspaces/"{% if '/workspaces' in request.path %} class="active"{% endif %}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            <span>{% trans "Workspaces" %}</span>
+          </a>
+          <a href="/members/directory/"{% if '/members/directory' in request.path or '/members/profile' in request.path %} class="active"{% endif %}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>{% trans "Scholar Profiles" %}</span>
+          </a>
+          <a href="/messages/"{% if '/messages' in request.path %} class="active"{% endif %}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>{% trans "Messaging" %}</span>
+          </a>
           <a href="{% url 'telemeta-item-upload' %}"{% if '/workbench/upload' in request.path %} class="active"{% endif %}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>{% trans "Upload Audio" %}</span>
           </a>
-          <a href="/members/"{% if '/members' in request.path %} class="active"{% endif %}>
+          <a href="/members/"{% if request.path == '/members/' %} class="active"{% endif %}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>{% trans "Members Access" %}</span>
           </a>
@@ -99,9 +115,13 @@
             <span>{% trans "API Portal" %}</span>
           </a>
           {% if user.is_authenticated %}
+          <a href="/members/profile/{{ user.username }}/">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
+            <span>{% trans "My Profile" %} ({{ user.username }})</span>
+          </a>
           <a href="{% url 'telemeta-logout' %}">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>{% trans "Logout" %} ({{ user.username }})</span>
+            <span>{% trans "Logout" %}</span>
           </a>
           {% else %}
           <a href="{% url 'telemeta-login' %}"{% if '/login' in request.path %} class="active"{% endif %}>
@@ -135,10 +155,13 @@
             <input type="search" name="q" value="{{ query|default:'' }}" placeholder="{% trans 'Search recordings, instruments, CREM-CNRS, countries...' %}" aria-label="Search archive">
           </form>
         </div>
-        <div class="tm-topbar-chips">
+        <div class="tm-topbar-chips" style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
           {% for kw in quick_search_keywords %}
           <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q={{ kw|urlencode }}">{{ kw }}</a>
           {% endfor %}
+          <button type="button" class="tm-chip" data-theme-toggle title="Toggle Midnight Studio / Light Gallery" style="cursor:pointer; font-weight:650;">
+            <span data-theme-label>Light View</span>
+          </button>
         </div>
       </header>
 
@@ -250,7 +273,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=18"></script>
-  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=18"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=19"></script>
+  <script src="{% static 'telemeta/js/waveform_player.js' %}?v=19"></script>
 </body>
 </html>

@@ -219,4 +219,40 @@ class TestModernViewsAndApi(TestCase):
         self.assertEqual(api_json.status_code, 200)
         self.assertIn('items', api_json.json())
 
+    def test_academic_graphers_history_and_community_views(self):
+        import os
+        from django.conf import settings
+        from django.contrib.auth.models import User
+        from telemeta.management.commands.telemeta_seed_demo import _synthesize_wav
+        from telemeta.util.dsp import render_grapher_png
+
+        # 1. Verify new academic MIR graphers (Scale Histogram, Onset/Rhythm, LTAS)
+        os.makedirs(settings.MEDIA_ROOT, exist_ok=True)
+        wav_path = os.path.join(settings.MEDIA_ROOT, 'test_academic_mir.wav')
+        try:
+            _synthesize_wav(wav_path, [440.0, 554.37, 659.25], duration_sec=2.0)
+            for gid in ('pitch_histogram', 'onset_rhythm', 'ltas_formant', 'spectrogram_log'):
+                png = render_grapher_png(wav_path, grapher_id=gid, width=600, height=180, fmax=4000, db_range=60, window='blackman', a4_hz=432)
+                self.assertTrue(png.startswith(b'\x89PNG'), f'Invalid PNG for {gid}')
+        finally:
+            if os.path.exists(wav_path):
+                os.remove(wav_path)
+
+        # 2. Verify full 9-chapter History of Ethnomusicology on /wiki/
+        wiki = self.client.get('/wiki/')
+        self.assertEqual(wiki.status_code, 200)
+        self.assertIn(b'Complete History', wiki.content)
+        self.assertIn(b'Alexander J. Ellis', wiki.content)
+        self.assertIn(b'Vergleichende Musikwissenschaft', wiki.content)
+        self.assertIn(b'Hungry Listening', wiki.content)
+
+        # 3. Verify Research Network, Scholar Directory, Member Profile, Workspaces, Messaging
+        u = User.objects.create_user(username='scholar_test', password='pw')
+        self.assertEqual(self.client.get('/community/').status_code, 200)
+        self.assertEqual(self.client.get('/members/directory/').status_code, 200)
+        self.assertEqual(self.client.get(f'/members/profile/{u.username}/').status_code, 200)
+        self.assertEqual(self.client.get('/workspaces/').status_code, 200)
+        self.assertEqual(self.client.get('/messages/').status_code, 200)
+
+
 
