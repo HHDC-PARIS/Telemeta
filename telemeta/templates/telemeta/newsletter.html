@@ -1,0 +1,101 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Telemeta Newsletter" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Members-Only Dispatch" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Telemeta Ethnomusicology Newsletter" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Stay informed with curated weekly ethnomusicology digests, monthly archival fieldwork reports, and instant alerts when new CREM-CNRS and world sound recordings enter the archive." %}
+  </p>
+</div>
+
+<div class="tm-detail-grid">
+  <div>
+    {% if user.is_authenticated %}
+    <div class="tm-panel">
+      <h2>{% trans "Manage Your Member Subscriptions" %}</h2>
+      <p style="font-size:0.88rem; color:var(--tm-ink-muted); margin-top:0;">
+        {% trans "Signed in as" %} <strong>{{ user.username }}</strong>{% if sub.email %} · <code>{{ sub.email }}</code>{% endif %}.
+        {% trans "Choose which Telemeta dispatches you want to receive, or unsubscribe anytime." %}
+      </p>
+      <form method="post" action="/newsletter/">
+        {% csrf_token %}
+        <div class="tm-field">
+          <label for="nl_email">{% trans "Delivery Email Address" %}</label>
+          <input id="nl_email" type="email" name="email" value="{{ sub.email }}" placeholder="researcher@institution.edu" required>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.75rem; margin:1.15rem 0;">
+          <label class="tm-nl-option">
+            <input type="checkbox" name="weekly" value="1"{% if sub.weekly %} checked{% endif %}>
+            <div>
+              <strong>{% trans "Weekly Ethnomusicology Digest" %}</strong>
+              <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Every Monday: top live dispatches from SEM, ICTMD, UCLA Review, and Library of Congress Folklife." %}</div>
+            </div>
+          </label>
+          <label class="tm-nl-option">
+            <input type="checkbox" name="monthly" value="1"{% if sub.monthly %} checked{% endif %}>
+            <div>
+              <strong>{% trans "Monthly Archival & Fieldwork Report" %}</strong>
+              <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Deep-dive essays on organology, microtonal MIR studies, and digital repatriation initiatives." %}</div>
+            </div>
+          </label>
+          <label class="tm-nl-option">
+            <input type="checkbox" name="new_content" value="1"{% if sub.new_content %} checked{% endif %}>
+            <div>
+              <strong>{% trans "New Recordings & Collections Alerts" %}</strong>
+              <div style="font-size:0.82rem; color:var(--tm-ink-muted);">{% trans "Immediate notification whenever new CREM-CNRS, Wikimedia Commons, or member field tapes are ingested." %}</div>
+            </div>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button type="submit" name="action" value="save" class="tm-btn tm-btn-primary">{% trans "Save Subscription Preferences" %}</button>
+          <button type="submit" name="action" value="unsubscribe_all" class="tm-btn">{% trans "Unsubscribe from All" %}</button>
+        </div>
+      </form>
+    </div>
+    {% else %}
+    <div class="tm-panel">
+      <h2>{% trans "Members-Only Subscription" %}</h2>
+      <p style="font-size:0.9rem; color:var(--tm-ink-muted); margin-top:0;">
+        {% trans "The Telemeta Weekly Digest, Monthly Fieldwork Report, and New Content Alerts are available exclusively to registered Telemeta members." %}
+      </p>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <a class="tm-btn tm-btn-primary" href="/members/?next=/newsletter/">{% trans "Become a Member" %}</a>
+        <a class="tm-btn" href="{% url 'telemeta-login' %}?next=/newsletter/">{% trans "Sign in" %}</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="tm-panel">
+      <h2>{% trans "Latest Issue Preview — Archive Highlights" %}</h2>
+      <div style="display:flex; flex-direction:column; gap:0.65rem;">
+        {% for item in latest_items %}
+        <div style="padding:0.65rem 0; border-bottom:1px solid var(--tm-border); display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+          <div style="min-width:0;">
+            <a href="{% url 'telemeta-item-detail' item.public_id %}" style="font-weight:650;">{{ item.title|default:item.public_id }}</a>
+            <div style="font-size:0.79rem; color:var(--tm-ink-muted);">{{ item.location|default:"Archive" }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %} · {{ item.collector|default:item.code|truncatewords:6 }}</div>
+          </div>
+          <a class="tm-btn tm-btn-sm" href="{% url 'telemeta-item-detail' item.public_id %}">{% trans "Open" %}</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="tm-panel">
+      <h3>{% trans "Newsletter Metrics" %}</h3>
+      <dl class="tm-dl">
+        <dt>{% trans "Subscribers" %}</dt><dd><strong>{{ subscriber_count }}</strong></dd>
+        <dt>{% trans "Catalog Size" %}</dt><dd><strong>{{ items_count }}</strong> {% trans "recordings" %}</dd>
+        <dt>{% trans "Cadence" %}</dt><dd>Weekly · Monthly · Instant</dd>
+      </dl>
+    </div>
+  </aside>
+</div>
+{% endblock %}

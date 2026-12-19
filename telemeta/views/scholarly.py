@@ -196,3 +196,77 @@ def members_access_view(request):
         'member_count': member_count,
         'recent_members': User.objects.order_by('-date_joined')[:8],
     })
+
+
+def _newsletter_path():
+    import os
+    from django.conf import settings
+    return os.path.join(getattr(settings, 'BASE_DIR', '.'), 'data', 'newsletter_subscriptions.json')
+
+
+def _load_newsletter_subs():
+    import json, os
+    path = _newsletter_path()
+    try:
+        if os.path.exists(path):
+            with open(path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {}
+
+
+def _save_newsletter_subs(subs):
+    import json, os
+    path = _newsletter_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(subs, f, indent=2)
+
+
+def newsletter_view(request):
+    """Members-only Telemeta Newsletter subscription management (weekly, monthly, new content)."""
+    subs = _load_newsletter_subs()
+    user_sub = {'email': '', 'weekly': True, 'monthly': True, 'new_content': True}
+    if request.user.is_authenticated:
+        saved = subs.get(request.user.username)
+        if saved:
+            user_sub = saved
+        else:
+            user_sub['email'] = request.user.email or f'{request.user.username}@telemeta.local'
+
+        if request.method == 'POST':
+            action = request.POST.get('action', 'save')
+            if action == 'unsubscribe_all':
+                user_sub = {
+                    'email': (request.POST.get('email') or user_sub['email']).strip(),
+                    'weekly': False,
+                    'monthly': False,
+                    'new_content': False,
+                }
+                subs[request.user.username] = user_sub
+                _save_newsletter_subs(subs)
+                messages.success(request, 'You have been unsubscribed from all Telemeta newsletters.')
+                return redirect('telemeta-newsletter')
+            else:
+                user_sub = {
+                    'email': (request.POST.get('email') or user_sub['email']).strip(),
+                    'weekly': request.POST.get('weekly') == '1',
+                    'monthly': request.POST.get('monthly') == '1',
+                    'new_content': request.POST.get('new_content') == '1',
+                }
+                subs[request.user.username] = user_sub
+                _save_newsletter_subs(subs)
+                messages.success(request, 'Your Telemeta newsletter preferences have been saved.')
+                return redirect('telemeta-newsletter')
+
+    active_subscribers = sum(
+        1 for v in subs.values() if v.get('weekly') or v.get('monthly') or v.get('new_content')
+    )
+    return render(request, 'telemeta/newsletter.html', {
+        'sub': user_sub,
+        'subscriber_count': active_subscribers,
+        'items_count': MediaItem.objects.count(),
+        'latest_items': MediaItem.objects.sound_public().select_related('location').order_by('-id')[:6],
+    })
+

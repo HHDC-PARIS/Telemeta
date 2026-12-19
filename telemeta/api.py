@@ -4,9 +4,9 @@
 import os
 import uuid
 from django.db.models import Q
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
-from django.urls import path
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import path, reverse as django_reverse
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -15,6 +15,8 @@ from rest_framework.reverse import reverse
 
 from telemeta.models import (
     MediaCollection,
+    MediaCorpus,
+    MediaFonds,
     MediaItem,
     MediaItemAnalysis,
     MediaItemMarker,
@@ -81,12 +83,84 @@ class MediaCollectionViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = 'code'
 
 
-@api_view(['GET'])
 def api_root(request):
-    return Response({
-        'items': reverse('api-item-list', request=request),
-        'collections': reverse('api-collection-list', request=request),
-        'search': reverse('api-search', request=request),
+    accept = request.META.get('HTTP_ACCEPT', '')
+    wants_html = (
+        request.GET.get('format') != 'json'
+        and 'text/html' in accept
+        and not accept.strip().startswith('application/json')
+    )
+    if wants_html:
+        sample = MediaItem.objects.exclude(file='').order_by('id').first() or MediaItem.objects.order_by('id').first()
+        sample_code = sample.code if sample else 'CNRSMH_I_1964_013_001_09'
+        endpoints = [
+            {
+                'method': 'GET',
+                'path': '/api/?format=json',
+                'desc': 'JSON root index of all Telemeta 2.0 REST API endpoints.',
+                'sample_url': '/api/?format=json',
+            },
+            {
+                'method': 'GET',
+                'path': '/api/items/',
+                'desc': 'Paginated catalog of all archival audio recordings with metadata & audio stream URLs.',
+                'sample_url': '/api/items/?format=json',
+            },
+            {
+                'method': 'GET',
+                'path': f'/api/items/{sample_code}/',
+                'desc': 'Single recording detail including MIR acoustic descriptors, collection & timecoded markers.',
+                'sample_url': f'/api/items/{sample_code}/?format=json',
+            },
+            {
+                'method': 'GET',
+                'path': '/api/collections/',
+                'desc': 'All archival collections, collectors, publication years, and item counts.',
+                'sample_url': '/api/collections/?format=json',
+            },
+            {
+                'method': 'GET',
+                'path': '/api/search/?q=<query>',
+                'desc': 'Accent-insensitive full-text search across recordings, collectors, instruments & countries.',
+                'sample_url': '/api/search/?q=gamelan&format=json',
+            },
+            {
+                'method': 'GET',
+                'path': f'/api/items/{sample_code}/markers/',
+                'desc': 'Timecoded ethnomusicological annotations & analytical markers for a recording.',
+                'sample_url': f'/api/items/{sample_code}/markers/?format=json',
+            },
+            {
+                'method': 'GET',
+                'path': f'/api/items/{sample_code}/markers/export/?format=eaf',
+                'desc': 'Export timecoded annotations in ELAN (.eaf) XML format (or ?format=csv).',
+                'sample_url': f'/api/items/{sample_code}/markers/export/?format=eaf',
+            },
+            {
+                'method': 'GET',
+                'path': f'/archives/items/{sample_code}/dc/xml/',
+                'desc': 'Dublin Core (OAI-DC) archival metadata XML record for digital libraries.',
+                'sample_url': f'/archives/items/{sample_code}/dc/xml/',
+            },
+            {
+                'method': 'GET',
+                'path': '/oai/?verb=Identify',
+                'desc': 'OAI-PMH 2.0 repository identification & harvesting endpoint (ListRecords, GetRecord).',
+                'sample_url': '/oai/?verb=Identify',
+            },
+        ]
+        return render(request, 'telemeta/api_portal.html', {
+            'items_count': MediaItem.objects.count(),
+            'collections_count': MediaCollection.objects.count(),
+            'corpus_count': MediaCorpus.objects.count(),
+            'fonds_count': MediaFonds.objects.count(),
+            'sample_item_code': sample_code,
+            'endpoints': endpoints,
+        })
+    return JsonResponse({
+        'items': request.build_absolute_uri(django_reverse('api-item-list')),
+        'collections': request.build_absolute_uri(django_reverse('api-collection-list')),
+        'search': request.build_absolute_uri(django_reverse('api-search')),
     })
 
 

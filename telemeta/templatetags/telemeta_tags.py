@@ -482,11 +482,7 @@ def cover_image(obj):
         pass
 
     cls_name = obj.__class__.__name__.lower()
-    v = '?v=11'
-    if 'fonds' in cls_name:
-        return base + 'fonds.jpg' + v
-    if 'corpus' in cls_name:
-        return base + 'corpus.jpg' + v
+    v = '?v=12'
 
     text = ' '.join([
         str(getattr(obj, 'code', '') or ''),
@@ -499,25 +495,25 @@ def cover_image(obj):
         return base + 'damascus.jpg' + v
     if any(k in text for k in ('tunisi', 'mezm', 'derwisch', 'maghreb')):
         return base + 'tunisia.jpg' + v
-    if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle')):
+    if any(k in text for k in ('maqam', 'iraq', 'oud', 'arab', 'sika', 'baghdad', 'middle', 'mena')):
         return base + 'maqam.jpg' + v
     if any(k in text for k in ('china', 'chine', 'kun ch', 'hsi-pi', 'pang-ts', 'pipa', 'guqin')):
         return base + 'china.jpg' + v
-    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang')):
+    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang', 'world')):
         return base + 'bali.jpg' + v
-    if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval')):
+    if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval', 'south_asia', 'south asia')):
         return base + 'india.jpg' + v
     if any(k in text for k in ('spain', 'espagne', 'flamenco', 'granadina', 'fandanguillo', 'guajira', 'andalus')):
         return base + 'spain.jpg' + v
     if any(k in text for k in ('iran', 'persian', 'setar', 'santur')):
         return base + 'iran.jpg' + v
-    if any(k in text for k in ('peru', 'ande', 'charango', 'quena')):
+    if any(k in text for k in ('peru', 'ande', 'charango', 'quena', 'americas', 'brazil', 'mexico')):
         return base + 'andes.jpg' + v
     if any(k in text for k in ('oiwake', 'hokkaido', 'matsumae', 'shamisen', 'nag-uta', 'ha-uta', 'urashima', 'umenimo', 'shinnai')):
         return base + 'oiwake.jpg' + v
     if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
         return base + 'koto.jpg' + v
-    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012')):
+    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012', 'fieldwork', 'cameroon')):
         return base + 'guinea.jpg' + v
     if any(k in text for k in ('hungary', 'hongrie', 'csenki', '1964_013')):
         return base + 'hungary.jpg' + v
@@ -529,6 +525,6 @@ def cover_image(obj):
         return base + 'griot.jpg' + v
     if any(k in text for k in ('mali', 'kora', 'africa', 'bamako', 'duga')):
         return base + 'kora.jpg' + v
-    if 'crem' in text:
+    if 'fonds' in cls_name or 'crem' in text:
         return base + 'fonds.jpg' + v
     return base + 'corpus.jpg' + v

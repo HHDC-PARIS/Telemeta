@@ -32,8 +32,8 @@
     {% for item in object_list %}
     <tr>
       <td>
-        <div style="display:flex; align-items:center; gap:0.8rem;">
-          <img src="{{ item|cover_image }}" alt="" style="width:54px; height:38px; object-fit:cover; border-radius:8px; border:1px solid var(--tm-border); flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:0.95rem;">
+          <img src="{{ item|cover_image }}" alt="" class="tm-item-list-thumb" style="width:92px; height:56px; object-fit:cover; border-radius:0; border:1px solid var(--tm-border); flex-shrink:0;">
           <a href="{% url 'telemeta-item-detail' item.public_id %}" style="color:var(--tm-ink); font-weight:600;">{{ item.title|default:item.public_id }}</a>
         </div>
       </td>

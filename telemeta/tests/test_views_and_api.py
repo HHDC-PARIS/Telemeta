@@ -203,3 +203,20 @@ class TestModernViewsAndApi(TestCase):
         self.assertEqual(members.status_code, 200)
         self.assertIn(b'Members-Only', members.content)
 
+    def test_newsletter_and_api_portal_html(self):
+        nl = self.client.get('/newsletter/')
+        self.assertEqual(nl.status_code, 200)
+        self.assertIn(b'Telemeta Newsletter', nl.content)
+
+        # Browser HTML request to /api/ renders integrated API Portal with sidebar navigation
+        api_html = self.client.get('/api/', HTTP_ACCEPT='text/html,application/xhtml+xml')
+        self.assertEqual(api_html.status_code, 200)
+        self.assertIn(b'Telemeta 2.0 API', api_html.content)
+        self.assertIn(b'tm-sidebar', api_html.content)
+
+        # Explicit ?format=json returns pure JSON
+        api_json = self.client.get('/api/?format=json', HTTP_ACCEPT='text/html')
+        self.assertEqual(api_json.status_code, 200)
+        self.assertIn('items', api_json.json())
+
+

@@ -1,0 +1,100 @@
+{% extends "telemeta/base.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Developer & Researcher API Portal" %}{% endblock %}
+
+{% block content %}
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Open Interoperability · REST & OAI-PMH 2.0" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Telemeta 2.0 API & Harvesting Portal" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Programmatic access to archival recordings, Dublin Core XML metadata, MIR acoustic descriptors, timecoded ELAN (.eaf) annotations, and OAI-PMH 2.0 library harvesting." %}
+  </p>
+  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1rem;">
+    <a class="tm-btn tm-btn-sm tm-btn-primary" href="/api/?format=json" target="_blank">Raw JSON Index ↗</a>
+    <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/oai/?verb=Identify" target="_blank">OAI-PMH Identify ↗</a>
+    <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/">{% trans "← Back to Home" %}</a>
+  </div>
+</div>
+
+<div class="tm-kpi-strip" style="margin-bottom:1.5rem;">
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "API Version" %}</div>
+    <div class="tm-kpi-val">v2.0</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Indexed Items" %}</div>
+    <div class="tm-kpi-val">{{ items_count }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Collections" %}</div>
+    <div class="tm-kpi-val">{{ collections_count }}</div>
+  </div>
+  <div class="tm-kpi-tile">
+    <div class="tm-kpi-label">{% trans "Protocols" %}</div>
+    <div class="tm-kpi-val" style="font-size:1rem;">REST · OAI-PMH · ELAN</div>
+  </div>
+</div>
+
+<!-- Interactive Endpoint Table & Live JSON Tester -->
+<div class="tm-panel">
+  <h2>{% trans "Live REST & Archival Endpoints" %}</h2>
+  <table class="tm-table" style="border:none; box-shadow:none;">
+    <thead>
+      <tr>
+        <th style="width:90px;">Method</th>
+        <th>Endpoint</th>
+        <th>Description</th>
+        <th style="width:150px; text-align:right;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ep in endpoints %}
+      <tr>
+        <td><span class="tm-badge tm-badge-accent tm-badge-mono">{{ ep.method }}</span></td>
+        <td><code style="font-size:0.84rem;">{{ ep.path }}</code></td>
+        <td style="color:var(--tm-ink-muted); font-size:0.86rem;">{{ ep.desc }}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <button type="button" class="tm-btn tm-btn-sm" data-api-try="{{ ep.sample_url }}">Try Live</button>
+          <a class="tm-btn tm-btn-sm" href="{{ ep.sample_url }}" target="_blank">↗</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="tm-panel">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+    <h2 style="margin:0;">{% trans "Interactive JSON Response Inspector" %}</h2>
+    <code id="tm-api-active-url" style="font-size:0.8rem; color:var(--tm-accent);">/api/items/?format=json</code>
+  </div>
+  <pre id="tm-api-output" style="margin:0; padding:1rem; background:#090c14; color:#e2e8f0; border:1px solid rgba(255,255,255,0.12); overflow:auto; max-height:360px; font-family:var(--tm-mono); font-size:0.8rem; line-height:1.5;">Click "Try Live" on any endpoint above to inspect its live response here.</pre>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var out = document.getElementById('tm-api-output');
+  var urlEl = document.getElementById('tm-api-active-url');
+  function runEndpoint(u) {
+    if (!out) return;
+    if (urlEl) urlEl.textContent = u;
+    out.textContent = 'Fetching ' + u + ' ...';
+    fetch(u, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+      .then(function (r) { return r.text().then(function (t) { return { status: r.status, text: t }; }); })
+      .then(function (res) {
+        try {
+          out.textContent = JSON.stringify(JSON.parse(res.text), null, 2);
+        } catch (e) {
+          out.textContent = res.text.slice(0, 4000);
+        }
+      })
+      .catch(function (err) { out.textContent = 'Request failed: ' + err.message; });
+  }
+  document.querySelectorAll('[data-api-try]').forEach(function (btn) {
+    btn.addEventListener('click', function () { runEndpoint(btn.dataset.apiTry); });
+  });
+  runEndpoint('/api/items/?format=json');
+});
+</script>
+{% endblock %}

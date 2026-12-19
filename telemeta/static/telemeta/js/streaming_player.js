@@ -377,7 +377,7 @@
       }
     });
 
-    // 2. Main Page Featured Hero Slider
+    // 2. Main Page Featured Hero Slider (Continuous smooth cross-fade + progress bar)
     document.querySelectorAll('[data-hero-slider]').forEach(function (slider) {
       var slides = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-slide]'));
       var dots = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-dot]'));
@@ -387,16 +387,27 @@
 
       var idx = 0;
       var timer = null;
+      var INTERVAL_MS = 5500;
+
+      function restartDotProgress(activeDot) {
+        dots.forEach(function (d) { d.classList.remove('is-progressing'); });
+        if (activeDot) {
+          void activeDot.offsetWidth;
+          activeDot.classList.add('is-progressing');
+        }
+      }
 
       function goTo(n) {
         idx = (n + slides.length) % slides.length;
         slides.forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
         dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+        restartDotProgress(dots[idx]);
       }
 
       function startAuto() {
         stopAuto();
-        timer = window.setInterval(function () { goTo(idx + 1); }, 6500);
+        restartDotProgress(dots[idx]);
+        timer = window.setInterval(function () { goTo(idx + 1); }, INTERVAL_MS);
       }
 
       function stopAuto() {
@@ -409,8 +420,11 @@
         d.addEventListener('click', function () { goTo(i); startAuto(); });
       });
 
-      slider.addEventListener('mouseenter', stopAuto);
-      slider.addEventListener('mouseleave', startAuto);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopAuto();
+        else startAuto();
+      });
+
       startAuto();
     });
 
@@ -433,20 +447,33 @@
 })();
 
 
-/* Sticky Topbar Idle Dim on Scroll + Interactive UI Tabs */
+/* Theme Switcher (Concept B Midnight Studio default <-> Concept A Light Gallery) + Interactive UI Tabs */
 (function () {
   'use strict';
 
   document.addEventListener('DOMContentLoaded', function () {
-    // 1. Sticky Topbar subtle dim while scrolling (brightens immediately on hover/focus)
-    var topbar = document.querySelector('.tm-topbar');
-    if (topbar) {
-      var onScroll = function () {
-        topbar.classList.toggle('is-scrolled', window.scrollY > 40);
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+    // 1. Theme Switcher
+    var themeBtns = document.querySelectorAll('[data-theme-toggle]');
+    function syncThemeLabels() {
+      var isLight = document.body.classList.contains('tm-theme-light');
+      document.querySelectorAll('[data-theme-label]').forEach(function (el) {
+        el.textContent = isLight ? 'Switch to Midnight Studio' : 'Switch to Light Gallery';
+      });
     }
+    try {
+      if (localStorage.getItem('tm_ui_theme') === 'light') {
+        document.body.classList.add('tm-theme-light');
+      }
+    } catch (e) {}
+    syncThemeLabels();
+
+    themeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isLight = document.body.classList.toggle('tm-theme-light');
+        try { localStorage.setItem('tm_ui_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+        syncThemeLabels();
+      });
+    });
 
     // 2. Interactive Tab Containers (Item Inspector & Ethnomusicology Wiki)
     document.querySelectorAll('[data-ui-tabs]').forEach(function (tabBar) {

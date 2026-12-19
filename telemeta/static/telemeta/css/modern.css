@@ -2402,40 +2402,346 @@ body.tm-dock-hidden .tm-queue-drawer {
 
 
 /* ================================================================
-   STICKY IDLE-DIMMING TOPBAR, EDITORIAL BANNERS, KPI STRIPS & MODERN TABS
+   2026 TELEMETA 2.0 ARCHITECTURAL DESIGN SYSTEM
+   Concept B: Midnight Studio Pro (Default) + Concept A: Light Gallery Toggle
+   - Single consistent sans-serif typography across every page
+   - Static topbar (scrolls away cleanly, no sticky lock, no idle dimming)
+   - Sharp 0px architectural corners everywhere EXCEPT the Audio Player
+   - Continuous smooth Hero Slider cross-fade with live progress indicator
    ================================================================ */
+:root {
+  --tm-font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  --tm-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  --tm-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Concept B: Midnight Studio Pro (Default) */
+  --tm-bg: #0b0d12;
+  --tm-bg-wash:
+    radial-gradient(ellipse 68% 48% at 15% -8%, rgba(227, 97, 43, 0.14), transparent 58%),
+    radial-gradient(ellipse 60% 45% at 92% 4%, rgba(56, 189, 248, 0.11), transparent 56%),
+    linear-gradient(180deg, #0b0d12 0%, #0e1118 100%);
+  --tm-surface: #131722;
+  --tm-surface-solid: #131722;
+  --tm-surface-alt: #181e2c;
+  --tm-border: rgba(255, 255, 255, 0.09);
+  --tm-border-strong: rgba(255, 255, 255, 0.16);
+  --tm-ink: #f8fafc;
+  --tm-ink-muted: #cbd5e1;
+  --tm-ink-subtle: #94a3b8;
+  --tm-accent: #e86a33;
+  --tm-accent-bright: #f27b47;
+  --tm-accent-hover: #ff8c5a;
+  --tm-accent-soft: rgba(232, 106, 51, 0.16);
+  --tm-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --tm-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+  --tm-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+
+/* Concept A: Light Architectural Gallery (via Theme Toggle) */
+body.tm-theme-light {
+  --tm-bg: #f6f5f2;
+  --tm-bg-wash:
+    linear-gradient(rgba(17, 20, 28, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 20, 28, 0.032) 1px, transparent 1px),
+    linear-gradient(180deg, #f6f5f2 0%, #efede8 100%);
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+  --tm-surface: #ffffff;
+  --tm-surface-solid: #ffffff;
+  --tm-surface-alt: #f1efe9;
+  --tm-border: rgba(17, 20, 28, 0.11);
+  --tm-border-strong: rgba(17, 20, 28, 0.20);
+  --tm-ink: #11141c;
+  --tm-ink-muted: #3b4252;
+  --tm-ink-subtle: #64748b;
+  --tm-accent: #c84b18;
+  --tm-accent-bright: #e3612b;
+  --tm-accent-hover: #a63b10;
+  --tm-accent-soft: rgba(200, 75, 24, 0.10);
+  --tm-shadow-sm: 0 2px 10px rgba(17, 20, 28, 0.05);
+  --tm-shadow: 0 10px 28px rgba(17, 20, 28, 0.08);
+  --tm-shadow-lg: 0 20px 50px rgba(17, 20, 28, 0.14);
+}
+
+/* Enforce Single Consistent Typography Across All Pages */
+body, h1, h2, h3, h4, h5, h6, p, a, button, input, select, textarea, table, th, td, dl, dt, dd {
+  font-family: var(--tm-font);
+}
+code, pre, .tm-badge-mono, .tm-timecode {
+  font-family: var(--tm-mono) !important;
+}
+
+/* Static Topbar — Scrolls Away Cleanly, Zero Idle Dimming */
 .tm-topbar {
-  transition: opacity 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  position: static !important;
+  top: auto !important;
+  opacity: 1 !important;
+  background: var(--tm-surface) !important;
+  border-bottom: 1px solid var(--tm-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-.tm-topbar.is-scrolled {
-  opacity: 0.62;
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+.tm-hamburger-btn {
+  background: var(--tm-surface-alt) !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  color: var(--tm-ink) !important;
+}
+.tm-hamburger-btn:hover {
+  background: var(--tm-accent) !important;
+  border-color: var(--tm-accent) !important;
+  color: #ffffff !important;
 }
 
-.tm-topbar.is-scrolled:hover,
-.tm-topbar.is-scrolled:focus-within {
-  opacity: 1;
+.tm-topbar-search {
+  background: var(--tm-surface-alt) !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  color: var(--tm-ink) !important;
+}
+.tm-topbar-search input {
+  color: var(--tm-ink) !important;
+}
+.tm-topbar-search input::placeholder {
+  color: var(--tm-ink-subtle) !important;
 }
 
-/* High-Contrast Architectural Editorial Banner (Wiki, Feed, Guide, Members) */
+.tm-chip {
+  background: var(--tm-surface-alt) !important;
+  border: 1px solid var(--tm-border) !important;
+  color: var(--tm-ink-muted) !important;
+}
+.tm-chip:hover {
+  background: var(--tm-accent) !important;
+  border-color: var(--tm-accent) !important;
+  color: #ffffff !important;
+}
+
+/* Left Architectural Sidebar */
+.tm-sidebar {
+  background: #0e121b !important;
+  border-right: 1px solid var(--tm-border) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+body.tm-theme-light .tm-sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid var(--tm-border) !important;
+}
+
+.tm-sidebar-brand {
+  border-bottom: 1px solid var(--tm-border) !important;
+}
+.tm-brand-title {
+  color: var(--tm-ink) !important;
+}
+.tm-brand-sub {
+  color: var(--tm-ink-subtle) !important;
+}
+.tm-side-label {
+  color: var(--tm-ink-subtle) !important;
+  letter-spacing: 0.1em;
+}
+.tm-side-nav a {
+  color: var(--tm-ink-muted) !important;
+  border-left: 2px solid transparent;
+}
+.tm-side-nav a:hover {
+  color: var(--tm-ink) !important;
+  background: var(--tm-surface-alt) !important;
+}
+.tm-side-nav a.active {
+  color: var(--tm-ink) !important;
+  background: var(--tm-accent-soft) !important;
+  border-left: 2px solid var(--tm-accent) !important;
+}
+.tm-side-footer {
+  border-top: 1px solid var(--tm-border) !important;
+  color: var(--tm-ink-subtle) !important;
+}
+.tm-side-footer strong {
+  color: var(--tm-ink) !important;
+}
+
+.tm-theme-toggle {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--tm-border-strong);
+  border-radius: 0 !important;
+  background: var(--tm-surface-alt);
+  color: var(--tm-ink);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.tm-theme-toggle:hover {
+  background: var(--tm-accent);
+  border-color: var(--tm-accent);
+  color: #ffffff;
+}
+
+/* Panels, Cards, Tables & Controls in Midnight Studio & Light Gallery */
+.tm-panel,
+.tm-card,
+.tm-stat-card,
+.tm-tracklist,
+.tm-table {
+  background: var(--tm-surface) !important;
+  border: 1px solid var(--tm-border) !important;
+  color: var(--tm-ink) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.tm-table th {
+  background: var(--tm-surface-alt) !important;
+  color: var(--tm-ink-subtle) !important;
+  border-bottom: 1px solid var(--tm-border-strong) !important;
+}
+.tm-table td {
+  color: var(--tm-ink-muted) !important;
+  border-bottom: 1px solid var(--tm-border) !important;
+}
+.tm-table tr:hover td {
+  background: var(--tm-surface-alt) !important;
+}
+
+.tm-btn {
+  background: var(--tm-surface-alt);
+  border: 1px solid var(--tm-border-strong);
+  color: var(--tm-ink);
+}
+.tm-btn:hover {
+  border-color: var(--tm-accent);
+  color: var(--tm-accent-bright);
+}
+.tm-btn-primary {
+  background: var(--tm-accent) !important;
+  border-color: var(--tm-accent) !important;
+  color: #ffffff !important;
+}
+.tm-btn-primary:hover {
+  background: var(--tm-accent-bright) !important;
+  border-color: var(--tm-accent-bright) !important;
+  color: #ffffff !important;
+}
+
+.tm-badge {
+  background: var(--tm-surface-alt);
+  border: 1px solid var(--tm-border);
+  color: var(--tm-ink-muted);
+}
+.tm-badge-accent {
+  background: var(--tm-accent-soft) !important;
+  border-color: rgba(232, 106, 51, 0.35) !important;
+  color: var(--tm-accent-bright) !important;
+}
+
+.tm-field input,
+.tm-field select,
+.tm-field textarea {
+  background: var(--tm-surface-alt) !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  color: var(--tm-ink) !important;
+}
+.tm-field input:focus,
+.tm-field select:focus,
+.tm-field textarea:focus {
+  border-color: var(--tm-accent) !important;
+  outline: none;
+}
+
+.tm-section-title,
+.tm-card-title,
+.tm-album-title,
+.tm-track-title {
+  color: var(--tm-ink) !important;
+}
+.tm-meta,
+.tm-card-sub,
+.tm-album-sub,
+.tm-track-sub {
+  color: var(--tm-ink-subtle) !important;
+}
+
+.tm-shelf-arrow {
+  background: var(--tm-surface) !important;
+  border: 1px solid var(--tm-border-strong) !important;
+  color: var(--tm-ink) !important;
+}
+.tm-shelf-arrow:hover {
+  background: var(--tm-accent) !important;
+  border-color: var(--tm-accent) !important;
+  color: #ffffff !important;
+}
+
+/* Smooth Automatic Hero Slider with Live Progress Indicator */
+@keyframes tmSlideProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.tm-hero-slides {
+  background: #090b10 !important;
+  border: 1px solid var(--tm-border) !important;
+}
+.tm-hero-slide {
+  will-change: opacity;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease !important;
+}
+.tm-hero-photo {
+  will-change: transform;
+  transform: scale(1.06);
+  transition: transform 6.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.tm-hero-slide.is-active .tm-hero-photo {
+  transform: scale(1);
+}
+.tm-slider-dot {
+  position: relative;
+  overflow: hidden;
+  width: 28px !important;
+  height: 4px !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+.tm-slider-dot.is-active {
+  width: 48px !important;
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+.tm-slider-dot.is-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tm-accent-bright);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.tm-slider-dot.is-active.is-progressing::after {
+  animation: tmSlideProgress 5.5s linear forwards;
+}
+
+/* High-Contrast Architectural Editorial Banner (Wiki, Feed, Guide, Members, Newsletter, API) */
 .tm-editorial-banner {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 88% 20%, rgba(232, 106, 51, 0.24), transparent 46%),
-    radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.16), transparent 48%),
-    linear-gradient(135deg, #0b0f19 0%, #151e32 60%, #1d263b 100%);
+    radial-gradient(circle at 88% 20%, rgba(232, 106, 51, 0.22), transparent 46%),
+    radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.14), transparent 48%),
+    linear-gradient(135deg, #10141f 0%, #161d2e 60%, #1c2438 100%);
   color: #ffffff;
-  padding: 2.25rem 2.4rem;
+  padding: 2.15rem 2.35rem;
   margin-bottom: 1.5rem;
+  border: 1px solid var(--tm-border);
   border-left: 4px solid var(--tm-accent-bright);
-  box-shadow: var(--tm-shadow-lg);
+  box-shadow: var(--tm-shadow);
 }
 
 .tm-editorial-title {
   margin: 0.35rem 0 0.55rem;
-  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-size: clamp(1.65rem, 2.7vw, 2.3rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.12;
@@ -2444,8 +2750,8 @@ body.tm-dock-hidden .tm-queue-drawer {
 
 .tm-editorial-lead {
   margin: 0;
-  color: rgba(226, 232, 240, 0.86);
-  max-width: 760px;
+  color: rgba(226, 232, 240, 0.88);
+  max-width: 780px;
   font-size: 0.94rem;
   line-height: 1.62;
 }
@@ -2459,9 +2765,8 @@ body.tm-dock-hidden .tm-queue-drawer {
 
 .tm-kpi-tile {
   background: var(--tm-surface);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  border-top: 2px solid var(--tm-ink);
+  border: 1px solid var(--tm-border);
+  border-top: 2px solid var(--tm-accent);
   padding: 1rem 1.15rem;
   box-shadow: var(--tm-shadow-sm);
 }
@@ -2469,7 +2774,7 @@ body.tm-dock-hidden .tm-queue-drawer {
 .tm-kpi-label {
   font-size: 0.71rem;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   font-weight: 700;
   color: var(--tm-ink-subtle);
   margin-bottom: 0.28rem;
@@ -2488,7 +2793,7 @@ body.tm-dock-hidden .tm-queue-drawer {
   display: flex;
   gap: 0.25rem;
   flex-wrap: wrap;
-  border-bottom: 2px solid rgba(15, 23, 42, 0.10);
+  border-bottom: 1px solid var(--tm-border-strong);
   margin-bottom: 1.25rem;
 }
 
@@ -2497,7 +2802,7 @@ body.tm-dock-hidden .tm-queue-drawer {
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
+  margin-bottom: -1px;
   padding: 0.72rem 1.15rem;
   font-family: inherit;
   font-size: 0.88rem;
@@ -2509,13 +2814,13 @@ body.tm-dock-hidden .tm-queue-drawer {
 
 .tm-ui-tab:hover {
   color: var(--tm-ink);
-  background: rgba(15, 23, 42, 0.04);
+  background: var(--tm-surface-alt);
 }
 
 .tm-ui-tab.is-active {
-  color: var(--tm-accent);
-  border-bottom-color: var(--tm-accent);
-  background: rgba(200, 75, 24, 0.06);
+  color: var(--tm-accent-bright);
+  border-bottom-color: var(--tm-accent-bright);
+  background: var(--tm-accent-soft);
 }
 
 .tm-tab-pane {
@@ -2525,4 +2830,96 @@ body.tm-dock-hidden .tm-queue-drawer {
 
 .tm-tab-pane.is-active {
   display: block;
+}
+
+/* Newsletter Cadence Option Rows */
+.tm-nl-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--tm-border);
+  background: var(--tm-surface-alt);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.tm-nl-option:hover {
+  border-color: var(--tm-accent);
+}
+.tm-nl-option input[type="checkbox"] {
+  margin-top: 0.2rem;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--tm-accent);
+  flex-shrink: 0;
+}
+
+/* Large Sharp Vignettes on Audio Items Page */
+.tm-item-list-thumb {
+  width: 92px !important;
+  height: 56px !important;
+  border-radius: 0 !important;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--tm-border-strong) !important;
+}
+
+/* Ensure Alerts & Geo/Facet elements look crisp in dark + light themes */
+.tm-alert {
+  background: var(--tm-surface-alt);
+  border: 1px solid var(--tm-border-strong);
+  border-left: 3px solid var(--tm-accent);
+  color: var(--tm-ink);
+}
+.tm-facet-link {
+  color: var(--tm-ink-muted);
+  border-bottom: 1px solid var(--tm-border);
+}
+.tm-facet-link:hover {
+  background: var(--tm-surface-alt);
+  color: var(--tm-ink);
+}
+
+/* Crisp High-Contrast Headings & Metadata Lists in Midnight Studio & Light Gallery */
+.tm-panel h1,
+.tm-panel h2,
+.tm-panel h3,
+.tm-panel h4,
+.tm-card h1,
+.tm-card h2,
+.tm-card h3,
+.tm-main > h1,
+.tm-main > h2,
+.tm-dl dt,
+.tm-dl dd,
+.tm-nl-option strong {
+  color: var(--tm-ink) !important;
+}
+.tm-panel p,
+.tm-panel li,
+.tm-card p {
+  color: var(--tm-ink-muted);
+}
+.tm-dl dt {
+  color: var(--tm-ink-subtle) !important;
+}
+.tm-editorial-banner h1,
+.tm-editorial-banner h2,
+.tm-editorial-banner p,
+.tm-hero-overlay h1,
+.tm-hero-overlay h2,
+.tm-hero-overlay p {
+  color: #ffffff !important;
+}
+.tm-editorial-banner .tm-editorial-lead {
+  color: rgba(226, 232, 240, 0.90) !important;
+}
+
+/* Hide redundant horizontal scrollbars on streaming carousels */
+.tm-shelf {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.tm-shelf::-webkit-scrollbar {
+  display: none;
 }
