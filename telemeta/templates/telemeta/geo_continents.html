@@ -295,7 +295,10 @@
         p.addEventListener('mouseenter', function (ev) { setHoverState(m.name, true); showTooltip(m, ev.clientX, ev.clientY); });
         p.addEventListener('mousemove', function (ev) { showTooltip(m, ev.clientX, ev.clientY); });
         p.addEventListener('mouseleave', function () { setHoverState(m.name, false); hideTooltip(); });
-        p.addEventListener('click', function () { if (!didDrag) window.location.href = m.url; });
+        p.addEventListener('click', function () {
+          if (didDrag) return;
+          if (window.tmPjaxNavigate) { window.tmPjaxNavigate(m.url); } else { window.location.href = m.url; }
+        });
       }
       frag.appendChild(p);
     });
@@ -323,7 +326,10 @@
       g.addEventListener('mouseenter', function (ev) { setHoverState(m.name, true); showTooltip(m, ev.clientX, ev.clientY); });
       g.addEventListener('mousemove', function (ev) { showTooltip(m, ev.clientX, ev.clientY); });
       g.addEventListener('mouseleave', function () { setHoverState(m.name, false); hideTooltip(); });
-      g.addEventListener('click', function () { if (!didDrag) window.location.href = m.url; });
+      g.addEventListener('click', function () {
+        if (didDrag) return;
+        if (window.tmPjaxNavigate) { window.tmPjaxNavigate(m.url); } else { window.location.href = m.url; }
+      });
       pfrag.appendChild(g);
     });
     pinsLayer.innerHTML = '';
@@ -362,7 +368,7 @@
     });
   });
 
-  // Smooth click-drag panning when zoomed in
+  // Smooth click-drag panning when zoomed in (with automatic cleanup on PJAX unload)
   var dragging = false, didDrag = false, startX = 0, startY = 0, startVb = null;
   stage.addEventListener('pointerdown', function (ev) {
     if (vb[2] >= 1180) return;
@@ -370,7 +376,12 @@
     startX = ev.clientX; startY = ev.clientY; startVb = vb.slice();
     stage.style.cursor = 'grabbing';
   });
-  window.addEventListener('pointermove', function (ev) {
+  function onPointerMove(ev) {
+    if (!document.body.contains(stage)) {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      return;
+    }
     if (!dragging) return;
     var dx = ev.clientX - startX;
     var dy = ev.clientY - startY;
@@ -381,14 +392,21 @@
       startVb[1] - dy * (startVb[3] / rect.height),
       startVb[2], startVb[3]
     ]);
-  });
-  window.addEventListener('pointerup', function () {
+  }
+  function onPointerUp() {
+    if (!document.body.contains(stage)) {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      return;
+    }
     if (dragging) {
       dragging = false;
       stage.style.cursor = vb[2] < 1180 ? 'grab' : 'default';
       setTimeout(function () { didDrag = false; }, 30);
     }
-  });
+  }
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
 
   if (window.__tmWorld110m) {
     renderWorld(window.__tmWorld110m);

@@ -1,24 +1,16 @@
 /* ==========================================================================
    TELEMETA 2.0 — CONCEPT B: MIDNIGHT STUDIO PRO (+ LIGHT GALLERY TOGGLE)
    Clean from-scratch architectural stylesheet. Zero legacy overrides.
-   - Smooth cross-document page transitions (@view-transition)
+   - Zero-flash PJAX soft navigation inside persistent dark shell
    - Display Headings: Barlow Condensed 700 Uppercase
    - UI & Body: Inter 400-700 | Technical Data: Monospace
    ========================================================================== */
-@view-transition { navigation: auto; }
-
-::view-transition-old(tm-sidebar),
-::view-transition-new(tm-sidebar),
-::view-transition-old(tm-dock),
-::view-transition-new(tm-dock),
-::view-transition-old(tm-mini),
-::view-transition-new(tm-mini) {
-  animation: none;
+html {
+  background: var(--tm-bg, #0a0c11);
 }
-::view-transition-old(tm-main) { animation: 160ms ease-out both tmPageOut; }
-::view-transition-new(tm-main) { animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both tmPageIn; }
-@keyframes tmPageOut { from { opacity: 1; } to { opacity: 0; } }
-@keyframes tmPageIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+html.tm-light-init {
+  background: #f6f7f9;
+}
 
 :root {
   --tm-bg: #0a0c11;
@@ -1895,11 +1887,19 @@ body.tm-dock-hidden .tm-mini-player {
    ALWAYS-VISIBLE DOCK HIDE/MINI-PLAYER & 2026 SUBPAGE STUDIO POLISH
    ========================================================================== */
 .tm-main {
-  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 .tm-main.is-transitioning {
-  opacity: 0.78;
+  opacity: 0.42;
+  transform: translateY(2px);
   pointer-events: none;
+  transition-duration: 110ms;
+}
+.tm-main.is-entering {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: none;
 }
 
 .tm-pjax-bar {
