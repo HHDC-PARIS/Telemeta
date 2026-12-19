@@ -6,162 +6,164 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block head_title %}{% organization %}{% endblock %} — Telemeta</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c84b18'/%3E%3Cpath d='M7 16v0M11 11v10M16 6v20M21 12v8M25 16v0' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=19">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=21">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
 <body class="tm-app-body">
   <div class="tm-sidebar-backdrop" data-sidebar-backdrop></div>
   <div class="tm-app-shell">
-    <!-- Left Architectural Sidebar -->
+    <!-- Left Architectural Sidebar (Concept B Midnight Studio) -->
     <aside class="tm-sidebar" id="tm-sidebar" aria-label="Archive navigation">
-      <a class="tm-sidebar-brand" href="{% url 'telemeta-home' %}">
-        <span class="tm-brand-badge" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M4 12v0"/><path d="M8 8v8"/><path d="M12 4v16"/><path d="M16 9v6"/><path d="M20 12v0"/>
-          </svg>
-        </span>
-        <div>
-          <div class="tm-brand-title">{% organization %}</div>
-          <div class="tm-brand-sub">Ethnomusicology Studio</div>
+      <div class="tm-sidebar-top">
+        <a class="tm-sidebar-brand tm-concept-b-brand" href="{% url 'telemeta-home' %}">
+          <div class="tm-brand-wordmark">TELEMETA 2.0</div>
+          <div class="tm-brand-sub">ETHNOMUSICOLOGY ARCHIVE &amp; RESEARCH PLATFORM</div>
+        </a>
+        <div class="tm-inst-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+          <span>CREM-CNRS ARCHIVE · OAI-PMH · UNESCO</span>
         </div>
-      </a>
+      </div>
 
       <nav class="tm-side-nav">
         <div class="tm-side-group">
           <div class="tm-side-label">{% trans "Discover" %}</div>
           <a href="{% url 'telemeta-home' %}"{% if request.path == '/' %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             <span>{% trans "Home" %}</span>
           </a>
           <a href="{% url 'haystack_search' %}"{% if '/search' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span>{% trans "Search" %}</span>
           </a>
           <a href="{% url 'telemeta-geo-continents' %}"{% if '/geo' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span>{% trans "Geo Atlas" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>{% trans "Sonic Atlas" %}</span>
           </a>
         </div>
 
         <div class="tm-side-group">
           <div class="tm-side-label">{% trans "Ethnomusicology" %}</div>
           <a href="/wiki/"{% if '/wiki' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>{% trans "Wiki & Syllabus" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>{% trans "Research Wiki & History" %}</span>
           </a>
           <a href="/feed/"{% if '/feed' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
-            <span>{% trans "Research Feed" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+            <span>{% trans "Field Research Feed" %}</span>
           </a>
           <a href="/guide/"{% if '/guide' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>{% trans "Using Telemeta" %}</span>
           </a>
           <a href="/newsletter/"{% if '/newsletter' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <span>{% trans "Newsletter" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>{% trans "Archival Newsletter" %}</span>
           </a>
         </div>
 
         <div class="tm-side-group">
           <div class="tm-side-label">{% trans "Library" %}</div>
           <a href="{% url 'telemeta-items' %}"{% if '/archives/items' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            <span>{% trans "Recordings" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>{% trans "Field Recordings" %}</span>
           </a>
           <a href="{% url 'telemeta-collections' %}"{% if '/archives/collections' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            <span>{% trans "Collections" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>{% trans "Archive Collections" %}</span>
           </a>
           <a href="/archives/corpus/"{% if '/archives/corpus' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>{% trans "Corpus" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>{% trans "Regional Corpus" %}</span>
           </a>
           <a href="/archives/fonds/"{% if '/archives/fonds' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            <span>{% trans "Fonds" %}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>{% trans "Institutional Fonds" %}</span>
           </a>
         </div>
 
         <div class="tm-side-group">
           <div class="tm-side-label">{% trans "Research Studio" %}</div>
           <a href="/community/"{% if '/community' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>{% trans "Research Network" %}</span>
           </a>
           <a href="/workspaces/"{% if '/workspaces' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
             <span>{% trans "Workspaces" %}</span>
           </a>
           <a href="/members/directory/"{% if '/members/directory' in request.path or '/members/profile' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span>{% trans "Scholar Profiles" %}</span>
           </a>
           <a href="/messages/"{% if '/messages' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span>{% trans "Messaging" %}</span>
           </a>
           <a href="{% url 'telemeta-item-upload' %}"{% if '/workbench/upload' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>{% trans "Upload Audio" %}</span>
           </a>
           <a href="/members/"{% if request.path == '/members/' %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>{% trans "Members Access" %}</span>
           </a>
           <a href="/api/"{% if '/api/' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             <span>{% trans "API Portal" %}</span>
           </a>
-          {% if user.is_authenticated %}
-          <a href="/members/profile/{{ user.username }}/">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/></svg>
-            <span>{% trans "My Profile" %} ({{ user.username }})</span>
-          </a>
-          <a href="{% url 'telemeta-logout' %}">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>{% trans "Logout" %}</span>
-          </a>
-          {% else %}
-          <a href="{% url 'telemeta-login' %}"{% if '/login' in request.path %} class="active"{% endif %}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            <span>{% trans "Sign in" %}</span>
-          </a>
-          {% endif %}
         </div>
       </nav>
 
       <div class="tm-side-footer">
         <button type="button" class="tm-theme-toggle" data-theme-toggle aria-label="Switch UI Theme">
-          <span data-theme-label>Switch to Light Gallery</span>
+          <span data-theme-label>Switch to Light View</span>
         </button>
-        <div style="margin-top:0.65rem;"><strong>Telemeta 2.0</strong></div>
-        <div>CREM-CNRS · OAI-PMH · DSP</div>
+        <div style="margin-top:0.6rem; font-size:0.72rem; opacity:0.65;">CREM-CNRS · Telemeta v2.0</div>
       </div>
     </aside>
 
-    <!-- Main Streaming Viewport -->
+    <!-- Main Viewport -->
     <div class="tm-app-viewport">
       <header class="tm-topbar">
-        <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:220px;">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:220px; max-width:740px;">
           <button type="button" class="tm-hamburger-btn" data-sidebar-toggle aria-label="Toggle navigation menu" aria-expanded="true" title="Hide / Show menu">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
           </button>
           <form class="tm-topbar-search" action="{% url 'haystack_search' %}" method="get">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" name="q" value="{{ query|default:'' }}" placeholder="{% trans 'Search recordings, instruments, CREM-CNRS, countries...' %}" aria-label="Search archive">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" name="q" value="{{ query|default:'' }}" placeholder="{% trans 'Search field recordings, acoustic archives, traditional instruments, cultures...' %}" aria-label="Search archive">
           </form>
         </div>
-        <div class="tm-topbar-chips" style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-          {% for kw in quick_search_keywords %}
-          <a class="tm-chip" href="{% url 'haystack_search_type' 'item' %}?q={{ kw|urlencode }}">{{ kw }}</a>
-          {% endfor %}
-          <button type="button" class="tm-chip" data-theme-toggle title="Toggle Midnight Studio / Light Gallery" style="cursor:pointer; font-weight:650;">
+
+        <div class="tm-topbar-right">
+          <button type="button" class="tm-topbar-mode-btn" data-theme-toggle title="Switch Dark / Light View">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
             <span data-theme-label>Light View</span>
           </button>
+          {% if user.is_authenticated %}
+          <a href="/members/profile/{{ user.username }}/" class="tm-topbar-user">
+            <div style="text-align:right; line-height:1.25;">
+              <div style="font-size:0.78rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--tm-ink);">{{ user.username }}</div>
+              <div style="font-size:0.68rem; color:var(--tm-ink-subtle);">44.1 kHz · Research Member</div>
+            </div>
+            <span class="tm-topbar-avatar">{{ user.username|slice:":2"|upper }}</span>
+          </a>
+          {% else %}
+          <a href="/members/" class="tm-topbar-user">
+            <div style="text-align:right; line-height:1.25;">
+              <div style="font-size:0.76rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--tm-ink);">{% trans "Member Sign In" %}</div>
+              <div style="font-size:0.68rem; color:var(--tm-ink-subtle);">44.1 kHz · Studio Archive</div>
+            </div>
+            <span class="tm-topbar-avatar">TM</span>
+          </a>
+          {% endif %}
         </div>
       </header>
 
