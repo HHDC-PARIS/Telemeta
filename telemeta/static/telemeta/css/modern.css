@@ -1887,36 +1887,22 @@ body.tm-dock-hidden .tm-mini-player {
    ALWAYS-VISIBLE DOCK HIDE/MINI-PLAYER & 2026 SUBPAGE STUDIO POLISH
    ========================================================================== */
 .tm-main {
-  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-.tm-main.is-transitioning {
-  opacity: 0.42;
-  transform: translateY(2px);
+.tm-main.is-leaving {
+  opacity: 0;
+  transform: translateY(-4px);
   pointer-events: none;
-  transition-duration: 110ms;
+  transition: opacity 130ms ease-out, transform 130ms ease-out;
 }
 .tm-main.is-entering {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(10px);
   transition: none;
 }
-
-.tm-pjax-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  width: 0;
-  background: var(--tm-accent-bright);
-  box-shadow: 0 0 8px rgba(239, 185, 84, 0.6);
-  z-index: 200;
-  opacity: 0;
-  transition: width 220ms ease, opacity 180ms ease;
-  pointer-events: none;
-}
-.tm-pjax-bar.is-loading { width: 72%; opacity: 1; }
-.tm-pjax-bar.is-done { width: 100%; opacity: 0; }
 
 /* Full-width Horizontal Metadata Ribbon (replaces cramped side boxes on detail pages) */
 .tm-meta-ribbon {

@@ -13,12 +13,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=36">
+  <link rel="stylesheet" href="{% static 'telemeta/css/modern.css' %}?v=37">
   {% block extra_stylesheets %}{% endblock %}
   {% block extra_javascript %}{% endblock %}
 </head>
 <body class="tm-app-body">
-  <div id="tm-pjax-bar" class="tm-pjax-bar" aria-hidden="true"></div>
   <div class="tm-sidebar-backdrop" data-sidebar-backdrop></div>
   <div class="tm-app-shell">
     <!-- Left Architectural Sidebar (Concept B — Midnight Studio Pro) -->
@@ -334,7 +333,7 @@
       }
     } catch (e) {}
   </script>
-  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=28"></script>
+  <script src="{% static 'telemeta/js/streaming_player.js' %}?v=29"></script>
   <script src="{% static 'telemeta/js/waveform_player.js' %}?v=24"></script>
 </body>
 </html>
