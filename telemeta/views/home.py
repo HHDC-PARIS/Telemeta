@@ -1,3 +1,4 @@
+from django.db.models import Count
 # -*- coding: utf-8 -*-
 # Copyright (C) 2007-2010 Samalyse SARL
 # Copyright (C) 2010-2012 Parisson SARL
@@ -124,7 +125,7 @@ class HomeView(object):
             'spotlight_items': spotlight_items,
             'crem_items': crem_list,
             'commons_items': commons_list,
-            'recent_collections': list(MediaCollection.objects.order_by('-id')[:12]),
+            'recent_collections': list(MediaCollection.objects.annotate(n_items=Count('items')).filter(n_items__gt=0).order_by('-n_items')[:12]),
             'featured_items': crem_list[:6] or quick_tracks[:6],
             'quick_tracks': quick_tracks,
         }

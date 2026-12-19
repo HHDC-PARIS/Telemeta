@@ -499,7 +499,7 @@ def cover_image(obj):
         return base + 'maqam.jpg' + v
     if any(k in text for k in ('china', 'chine', 'kun ch', 'hsi-pi', 'pang-ts', 'pipa', 'guqin')):
         return base + 'china.jpg' + v
-    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang', 'world')):
+    if any(k in text for k in ('bali', 'java', 'gamelan', 'indonesia', 'sundanes', 'djang', 'world', 'tana', 'manggarai', 'ngada', 'flores')):
         return base + 'bali.jpg' + v
     if any(k in text for k in ('india', 'inde', 'raga', 'rāga', 'ragā', 'sitar', 'bhairav', 'bilāval', 'south_asia', 'south asia')):
         return base + 'india.jpg' + v
@@ -513,7 +513,7 @@ def cover_image(obj):
         return base + 'oiwake.jpg' + v
     if any(k in text for k in ('koto', 'japan', 'jp', 'kyoto', 'sakura', 'hauta')):
         return base + 'koto.jpg' + v
-    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012', 'fieldwork', 'cameroon')):
+    if any(k in text for k in ('guinea', 'guinée', 'idiophone', 'sonnailles', '1968_012', 'fieldwork', 'cameroon', 'yaake')):
         return base + 'guinea.jpg' + v
     if any(k in text for k in ('hungary', 'hongrie', 'csenki', '1964_013')):
         return base + 'hungary.jpg' + v
