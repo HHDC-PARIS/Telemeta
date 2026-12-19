@@ -1,65 +1,118 @@
 {% extends "telemeta/base.html" %}
-{% load i18n bootstrap_pagination %}
+{% load i18n bootstrap_pagination telemeta_tags %}
 
 {% block head_title %}{% trans "Advanced Search" %}{% endblock %}
 
 {% block content %}
-<h1 class="tm-section-title" style="font-size:1.65rem; margin-bottom:1rem;">{% trans "Advanced Search" %}</h1>
+<div class="tm-editorial-banner">
+  <div class="tm-hero-eyebrow">{% trans "Structured Archive Query · Multi-Field Filter" %}</div>
+  <h1 class="tm-editorial-title">{% trans "Advanced Search" %}</h1>
+  <p class="tm-editorial-lead">
+    {% trans "Combine keywords, archival titles, reference codes, geographic locations, and field collectors to pinpoint specific recordings and collections." %}
+  </p>
+</div>
 
-<div class="tm-panel">
-  <form method="get" action="{% url 'haystack_advance_search_type' type %}">
-    <div class="tm-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
-      <div class="tm-field">
+<!-- Sharp Concept B Multi-Field Filter Bar -->
+<section style="padding:1.35rem 1.4rem; background:var(--tm-surface); border:1px solid var(--tm-border-strong); margin-bottom:1.65rem;">
+  <form method="get" action="{% url 'haystack_advance_search_type' type %}" data-pjax-form>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.9rem;">
+      <div class="tm-field" style="margin-bottom:0;">
         <label for="id_q">{% trans "Keywords" %}</label>
         <input id="id_q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="{% trans 'Any text...' %}">
       </div>
-      <div class="tm-field">
+      <div class="tm-field" style="margin-bottom:0;">
         <label for="id_title">{% trans "Title" %}</label>
-        <input id="id_title" name="title" value="{{ request.GET.title|default:'' }}">
+        <input id="id_title" name="title" value="{{ request.GET.title|default:'' }}" placeholder="{% trans 'Recording or collection title...' %}">
       </div>
-      <div class="tm-field">
+      <div class="tm-field" style="margin-bottom:0;">
         <label for="id_code">{% trans "Code" %}</label>
-        <input id="id_code" name="code" value="{{ request.GET.code|default:'' }}">
+        <input id="id_code" name="code" value="{{ request.GET.code|default:'' }}" placeholder="CNRSMH_...">
       </div>
-      <div class="tm-field">
+      <div class="tm-field" style="margin-bottom:0;">
         <label for="id_location">{% trans "Location" %}</label>
-        <input id="id_location" name="location" value="{{ request.GET.location|default:'' }}">
+        <input id="id_location" name="location" value="{{ request.GET.location|default:'' }}" placeholder="{% trans 'Country or region...' %}">
       </div>
-      <div class="tm-field">
+      <div class="tm-field" style="margin-bottom:0;">
         <label for="id_collector">{% trans "Collector" %}</label>
-        <input id="id_collector" name="collector" value="{{ request.GET.collector|default:'' }}">
+        <input id="id_collector" name="collector" value="{{ request.GET.collector|default:'' }}" placeholder="{% trans 'Collector name...' %}">
       </div>
     </div>
-    <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+    <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1.1rem; padding-top:0.95rem; border-top:1px solid var(--tm-border);">
       <button type="submit" class="tm-btn tm-btn-primary">{% trans "Filter Archive" %}</button>
       <a href="{% url 'haystack_advance_search' %}" class="tm-btn">{% trans "Reset" %}</a>
+      <a href="{% url 'haystack_search_type' 'item' %}" class="tm-btn" style="margin-left:auto;">← {% trans "Faceted Search" %}</a>
     </div>
   </form>
-</div>
+</section>
 
-<div class="tm-tabs">
-  <a class="tm-tab {% if type == 'collection' %}active{% endif %}" href="{% url 'haystack_advance_search_type' 'collection' %}?{{ request_url }}">{% trans "Collections" %} ({{ collection_count|default:0 }})</a>
-  <a class="tm-tab {% if type == 'item' %}active{% endif %}" href="{% url 'haystack_advance_search_type' 'item' %}?{{ request_url }}">{% trans "Items" %} ({{ item_count|default:0 }})</a>
+<!-- Result Type Tabs -->
+<div class="tm-ui-tabs" style="margin-bottom:1.25rem;">
+  <a class="tm-ui-tab {% if type == 'collection' %}is-active{% endif %}" href="{% url 'haystack_advance_search_type' 'collection' %}?{{ request_url }}">{% trans "Collections" %} ({{ collection_count|default:0 }})</a>
+  <a class="tm-ui-tab {% if type == 'item' %}is-active{% endif %}" href="{% url 'haystack_advance_search_type' 'item' %}?{{ request_url }}">{% trans "Items" %} ({{ item_count|default:0 }})</a>
 </div>
 
 {% if object_list %}
-<div class="tm-grid">
-  {% for obj in object_list %}
-  <article class="tm-card">
-    <div class="tm-meta"><span class="tm-badge tm-badge-mono">{{ obj.public_id }}</span></div>
-    <h2 class="tm-card-title">
-      {% if type == 'item' %}
-        <a href="{% url 'telemeta-item-detail' obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
-      {% else %}
-        <a href="{% url 'telemeta-collection-detail' obj.public_id %}">{{ obj.title|default:obj.public_id }}</a>
-      {% endif %}
-    </h2>
-    {% if obj.location %}<div class="tm-meta">📍 {{ obj.location }}</div>{% endif %}
-  </article>
-  {% endfor %}
-</div>
-{% bootstrap_paginate page %}
+  {% if type == 'item' %}
+  <div class="tm-tracklist tm-cb-items" style="border-top:1px solid var(--tm-border-strong);">
+    {% for obj in object_list %}
+    <div class="tm-track-row" style="display:grid; grid-template-columns:44px 40px 92px minmax(0, 1fr) minmax(120px, 200px) 72px; gap:0.9rem; align-items:center; padding:0.75rem 0.5rem; border-bottom:1px solid var(--tm-border);">
+      <div style="display:flex; justify-content:center;">
+        {% if obj.file %}
+        <button type="button" class="tm-icon-play"
+                data-stream-play
+                data-code="{{ obj.code }}"
+                data-title="{{ obj.title|default:obj.public_id }}"
+                data-sub="{{ obj.location|default:'' }}"
+                data-cover="{{ obj|cover_image }}"
+                data-url="{% url 'telemeta-item-detail' obj.public_id %}"
+                title="Stream">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+        </button>
+        {% else %}
+        <span class="tm-mono" style="font-size:0.7rem; color:var(--tm-ink-dim);">—</span>
+        {% endif %}
+      </div>
+      <span class="tm-mono" style="font-size:0.76rem; color:var(--tm-accent-bright); text-align:center;">{{ forloop.counter|stringformat:"02d" }} /</span>
+      <a href="{% url 'telemeta-item-detail' obj.public_id %}" style="display:block;">
+        <img src="{{ obj|cover_image }}" alt="{{ obj.title|default:obj.public_id }}" style="width:92px; height:56px; object-fit:cover; border-radius:0; display:block;">
+      </a>
+      <div style="min-width:0;">
+        <a href="{% url 'telemeta-item-detail' obj.public_id %}" style="font-weight:650; font-size:0.94rem; color:var(--tm-ink); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          {{ obj.title|default:obj.public_id }}
+        </a>
+        <div class="tm-mono tm-meta" style="font-size:0.72rem; margin-top:0.15rem;">{{ obj.public_id }}</div>
+      </div>
+      <div class="tm-meta tm-track-hide-sm" style="font-size:0.8rem;">{{ obj.location|default:"—" }}</div>
+      <div class="tm-mono tm-meta tm-track-hide-sm" style="font-size:0.76rem; text-align:right;">
+        {% if obj.recorded_from_date %}{{ obj.recorded_from_date|date:"Y" }}{% else %}—{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tm-grid tm-grid-3" style="gap:1.15rem;">
+    {% for obj in object_list %}
+    <article class="tm-cb-card">
+      <a class="tm-cb-card-link" href="{% url 'telemeta-collection-detail' obj.public_id %}">
+        <div class="tm-cb-card-media" style="height:175px;">
+          <img src="{{ obj|cover_image }}" alt="{{ obj.title|default:obj.public_id }}">
+        </div>
+        <div class="tm-cb-card-body">
+          <div class="tm-mono" style="font-size:0.68rem; color:var(--tm-accent-bright); letter-spacing:0.08em; margin-bottom:0.35rem;">
+            {{ forloop.counter|stringformat:"02d" }} / {{ obj.public_id }}
+          </div>
+          <div class="tm-cb-card-title">{{ obj.title|default:obj.public_id }}</div>
+          <div class="tm-cb-card-sub">{% if obj.location %}{{ obj.location }}{% endif %}</div>
+        </div>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% bootstrap_paginate page %}
 {% else %}
-<div class="tm-panel">{% trans "No matching results." %}</div>
+<div style="padding:2.5rem 1rem; text-align:center; color:var(--tm-ink-muted); border-top:1px solid var(--tm-border); border-bottom:1px solid var(--tm-border);">
+  {% trans "No matching results." %}
+</div>
 {% endif %}
 {% endblock %}

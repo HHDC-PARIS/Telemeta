@@ -10,70 +10,81 @@
   <p class="tm-editorial-lead">
     {% trans "Programmatic access to archival recordings, Dublin Core XML metadata, MIR acoustic descriptors, timecoded ELAN (.eaf) annotations, and OAI-PMH 2.0 library harvesting." %}
   </p>
-  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1rem;">
+  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-top:1.1rem;">
     <a class="tm-btn tm-btn-sm tm-btn-primary" href="/api/?format=json" target="_blank">Raw JSON Index ↗</a>
     <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/oai/?verb=Identify" target="_blank">OAI-PMH Identify ↗</a>
     <a class="tm-btn tm-btn-sm tm-btn-ghost-light" href="/">{% trans "← Back to Home" %}</a>
   </div>
 </div>
 
-<div class="tm-kpi-strip" style="margin-bottom:1.5rem;">
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "API Version" %}</div>
-    <div class="tm-kpi-val">v2.0</div>
+<!-- Horizontal Studio Metrics Ribbon -->
+<div class="tm-meta-ribbon">
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "API Version" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">v2.0</div>
   </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Indexed Items" %}</div>
-    <div class="tm-kpi-val">{{ items_count }}</div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Indexed Items" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ items_count }}</div>
   </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Collections" %}</div>
-    <div class="tm-kpi-val">{{ collections_count }}</div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Collections" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:1.35rem; font-weight:700;">{{ collections_count }}</div>
   </div>
-  <div class="tm-kpi-tile">
-    <div class="tm-kpi-label">{% trans "Protocols" %}</div>
-    <div class="tm-kpi-val" style="font-size:1rem;">REST · OAI-PMH · ELAN</div>
+  <div class="tm-meta-ribbon-item">
+    <div class="tm-meta-ribbon-label">{% trans "Protocols" %}</div>
+    <div class="tm-meta-ribbon-val tm-mono" style="font-size:0.86rem;">REST · OAI-PMH · ELAN</div>
   </div>
 </div>
 
-<!-- Interactive Endpoint Table & Live JSON Tester -->
-<div class="tm-panel">
-  <h2>{% trans "Live REST & Archival Endpoints" %}</h2>
-  <table class="tm-table" style="border:none; box-shadow:none;">
-    <thead>
-      <tr>
-        <th style="width:90px;">Method</th>
-        <th>Endpoint</th>
-        <th>Description</th>
-        <th style="width:150px; text-align:right;">Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for ep in endpoints %}
-      <tr>
-        <td><span class="tm-badge tm-badge-accent tm-badge-mono">{{ ep.method }}</span></td>
-        <td><code style="font-size:0.84rem;">{{ ep.path }}</code></td>
-        <td style="color:var(--tm-ink-muted); font-size:0.86rem;">{{ ep.desc }}</td>
-        <td style="text-align:right; white-space:nowrap;">
-          <button type="button" class="tm-btn tm-btn-sm" data-api-try="{{ ep.sample_url }}">Try Live</button>
-          <a class="tm-btn tm-btn-sm" href="{{ ep.sample_url }}" target="_blank">↗</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<div class="tm-panel">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-    <h2 style="margin:0;">{% trans "Interactive JSON Response Inspector" %}</h2>
-    <code id="tm-api-active-url" style="font-size:0.8rem; color:var(--tm-accent);">/api/items/?format=json</code>
+<!-- Borderless Full-Width Concept B Endpoint Directory -->
+<section style="margin-bottom:2rem;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.85rem;">
+    <h2 style="margin:0; font-family:var(--tm-display); font-size:1.35rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--tm-ink);">
+      {% trans "Live REST & Archival Endpoints" %}
+    </h2>
+    <span class="tm-mono tm-meta" style="font-size:0.72rem;">{{ endpoints|length }} {% trans "endpoints" %}</span>
   </div>
-  <pre id="tm-api-output" style="margin:0; padding:1rem; background:#090c14; color:#e2e8f0; border:1px solid rgba(255,255,255,0.12); overflow:auto; max-height:360px; font-family:var(--tm-mono); font-size:0.8rem; line-height:1.5;">Click "Try Live" on any endpoint above to inspect its live response here.</pre>
-</div>
+  <div style="overflow-x:auto; border-top:1px solid var(--tm-border-strong);">
+    <table class="tm-table" style="border:none; box-shadow:none; width:100%;">
+      <thead>
+        <tr>
+          <th style="width:92px;">Method</th>
+          <th>Endpoint</th>
+          <th>Description</th>
+          <th style="width:155px; text-align:right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ep in endpoints %}
+        <tr>
+          <td><span class="tm-badge tm-badge-accent tm-mono">{{ ep.method }}</span></td>
+          <td><code class="tm-mono" style="font-size:0.82rem; color:var(--tm-ink);">{{ ep.path }}</code></td>
+          <td style="color:var(--tm-ink-muted); font-size:0.86rem;">{{ ep.desc }}</td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button type="button" class="tm-btn tm-btn-sm" data-api-try="{{ ep.sample_url }}">Try Live</button>
+            <a class="tm-btn tm-btn-sm" href="{{ ep.sample_url }}" target="_blank">↗</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Integrated Dark-Studio Interactive JSON Inspector -->
+<section style="background:var(--tm-surface); border:1px solid var(--tm-border-strong);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.9rem 1.25rem; border-bottom:1px solid var(--tm-border);">
+    <h2 style="margin:0; font-family:var(--tm-display); font-size:1.2rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--tm-ink);">
+      {% trans "Interactive JSON Response Inspector" %}
+    </h2>
+    <code id="tm-api-active-url" class="tm-mono" style="font-size:0.78rem; color:var(--tm-accent-bright);">/api/items/?format=json</code>
+  </div>
+  <pre id="tm-api-output" class="tm-slim-scroll" style="margin:0; padding:1.2rem 1.25rem; background:#090c14; color:#e2e8f0; overflow:auto; max-height:400px; font-family:var(--tm-mono); font-size:0.8rem; line-height:1.55;">Click "Try Live" on any endpoint above to inspect its live response here.</pre>
+</section>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
   var out = document.getElementById('tm-api-output');
   var urlEl = document.getElementById('tm-api-active-url');
   function runEndpoint(u) {
@@ -95,6 +106,6 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', function () { runEndpoint(btn.dataset.apiTry); });
   });
   runEndpoint('/api/items/?format=json');
-});
+})();
 </script>
 {% endblock %}
