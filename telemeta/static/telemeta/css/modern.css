@@ -1653,3 +1653,184 @@ aside .tm-dl {
   .tm-dock { grid-template-columns: 1fr auto; height: auto; padding: 0.65rem 1rem; }
   .tm-dock-right { display: none; }
 }
+
+
+/* ================================================================
+   HAMBURGER SIDEBAR TOGGLE, HERO SLIDER & SHELF SCROLL ARROWS
+   ================================================================ */
+.tm-sidebar {
+  transition: transform 0.28s var(--tm-ease-spring), opacity 0.24s ease;
+}
+
+.tm-app-viewport {
+  transition: margin-left 0.28s var(--tm-ease-spring);
+}
+
+body.tm-sidebar-collapsed .tm-sidebar {
+  transform: translateX(-100%);
+}
+
+body.tm-sidebar-collapsed .tm-app-viewport {
+  margin-left: 0;
+}
+
+.tm-hamburger-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--tm-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition: background 0.18s var(--tm-ease-spring), transform 0.16s var(--tm-ease-spring), color 0.16s ease;
+}
+
+.tm-hamburger-btn:hover {
+  background: #ffffff;
+  color: var(--tm-accent);
+  transform: scale(1.04);
+}
+.tm-hamburger-btn:active { transform: scale(0.95); }
+
+.tm-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(10, 14, 24, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 960px) {
+  .tm-sidebar {
+    display: flex;
+    transform: translateX(-100%);
+  }
+  body.tm-sidebar-open .tm-sidebar {
+    transform: translateX(0);
+    box-shadow: 12px 0 40px rgba(10, 14, 24, 0.28);
+  }
+  body.tm-sidebar-open .tm-sidebar-backdrop {
+    display: block;
+  }
+}
+
+/* Main Page Featured Hero Slider */
+.tm-hero-slider {
+  position: relative;
+  margin-bottom: 2.15rem;
+}
+
+.tm-hero-slider .tm-spotlight {
+  margin-bottom: 0;
+  padding-left: 3.4rem;
+  padding-right: 3.4rem;
+}
+
+.tm-hero-slide {
+  display: none;
+  animation: tmSlideFade 0.42s var(--tm-ease-spring) both;
+}
+
+.tm-hero-slide.is-active {
+  display: block;
+}
+
+@keyframes tmSlideFade {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.tm-slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(12, 16, 26, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition: background 0.18s ease, transform 0.18s var(--tm-ease-spring);
+}
+
+.tm-slider-arrow:hover {
+  background: rgba(232, 106, 51, 0.92);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.tm-slider-prev { left: 14px; }
+.tm-slider-next { right: 14px; }
+
+.tm-slider-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(12, 16, 26, 0.45);
+  backdrop-filter: blur(10px);
+}
+
+.tm-slider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  transition: width 0.24s var(--tm-ease-spring), background 0.2s ease;
+}
+
+.tm-slider-dot.is-active {
+  width: 24px;
+  background: #ffffff;
+}
+
+/* Horizontal Shelf Left / Right Scroll Controls */
+.tm-shelf-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tm-shelf-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--tm-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s var(--tm-ease-spring), box-shadow 0.16s ease;
+}
+
+.tm-shelf-arrow:hover {
+  background: var(--tm-ink);
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+}
+.tm-shelf-arrow:active { transform: scale(0.94); }

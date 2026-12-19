@@ -4,42 +4,64 @@
 {% block head_title %}{% trans "Home" %}{% endblock %}
 
 {% block content %}
-{% if spotlight_item %}
-<!-- Streaming Editorial Spotlight Hero -->
-<section class="tm-spotlight">
-  <div class="tm-spotlight-bg" style="background-image:url('{{ spotlight_item|cover_image }}');"></div>
-  <img class="tm-spotlight-art" src="{{ spotlight_item|cover_image }}" alt="{{ spotlight_item.title|default:spotlight_item.public_id }}">
-  <div class="tm-spotlight-body">
-    <div class="tm-hero-eyebrow">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h0"/></svg>
-      {% trans "Featured CREM-CNRS Archive" %} · {{ sound_items_count|default:0 }} {% trans "Playable Recordings" %}
+{% if spotlight_items %}
+<!-- Featured Multi-Slide Editorial Spotlight Slider -->
+<section class="tm-hero-slider" data-hero-slider aria-label="Featured recordings">
+  <div class="tm-hero-slides">
+    {% for item in spotlight_items %}
+    <div class="tm-hero-slide{% if forloop.first %} is-active{% endif %}" data-hero-slide>
+      <div class="tm-spotlight">
+        <div class="tm-spotlight-bg" style="background-image:url('{{ item|cover_image }}');"></div>
+        <img class="tm-spotlight-art" src="{{ item|cover_image }}" alt="{{ item.title|default:item.public_id }}">
+        <div class="tm-spotlight-body">
+          <div class="tm-hero-eyebrow">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h0"/></svg>
+            {% trans "Featured CREM-CNRS Archive" %} · {{ forloop.counter }} / {{ spotlight_items|length }}
+          </div>
+          <h1 class="tm-spotlight-title">{{ item.title|default:item.public_id }}</h1>
+          <p class="tm-spotlight-sub">
+            {% if item.location %}{{ item.location }}{% endif %}
+            {% if item.recorded_from_date %} · {{ item.recorded_from_date|date:"Y" }}{% endif %}
+            {% if item.collector %} · {{ item.collector }}{% endif %}
+            — {% trans "Stream historic ethnomusicology recordings directly or open the Praat-grade acoustic workbench." %}
+          </p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="tm-btn tm-btn-primary"
+                    data-stream-play
+                    data-code="{{ item.code }}"
+                    data-title="{{ item.title|default:item.public_id }}"
+                    data-sub="{{ item.location|default:'' }}{% if item.recorded_from_date %} · {{ item.recorded_from_date|date:'Y' }}{% endif %}"
+                    data-cover="{{ item|cover_image }}"
+                    data-url="{% url 'telemeta-item-detail' item.public_id %}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              {% trans "Play Now" %}
+            </button>
+            <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-item-detail' item.public_id %}">
+              {% trans "Open Acoustic Workbench" %}
+            </a>
+            <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-geo-continents' %}">
+              {% trans "Explore World Map" %} ({{ locations_count|default:0 }})
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
-    <h1 class="tm-spotlight-title">{{ spotlight_item.title|default:spotlight_item.public_id }}</h1>
-    <p class="tm-spotlight-sub">
-      {% if spotlight_item.location %}{{ spotlight_item.location }}{% endif %}
-      {% if spotlight_item.recorded_from_date %} · {{ spotlight_item.recorded_from_date|date:"Y" }}{% endif %}
-      {% if spotlight_item.collector %} · {{ spotlight_item.collector }}{% endif %}
-      — {% trans "Stream historic ethnomusicology recordings directly or open the Praat-grade acoustic workbench." %}
-    </p>
-    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
-      <button type="button" class="tm-btn tm-btn-primary"
-              data-stream-play
-              data-code="{{ spotlight_item.code }}"
-              data-title="{{ spotlight_item.title|default:spotlight_item.public_id }}"
-              data-sub="{{ spotlight_item.location|default:'' }}{% if spotlight_item.recorded_from_date %} · {{ spotlight_item.recorded_from_date|date:'Y' }}{% endif %}"
-              data-cover="{{ spotlight_item|cover_image }}"
-              data-url="{% url 'telemeta-item-detail' spotlight_item.public_id %}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-        {% trans "Play Now" %}
-      </button>
-      <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-item-detail' spotlight_item.public_id %}">
-        {% trans "Open Acoustic Workbench" %}
-      </a>
-      <a class="tm-btn tm-btn-ghost-light" href="{% url 'telemeta-geo-continents' %}">
-        {% trans "Explore World Map" %} ({{ locations_count|default:0 }})
-      </a>
-    </div>
+    {% endfor %}
   </div>
+
+  {% if spotlight_items|length > 1 %}
+  <button type="button" class="tm-slider-arrow tm-slider-prev" data-hero-prev aria-label="Previous featured recording">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button type="button" class="tm-slider-arrow tm-slider-next" data-hero-next aria-label="Next featured recording">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div class="tm-slider-dots" role="tablist" aria-label="Featured slides">
+    {% for item in spotlight_items %}
+    <button type="button" class="tm-slider-dot{% if forloop.first %} is-active{% endif %}" data-hero-dot="{{ forloop.counter0 }}" aria-label="Slide {{ forloop.counter }}"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
 </section>
 {% else %}
 <section class="tm-hero">
@@ -51,15 +73,23 @@
 
 {% if crem_items %}
 <!-- Shelf 1: CREM-CNRS — Musée de l'Homme -->
-<section class="tm-shelf-section">
+<section class="tm-shelf-section" data-shelf-wrap>
   <div class="tm-section-header">
     <div>
       <h2 class="tm-section-title">{% trans "CREM-CNRS — Musée de l'Homme Archives" %}</h2>
       <div class="tm-meta">{% trans "Historic 1907–1958 recordings harvested via OAI-PMH from archives.crem-cnrs.fr" %}</div>
     </div>
-    <a href="{% url 'telemeta-items' %}" style="font-size:0.85rem; font-weight:600;">{% trans "See all" %} &rarr;</a>
+    <div class="tm-shelf-nav">
+      <button type="button" class="tm-shelf-arrow" data-shelf-prev aria-label="Scroll left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="tm-shelf-arrow" data-shelf-next aria-label="Scroll right">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <a href="{% url 'telemeta-items' %}" style="font-size:0.85rem; font-weight:600; margin-left:0.35rem;">{% trans "See all" %} &rarr;</a>
+    </div>
   </div>
-  <div class="tm-shelf">
+  <div class="tm-shelf" data-shelf>
     {% for item in crem_items %}
     <article class="tm-album-card">
       <div class="tm-album-art-wrap">
@@ -88,16 +118,24 @@
 {% endif %}
 
 {% if recent_collections %}
-<!-- Shelf 2: Curated Collections -->
-<section class="tm-shelf-section">
+<!-- Shelf 2: Curated Collections (Scrollable Left / Right) -->
+<section class="tm-shelf-section" data-shelf-wrap>
   <div class="tm-section-header">
     <div>
       <h2 class="tm-section-title">{% trans "Curated Collections" %}</h2>
       <div class="tm-meta">{{ collections_count|default:0 }} {% trans "ethnomusicology collections across continents" %}</div>
     </div>
-    <a href="{% url 'telemeta-collections' %}" style="font-size:0.85rem; font-weight:600;">{% trans "All collections" %} &rarr;</a>
+    <div class="tm-shelf-nav">
+      <button type="button" class="tm-shelf-arrow" data-shelf-prev aria-label="Scroll collections left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="tm-shelf-arrow" data-shelf-next aria-label="Scroll collections right">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <a href="{% url 'telemeta-collections' %}" style="font-size:0.85rem; font-weight:600; margin-left:0.35rem;">{% trans "All collections" %} &rarr;</a>
+    </div>
   </div>
-  <div class="tm-shelf">
+  <div class="tm-shelf" data-shelf>
     {% for col in recent_collections %}
     <article class="tm-album-card">
       <a class="tm-album-art-wrap" href="{% url 'telemeta-collection-detail' col.public_id %}">
@@ -114,14 +152,22 @@
 
 {% if commons_items %}
 <!-- Shelf 3: World Traditional Music (Wikimedia Commons & Field Tapes) -->
-<section class="tm-shelf-section">
+<section class="tm-shelf-section" data-shelf-wrap>
   <div class="tm-section-header">
     <div>
       <h2 class="tm-section-title">{% trans "World Traditional Instruments & Vocal Chants" %}</h2>
       <div class="tm-meta">{% trans "Open-license recordings from Iraq, Japan, India, Iran, Peru, Mali, Poland & Brittany" %}</div>
     </div>
+    <div class="tm-shelf-nav">
+      <button type="button" class="tm-shelf-arrow" data-shelf-prev aria-label="Scroll left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="tm-shelf-arrow" data-shelf-next aria-label="Scroll right">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
   </div>
-  <div class="tm-shelf">
+  <div class="tm-shelf" data-shelf>
     {% for item in commons_items %}
     <article class="tm-album-card">
       <div class="tm-album-art-wrap">

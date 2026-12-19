@@ -257,3 +257,102 @@
     } catch (e) {}
   });
 })();
+
+
+/* Hamburger Sidebar Hide/Show, Featured Hero Slider & Horizontal Shelf Scroll Controls */
+(function () {
+  'use strict';
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // 1. Left Sidebar Hamburger Hide / Show
+    var toggleBtn = document.querySelector('[data-sidebar-toggle]');
+    var backdrop = document.querySelector('[data-sidebar-backdrop]');
+    var isMobile = function () { return window.innerWidth <= 960; };
+
+    try {
+      if (!isMobile() && localStorage.getItem('tm_sidebar_collapsed') === '1') {
+        document.body.classList.add('tm-sidebar-collapsed');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    } catch (e) {}
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        if (isMobile()) {
+          var open = document.body.classList.toggle('tm-sidebar-open');
+          toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        } else {
+          var collapsed = document.body.classList.toggle('tm-sidebar-collapsed');
+          toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          try { localStorage.setItem('tm_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        }
+      });
+    }
+
+    if (backdrop) {
+      backdrop.addEventListener('click', function () {
+        document.body.classList.remove('tm-sidebar-open');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && document.body.classList.contains('tm-sidebar-open')) {
+        document.body.classList.remove('tm-sidebar-open');
+      }
+    });
+
+    // 2. Main Page Featured Hero Slider
+    document.querySelectorAll('[data-hero-slider]').forEach(function (slider) {
+      var slides = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-slide]'));
+      var dots = Array.prototype.slice.call(slider.querySelectorAll('[data-hero-dot]'));
+      var prevBtn = slider.querySelector('[data-hero-prev]');
+      var nextBtn = slider.querySelector('[data-hero-next]');
+      if (slides.length <= 1) return;
+
+      var idx = 0;
+      var timer = null;
+
+      function goTo(n) {
+        idx = (n + slides.length) % slides.length;
+        slides.forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
+        dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+      }
+
+      function startAuto() {
+        stopAuto();
+        timer = window.setInterval(function () { goTo(idx + 1); }, 6500);
+      }
+
+      function stopAuto() {
+        if (timer) { window.clearInterval(timer); timer = null; }
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', function () { goTo(idx - 1); startAuto(); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { goTo(idx + 1); startAuto(); });
+      dots.forEach(function (d, i) {
+        d.addEventListener('click', function () { goTo(i); startAuto(); });
+      });
+
+      slider.addEventListener('mouseenter', stopAuto);
+      slider.addEventListener('mouseleave', startAuto);
+      startAuto();
+    });
+
+    // 3. Left / Right Scrolling on Collections & Archive Shelves
+    document.querySelectorAll('[data-shelf-wrap]').forEach(function (wrap) {
+      var shelf = wrap.querySelector('[data-shelf]');
+      var prev = wrap.querySelector('[data-shelf-prev]');
+      var next = wrap.querySelector('[data-shelf-next]');
+      if (!shelf) return;
+
+      function scrollShelf(dir) {
+        var step = Math.max(260, Math.floor(shelf.clientWidth * 0.78));
+        shelf.scrollBy({ left: dir * step, behavior: 'smooth' });
+      }
+
+      if (prev) prev.addEventListener('click', function () { scrollShelf(-1); });
+      if (next) next.addEventListener('click', function () { scrollShelf(1); });
+    });
+  });
+})();

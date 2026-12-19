@@ -93,10 +93,23 @@ class HomeView(object):
         commons_qs = sound_items.exclude(code__startswith='CNRSMH_').select_related('collection', 'location').order_by('-id')
         crem_list = list(crem_qs[:12])
         commons_list = list(commons_qs[:10])
-        spotlight = (
-            sound_items.filter(code='CNRSMH_E_1932_006_008_006_02').select_related('collection', 'location').first()
-            or (crem_list[0] if crem_list else (commons_list[0] if commons_list else None))
-        )
+
+        spotlight_codes = [
+            'CNRSMH_E_1932_006_008_006_02',  # Bali Gamelan Anklung (1925)
+            'CNRSMH_E_1932_006_008_009_01',  # India Raga Bhairavi (1907)
+            'CNRSMH_E_1932_006_063_001_01',  # Spain Flamenco Media Granadina (1927)
+            'CNRSMH_E_1934_003_004_001',     # Damascus Muezzin (1928)
+            'CNRSMH_E_1932_006_008_012_01',  # Tunisia Maqam Mezmum (1925)
+            'CNRSMH_I_1968_012_008_08',      # Guinea Idiophone & Sonnailles (1951)
+        ]
+        by_code = {
+            it.code: it
+            for it in sound_items.filter(code__in=spotlight_codes).select_related('collection', 'location')
+        }
+        spotlight_items = [by_code[c] for c in spotlight_codes if c in by_code]
+        if not spotlight_items:
+            spotlight_items = (crem_list[:5] or commons_list[:5])
+        spotlight = spotlight_items[0] if spotlight_items else None
         quick_tracks = list(sound_items.select_related('collection', 'location').order_by('-id')[:12])
 
         context = {
@@ -108,6 +121,7 @@ class HomeView(object):
             'sound_items_count': count,
             'locations_count': Location.objects.count(),
             'spotlight_item': spotlight,
+            'spotlight_items': spotlight_items,
             'crem_items': crem_list,
             'commons_items': commons_list,
             'recent_collections': list(MediaCollection.objects.order_by('-id')[:12]),
