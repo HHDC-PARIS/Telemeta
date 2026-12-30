@@ -142,51 +142,50 @@ Examples
 Demo
 ====
 
-http://demo.telemeta.org
-
- * login: admin
- * password: admin
+The legacy hosted demo may no longer be available. Do not rely on the historic
+demo credentials.
 
 
 Get it
 ======
 
-Thanks to Docker, Telemeta is now fully available as a docker composition ready to work. The docker based composition bundles some powerfull applications and modern frameworks out-of-the-box like: Python, Conda, Numpy, Jupyter, Gstreamer, Django, Celery, Haystack, ElasticSearch, MySQL, Redis, uWSGI, Nginx and many more.
+The `modernize` branch uses Docker Compose, PostgreSQL, Redis, and Django 5.2.
 
-First, install Git, `Docker <https://store.docker.com/search?offering=community&q=&type=edition>`_ and `docker-compose <https://docs.docker.com/compose/>`_
+Install Git, Docker Engine, and the Docker Compose plugin.
 
-Then clone Telemeta::
+Clone the modernization branch and create a private environment file::
 
-    git clone --recursive https://github.com/Parisson/Telemeta.git
+    git clone --branch modernize https://github.com/HHDC-PARIS/Telemeta.git
     cd Telemeta
+    cp .env.example .env
 
+Set a unique `DB_PASSWORD` and `SECRET_KEY` in `.env` before starting. Generate
+a key with::
 
-Start it up
-===========
+    python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 
-To start the application ONLY for testing or developing purposes::
+Start the local stack::
 
-    docker-compose up
+    docker compose up --build
 
-Then browse the app at http://localhost:8000/ (replacing 'localhost' by the IP given by the docker terminal on OSX or Windows)
+Browse to http://127.0.0.1:8000/. The app and optional search service bind to
+loopback by default. This compose setup is for local evaluation, not a
+production deployment; public hosting still needs a reviewed TLS proxy,
+operational backups, and a tested data-migration plan.
 
-Note that the service will automatically be reloaded when any code of the app is modified.
+GitHub Codespaces preview
+------------------------
 
-For a production environment setup, first read / edit `env/prod.env`, then::
+After the preview branch is available on GitHub, create a Codespace on that
+branch. The checked-in dev container provides Docker Compose and forwards port
+8000 privately. In the Codespace terminal, create and populate `.env` as
+described above, then run::
 
-    docker-compose -f docker-compose.yml -f env/prod.yml up
+    docker compose up --build
 
-This will provide the uwsgi port 8000 for which you should setup an exernal Nginx server using uwsgi_pass.
-
-You can also use the nginx container like this::
-
-    docker-compose -f docker-compose.yml -f env/prod.yml -f env/nginx.yml up
-
-Be **CAREFULL** in production:
-
-* The database is deleted when using `docker-compose rm`
-* Define your own passwords and secret keys in `env/*.env` files
-* Use a cron rule and the backup script to save your work periodically
+In the **Ports** tab, change port 8000 to **Public** only if you intend to
+share the preview. Anyone with its URL can access a public port; use synthetic
+content and temporary credentials, and stop the Codespace when finished.
 
 
 Daemonize

@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-telemeta}
       POSTGRES_USER: ${DB_USER:-telemeta}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-telemeta}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +24,7 @@ services:
       - DISABLE_SECURITY_PLUGIN=true
       - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
       - opensearch_data:/usr/share/opensearch/data
 
@@ -32,12 +32,12 @@ services:
     build: .
     environment:
       DEBUG: ${DEBUG:-False}
-      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
       ENGINE: django.db.backends.postgresql
       DB_NAME: ${DB_NAME:-telemeta}
       DB_USER: ${DB_USER:-telemeta}
-      DB_PASSWORD: ${DB_PASSWORD:-telemeta}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       DB_HOST: db
       DB_PORT: 5432
       BROKER_URL: redis://broker:6379/0
@@ -45,7 +45,7 @@ services:
       - media_data:/srv/telemeta/data/media
       - static_data:/srv/telemeta/data/static
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy

@@ -4,6 +4,7 @@
 import os
 import sys
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 env = environ.Env(
     DEBUG=(bool, True),
@@ -11,7 +12,7 @@ env = environ.Env(
 )
 
 DEBUG = env('DEBUG')
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['*'])
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
 
 ADMINS = (
     ('Guillaume Pellerin', 'yomguy@parisson.com'),
@@ -70,7 +71,12 @@ STATICFILES_FINDERS = (
     'django.contrib.staticfiles.finders.AppDirectoriesFinder',
 )
 
-SECRET_KEY = env('SECRET_KEY', default='dev-insecure-change-me-in-production')
+DEVELOPMENT_SECRET_KEY = 'dev-insecure-change-me-in-production'
+SECRET_KEY = env('SECRET_KEY', default=DEVELOPMENT_SECRET_KEY)
+if not DEBUG and SECRET_KEY == DEVELOPMENT_SECRET_KEY:
+    raise ImproperlyConfigured('Set a unique SECRET_KEY when DEBUG is disabled.')
+if not DEBUG and '*' in ALLOWED_HOSTS:
+    raise ImproperlyConfigured('Set explicit ALLOWED_HOSTS when DEBUG is disabled.')
 
 TEMPLATES = [
     {
